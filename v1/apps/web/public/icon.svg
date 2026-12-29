@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52" role="img" aria-label="乐理闯关">
+  <defs>
+    <linearGradient id="wave" x2=".35" y2="1">
+      <stop stop-color="#9dfff4"/><stop offset=".55" stop-color="#43e4e4"/><stop offset="1" stop-color="#309dfa"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#wave)" d="M7 27C15 14 27 31 44 17c4-3 5-6 6-7-1 14-8 26-20 30C16 45 5 37 2 29c6 4 16 4 22 1-6-1-11-5-17-3Z"/>
+  <path fill="url(#wave)" d="M6 38c12 9 29 6 40-5-7 15-30 19-40 5ZM24 18V5l14-3v12c0 4-8 6-8 2 0-2.5 3-4 6-3.8V7L26 9v10c0 4-9 6-9 1.7 0-2.5 4-4 7-3.7Z"/>
+</svg>

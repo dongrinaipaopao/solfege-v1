@@ -1,0 +1,36 @@
+{
+  "name": "solfege-v1",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "vite apps/web",
+    "build": "tsc --noEmit && vite build apps/web",
+    "preview": "vite preview apps/web",
+    "test": "npm run test:contract && npm run test:data && npm run test:challenge && npm run test:app",
+    "test:contract": "node --test tests/integration/*.test.mjs",
+    "test:data": "npm --prefix tests/data test",
+    "test:challenge": "bash tests/challenge/run-tests.sh",
+    "test:app": "bash tests/app/run-tests.sh",
+    "setup:tests": "npm install --prefix tests/data --no-audit --no-fund && npm install --prefix tests/challenge --no-audit --no-fund && npm install --prefix tests/app --no-audit --no-fund",
+    "test:e2e": "playwright test",
+    "test:all": "npm test && npm run test:e2e",
+    "verify:offline": "node scripts/check-offline.mjs",
+    "screenshots": "node scripts/screenshots.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.66.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2"
+  }
+}

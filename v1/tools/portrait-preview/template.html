@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; img-src blob: data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <meta name="theme-color" content="#103846" />
+    <title>小汐的立绘预览 · 我的琴房</title>
+    <link rel="icon" href="data:image/svg+xml;base64,$ICON" />
+    <style>
+      /* INSERT_STYLE */
+    </style>
+  </head>
+  <body>
+    <header>
+      <img src="data:image/svg+xml;base64,$ICON" alt="" />
+      <h1>小汐的立绘预览</h1>
+      <p>我的琴房 · 角色草图</p>
+      <span>本地查看 · 不上传</span>
+    </header>
+    <main>
+      <section>
+        <div class="row frame-head">
+          <h2>放进琴房看看</h2>
+          <div class="switch" aria-label="页面宽度">
+            <button data-width="320">小屏 320</button><button data-width="390">手机 390</button
+            ><button data-width="1366">电脑 1366</button>
+          </div>
+        </div>
+        <div id="sceneBox">
+          <div id="scene" class="frame">
+            <img class="bg" alt="" /><img class="actor" alt="小汐在琴房里的样子" draggable="false" />
+          </div>
+        </div>
+        <div id="frames" aria-label="选择琴房"></div>
+        <div class="home-block">
+          <div>
+            <h2>首页的小入口</h2>
+            <p>再缩小一点，看看眼神和发饰是否还清楚。入口沿用初始房型。</p>
+          </div>
+          <div id="home" class="frame">
+            <img class="bg" alt="" />
+            <div id="homeLayer"><img class="actor" alt="小汐在首页的样子" draggable="false" /></div>
+          </div>
+        </div>
+        <button type="button" id="quick" style="display: none">选择自己的图试试</button>
+      </section>
+      <section class="side">
+        <h2>画一张半身草图</h2>
+        <p class="lead">小汐在海边琴房帮忙，喜欢记下学员的小故事。她刚抬起头，准备跟走进门的店长打招呼。</p>
+        <button type="button" id="pick">选一张图，或拖到这里</button>
+        <input id="upload" type="file" accept="image/png,image/webp,image/jpeg" hidden />
+        <div class="artist-row row">
+          <div id="portrait"><img alt="原始画布" /></div>
+          <div>
+            <strong id="filename"></strong>
+            <p id="status" role="status"></p>
+            <button id="remove" hidden>移除我的图</button>
+          </div>
+        </div>
+        <div id="sources">
+          <button data-source="0">微笑示例</button><button data-source="1">开心示例</button
+          ><button data-source="2" disabled>我的图</button>
+        </div>
+        <div class="adjust">
+          <div class="row">
+            <h3>试试留白和位置</h3>
+            <button id="reset">恢复默认</button>
+          </div>
+          <label class="control"
+            >大小<input id="scale" type="range" min="65" max="145" value="100" /><output for="scale"></output
+          ></label>
+          <label class="control"
+            >左右<input id="x" type="range" min="-35" max="35" value="0" /><output for="x"></output
+          ></label>
+          <label class="control"
+            >上下<input id="y" type="range" min="-30" max="30" value="0" /><output for="y"></output
+          ></label>
+          <label id="guideLine"><input type="checkbox" id="guide" />显示默认画布边界</label>
+          <p class="note">也可直接拖动场景中的人物。位置和大小仅供试摆，原图不会被修改或保存。</p>
+        </div>
+        <div class="spec">
+          <strong>确认草图后再上色</strong>
+          <p class="note">
+            建议 1024 × 1024 透明 PNG，头饰留完整。你只需要画人物。背景、界面和切图交给开发。
+          </p>
+        </div>
+      </section>
+    </main>
+    <footer>
+      使用试玩版实拍背景和实际裁切比例，较小窗口会等比缩放。场景与示例人物由 AI 辅助制作，正式角色请自由原创。
+    </footer>
+    <div id="drop" hidden>松开鼠标，查看本地草图</div>
+    <script>
+      const frames = FRAME_DATA
+      const samples = SAMPLE_DATA
+      /* INSERT_SCRIPT */
+    </script>
+  </body>
+</html>

@@ -1,0 +1,23 @@
+.chrome-*/
+.chrome-web/
+.chrome-serveo/
+.chrome-cf/
+.chrome-rec*/
+.chrome-file/
+.tmp/
+node_modules/
+*.log
+.build/
+v1/tools/theory-scores/*-1.svg
+v1/tools/theory-scores/*-2x.png
+v1/test-results/
+v1/playwright-report/
+v1/tests/videos/
+
+# 打包产物（资料包 zip）
+release/
+__pycache__/
+*.pyc
+.DS_Store
+.env
+.env.*

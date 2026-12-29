@@ -1,0 +1,94 @@
+/* 错题本的纸面工作区。纸面本身在 work-paper.css，下载时一起带走。 */
+.worksheet-page {
+  max-width: 1152px; margin: auto; padding: 14px 22px 60px;
+  color: #f4faff; --sheet-quiet: #bdd3df; --sheet-border: #335264;
+}
+.sheet-heading { margin-bottom: 22px; }
+.sheet-heading a, .sheet-notice a {
+  display: inline-flex; align-items: center; min-height: 44px; gap: 4px;
+  color: #92ebdf; font-size: 14px; border-radius: 8px;
+}
+.sheet-heading a svg { transform: rotate(180deg); }
+.sheet-heading h1 { font: 750 clamp(26px, 3vw, 35px)/1.5 var(--display); color: #fff7df; letter-spacing: .06em; }
+.sheet-heading p { font-size: 14px; color: var(--sheet-quiet); margin-top: 4px; }
+.sheet-desk { display: grid; grid-template-columns: minmax(270px, .45fr) minmax(0, 1fr); gap: 26px; align-items: start; }
+.sheet-tools {
+  display: grid; align-content: start; gap: 12px; border-radius: 20px; padding: 20px;
+  background: linear-gradient(137deg, #143951, #10283f 80%); border: 1px solid #37596c;
+  box-shadow: inset 0 1px 0 #bce9f311; font-size: 15px;
+}
+.sheet-tools h2 { font-weight: 700; font-size: 17px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.sheet-tools h2 span { font-size: 13px; font-weight: 600; color: #ffdb95; }
+.sheet-tools select, .sheet-tools button, .sheet-notice button {
+  color: #ebfbff; font-weight: 550; min-height: 44px; border-radius: 11px; font-size: 14px; padding-inline: 10px;
+}
+.sheet-tools select { width: 100%; height: 44px; background: #092334; border: 1px solid #64889a; font-size: 16px; }
+.sheet-tools :is(select, input):focus-visible { outline: 3px solid #5ce9dd; outline-offset: 3px; }
+.sheet-sources {
+  display: grid; grid-template-columns: .8fr 1.35fr 1fr; background: #0a2031;
+  border: 1px solid #335667; border-radius: 13px; padding: 3px; gap: 2px;
+}
+.sheet-sources button { padding-inline: 1px; font-size: 14px; color: #d1e4ef; }
+.sheet-tools button[aria-pressed="true"] { background: #225966; color: #bcfcf2; box-shadow: inset 0 0 0 1px #55959b; }
+.sheet-choices { border-block: 1px solid #547082; }
+.sheet-tools .sheet-expand {
+  display: flex; width: 100%; align-items: center; justify-content: space-between;
+  padding-inline: 0; color: #dbf2f5;
+}
+.sheet-expand[aria-expanded="false"] svg { transform: rotate(180deg); }
+.sheet-check-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; border-top: 1px solid var(--sheet-border); }
+.sheet-tools :is(.sheet-check-actions, .sheet-checks) button { padding: 3px 7px; color: #9deee7; }
+.sheet-checks {
+  overflow-y: auto; overscroll-behavior: contain; max-height: clamp(138px, 30vh, 360px);
+  padding: 2px 4px 5px; margin: 0 -4px 8px; scrollbar-width: thin; scrollbar-color: #547988 transparent;
+}
+.sheet-checks label, .sheet-solutions {
+  display: flex; cursor: pointer; align-items: center; min-height: 44px;
+  gap: 10px; font-size: 14px; padding-block: 9px; line-height: 1.6;
+}
+.sheet-checks label { border-top: 1px solid var(--sheet-border); align-items: start; }
+.sheet-checks span { min-width: 0; }
+.sheet-checks small { display: block; color: var(--sheet-quiet); font-size: 12px; margin-bottom: 2px; }
+.sheet-checks label:has(input:not(:checked)) { color: #b6cdda; }
+.sheet-tools input { width: 18px; height: 18px; flex: none; accent-color: var(--aqua); cursor: pointer; }
+.sheet-checks input { margin-top: 3px; }
+.sheet-tools .sheet-solutions { padding: 0; margin-block: -6px; font-weight: 600; }
+.sheet-note, .sheet-result { font-size: 13px; color: var(--sheet-quiet); line-height: 1.65; }
+.sheet-note { margin-top: -7px; }
+.sheet-note[data-warning="true"] { color: #ffe19b; }
+.sheet-result:empty { display: none; }
+.sheet-actions { display: grid; grid-template-columns: 1.6fr 1fr; gap: 9px; margin-top: 3px; }
+.sheet-actions button, .sheet-notice button {
+  display: flex; align-items: center; justify-content: center; gap: 7px; padding-inline: 5px;
+  font-size: 15px; border: 1px solid #739ea9;
+}
+.sheet-actions button:first-child { color: #082831; background: #86efdb; border-color: transparent; font-weight: 750; }
+.sheet-actions button svg { transform: rotate(180deg); }
+.sheet-actions button:disabled { color: #b1c8cf; background: #274557; border: 1px solid #486679; box-shadow: none; }
+.sheet-tools button:not(:disabled):hover, .sheet-notice button:hover { background-color: #255367; }
+.sheet-actions button:first-child:not(:disabled):hover { background-color: #adfff0; }
+.sheet-preview { min-width: 0; }
+.sheet-notice {
+  display: grid; place-items: center; gap: 15px; text-align: center; font-size: 15px; line-height: 1.7;
+  background: #113049; padding: 46px 20px; border-radius: 16px; color: #d4e8ef;
+}
+.sheet-notice button { padding: 0 16px; }
+
+@media screen and (min-width: 880px) and (min-height: 760px) {
+  .sheet-tools { position: sticky; top: 15px; }
+}
+@media screen and (max-width: 879px) {
+  .worksheet-page { padding: 6px 14px 100px; max-width: 700px; }
+  .sheet-desk { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .sheet-heading { margin-bottom: 16px; }
+  .sheet-heading p { font-size: 13px; }
+  .sheet-tools { padding: 16px; border-radius: 17px; gap: 10px; }
+  .sheet-tools h2 { font-size: 16px; }
+  .sheet-actions { margin-top: 0; }
+}
+@media print {
+  body:has(.worksheet-page) :is(.sea-header, .sample-bar, .sheet-heading, .sheet-tools, .sheet-notice, dialog) { display: none; }
+  body:has(.worksheet-page) :is(#root, .sea, .worksheet-page, .sheet-desk, .sheet-preview) {
+    display: block; padding: 0; margin: 0; background: white; max-width: none; min-height: 0; overflow: visible;
+  }
+}

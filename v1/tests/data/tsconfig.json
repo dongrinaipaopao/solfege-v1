@@ -1,0 +1,33 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmit": true,
+    "skipLibCheck": true,
+    "types": ["node"],
+    "paths": {
+      "@solfege/core/practice": ["../../packages/core/src/practice.ts"]
+    }
+  },
+  "include": [
+    "unit",
+    "integration",
+    "helpers",
+    "../../apps/web/src/data/catalog.ts",
+    "../../apps/web/src/data/errors.ts",
+    "../../apps/web/src/data/validation.ts",
+    "../../apps/web/src/data/localProvider.ts",
+    "../../apps/web/src/data/supabaseProvider.ts",
+    "../../apps/web/src/auth/session.ts",
+    "../../apps/web/src/auth/authIntent.ts",
+    "../../apps/web/src/auth/cloudAuth.ts",
+    "../../apps/web/src/auth/localAuth.ts",
+    "../../apps/web/src/auth/entry.ts",
+    "../../apps/web/src/auth/sessionDataProvider.ts"
+  ],
+  "exclude": ["node_modules"]
+}

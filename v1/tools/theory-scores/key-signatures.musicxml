@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 4.0 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
+<score-partwise version="4.0">
+  <defaults><scaling><millimeters>7</millimeters><tenths>40</tenths></scaling>
+      <page-layout><page-height>1150</page-height><page-width>420</page-width>
+      <page-margins type="both"><left-margin>18</left-margin><right-margin>18</right-margin>
+      <top-margin>40</top-margin><bottom-margin>40</bottom-margin></page-margins>
+    </page-layout></defaults><part-list><score-part id="P1"><part-name>Music</part-name></score-part></part-list>
+  <part id="P1"><measure number="1">
+    <attributes><divisions>1</divisions><key><fifths>3</fifths></key><clef><sign>G</sign><line>2</line></clef></attributes>
+    <note><pitch><step>A</step><octave>4</octave></pitch><duration>4</duration><type>whole</type></note>
+  </measure><measure number="2"><attributes><key><fifths>-2</fifths></key></attributes><note><pitch><step>B</step><alter>-1</alter><octave>4</octave></pitch><duration>4</duration><type>whole</type></note></measure></part>
+</score-partwise>

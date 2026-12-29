@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>视唱练耳 AI 陪练 · Demo v0.7</title>
+<style>
+  :root {
+    --bg: #0d1117; --card: #161b22; --card2: #1c2330; --line: #2a3444;
+    --text: #e6edf3; --dim: #8b98a9;
+    --green: #3fb950; --blue: #58a6ff; --yellow: #d29922; --red: #f85149;
+    --accent: #7ee787;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    background: radial-gradient(1200px 600px at 50% -10%, #17233a 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+    padding: 16px 14px 28px;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; }
+  header { text-align: center; margin: 6px 0 14px; }
+  h1 { font-size: 20px; margin: 0 0 6px; letter-spacing: 0.5px; }
+  header p { margin: 0; color: var(--dim); font-size: 12px; }
+  .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+  .tab {
+    flex: 1; padding: 10px 0; text-align: center; border-radius: 10px;
+    background: var(--card); border: 1px solid var(--line); color: var(--dim);
+    font-size: 14px; cursor: pointer; user-select: none; transition: 0.15s;
+  }
+  .tab.on { background: #1f6feb22; border-color: #1f6feb88; color: var(--text); }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 14px;
+    padding: 16px; margin-bottom: 12px;
+  }
+  .sectionTitle { font-size: 12px; color: var(--dim); margin: 0 0 8px; }
+  .melSel { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .melChip {
+    padding: 7px 10px; border-radius: 9px; border: 1px solid var(--line);
+    background: var(--card2); color: var(--dim); font-size: 12px; cursor: pointer;
+  }
+  .melChip.on { border-color: var(--blue); color: var(--text); background: #1f6feb22; }
+  .melChip.cat { padding: 5px 9px; font-size: 11px; border-radius: 8px; }
+  .settings { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 10px; font-size: 11px; color: var(--dim); }
+  .settings .grp { display: flex; align-items: center; gap: 5px; }
+  .settings .melChip.cat { padding: 4px 8px; }
+  .tip { font-size: 12px; line-height: 1.6; color: #9fb0c6; background: #1c233088; border-radius: 9px; padding: 8px 10px; margin: 0 0 12px; }
+  .subTabs { display: flex; gap: 8px; margin-bottom: 14px; }
+  .subTab {
+    flex: 1; text-align: center; padding: 9px 0; border-radius: 10px; font-size: 13px;
+    border: 1px solid var(--line); background: var(--card2); color: var(--dim); cursor: pointer;
+  }
+  .subTab.on { border-color: #1f6feb; color: var(--text); background: #1f6feb22; }
+  .noteStrip { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .nchip {
+    min-width: 46px; padding: 6px 6px; border-radius: 9px; text-align: center;
+    background: var(--card2); border: 1px solid var(--line); color: var(--dim); font-size: 12px;
+  }
+  .nchip b { display: block; font-size: 13px; color: var(--text); font-weight: 600; }
+  .nchip small { font-size: 9px; color: var(--dim); }
+  .nchip.active { border-color: var(--blue); box-shadow: 0 0 0 3px #58a6ff22; }
+  .nchip.done { border-color: #3fb95088; background: #3fb9501a; }
+  .nchip.done b { color: var(--accent); }
+  .nchip.fail { border-color: #f8514988; background: #f851491a; }
+  .nchip.fail b { color: var(--red); }
+  .target {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: var(--card2); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px;
+  }
+  .target .label { font-size: 12px; color: var(--dim); margin-bottom: 4px; }
+  .target .name { font-size: 26px; font-weight: 700; letter-spacing: 1px; }
+  .target .sf { font-size: 15px; color: #7ee787; margin-left: 6px; font-weight: 500; }
+  .target .hz { font-size: 12px; color: var(--dim); margin-top: 2px; }
+  .holdbar { height: 5px; background: var(--card2); border-radius: 99px; overflow: hidden; margin-bottom: 12px; }
+  .holdbar i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--blue), var(--accent)); transition: width 0.08s linear; }
+  .recStat { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--dim); margin-bottom: 12px; }
+  .recStat b { color: var(--text); font-weight: 600; }
+  canvas#trace { width: 100%; height: 84px; display: block; border-radius: 10px; background: #0b0f16; }
+  .live { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 14px 0 6px; }
+  .noteName { font-size: 64px; font-weight: 800; line-height: 1.1; letter-spacing: 1px; text-align: center; }
+  .noteName.idle { color: #5b6675; font-size: 48px; }
+  .noteMeta { text-align: center; }
+  .noteFreq { font-size: 14px; color: var(--dim); }
+  .cents { font-size: 16px; margin-top: 4px; min-height: 22px; }
+  .cents.good { color: var(--green); }
+  .cents.mid { color: var(--yellow); }
+  .cents.bad { color: var(--red); }
+  .meter { position: relative; height: 12px; border-radius: 99px; margin: 4px 0 4px; overflow: hidden;
+    background: linear-gradient(90deg, #f8514988 0%, #d2992288 32%, #3fb95088 45%, #3fb95088 55%, #d2992288 68%, #f8514988 100%); }
+  .needle { position: absolute; top: -3px; left: 50%; width: 3px; height: 18px; background: #fff; border-radius: 2px; transform: translateX(-50%); box-shadow: 0 0 6px #fff; }
+  .meterLabels { display: flex; justify-content: space-between; font-size: 10px; color: var(--dim); margin-top: 6px; }
+  .status { min-height: 20px; font-size: 13px; color: var(--dim); text-align: center; margin: 10px 0 4px; }
+  .status.ok { color: var(--green); }
+  .status.warn { color: var(--yellow); }
+  .status.err { color: var(--red); }
+  .btns { display: flex; gap: 10px; margin-top: 6px; }
+  button {
+    flex: 1; padding: 13px 10px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--card2); color: var(--text); font-size: 15px; cursor: pointer;
+  }
+  button.primary { background: linear-gradient(180deg, #1f6feb, #1656b8); border-color: #1f6feb; font-weight: 600; }
+  button.mini { flex: none; padding: 9px 12px; font-size: 13px; }
+  button:active { transform: translateY(1px); }
+  .result { margin-top: 4px; }
+  .scoreRow { display: flex; align-items: baseline; gap: 10px; justify-content: center; margin-bottom: 6px; }
+  .scoreNum { font-size: 52px; font-weight: 800; color: var(--accent); }
+  .scoreUnit { color: var(--dim); font-size: 13px; }
+  .subScores { display: flex; gap: 8px; margin: 4px 0 10px; }
+  .subScore { flex: 1; background: var(--card2); border-radius: 9px; padding: 8px 6px; text-align: center; }
+  .subScore span { display: block; font-size: 10px; color: var(--dim); margin-bottom: 3px; }
+  .subScore b { font-size: 16px; color: var(--text); }
+  .kv { display: flex; justify-content: space-between; font-size: 13px; color: var(--dim); margin: 6px 0; }
+  .kv b { color: var(--text); font-weight: 600; }
+  .advice { font-size: 13px; line-height: 1.6; background: var(--card2); border-radius: 10px; padding: 10px 12px; margin-top: 12px; }
+  .reportBtns { display: flex; gap: 8px; margin-top: 10px; }
+  .histItem { display: flex; justify-content: space-between; font-size: 13px; padding: 9px 2px; border-bottom: 1px dashed var(--line); gap: 8px; }
+  .histItem span { color: var(--dim); }
+  .histItem b { color: var(--accent); white-space: nowrap; }
+  .histItem em { font-style: normal; font-size: 10px; color: var(--dim); border: 1px solid var(--line); border-radius: 6px; padding: 1px 5px; margin-right: 6px; }
+  .empty { color: var(--dim); font-size: 13px; text-align: center; padding: 10px 0; }
+  canvas#historyCanvas { width: 100%; height: 110px; display: block; border-radius: 10px; background: #0b0f16; margin-top: 10px; }
+  footer { color: #5b6675; font-size: 11px; text-align: center; line-height: 1.7; margin-top: 18px; }
+  .stdTone {
+    position: fixed; right: 16px; bottom: calc(18px + env(safe-area-inset-bottom));
+    width: 64px; height: 64px; border-radius: 50%; padding: 0; flex: none;
+    background: linear-gradient(180deg, #1f6feb, #1656b8); border: 1px solid #58a6ff;
+    color: #fff; font-size: 16px; font-weight: 700; line-height: 1.15;
+    box-shadow: 0 6px 18px #0009; z-index: 60; cursor: pointer;
+  }
+  .stdTone small { display: block; font-size: 9px; font-weight: 400; opacity: 0.85; margin-top: 2px; }
+  .stdTone.flash { background: #3fb950; border-color: #7ee787; }
+
+  /* ---------- 节奏游戏 ---------- */
+  .stage { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 18px; padding: 6px 0 10px; }
+  .charWrap { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .char { width: 162px; height: 162px; transform-origin: 50% 90%; filter: drop-shadow(0 8px 20px rgba(80,140,255,0.22)); }
+  .char svg { width: 100%; height: 100%; display: block; overflow: visible; }
+  .char img { width: 100%; height: 100%; object-fit: contain; display: block; -webkit-user-drag: none; user-select: none; transform-origin: 50% 96%; }
+
+  .char.bounce { animation: charBounce 0.28s ease-out; }
+  .char.hit { animation: charHit 0.22s ease-out; }
+  .char.miss { animation: charMiss 0.26s ease-in-out; }
+  .char .eye { transform-box: fill-box; transform-origin: center; animation: eyeBlink 4.6s infinite; }
+  @keyframes eyeBlink { 0%, 93%, 100% { transform: scaleY(1); } 95.5%, 97.5% { transform: scaleY(0.12); } }
+  #tailL, #tailR { transform-box: fill-box; transform-origin: 50% 8%; animation: tailSway 3.2s ease-in-out infinite alternate; }
+  #tailR { animation-delay: 0.4s; }
+  @keyframes tailSway { from { transform: rotate(-4deg); } to { transform: rotate(5deg); } }
+  #charArmL { transform-box: view-box; transform-origin: 48px 96px; }
+  #charArmR { transform-box: view-box; transform-origin: 92px 96px; }
+  .char.hit #charArmL { animation: armHitL 0.2s ease-out; }
+  .char.hit #charArmR { animation: armHitR 0.2s ease-out; }
+  @keyframes armHitL { 0%, 100% { transform: rotate(0deg); } 40% { transform: rotate(-34deg); } }
+  @keyframes armHitR { 0%, 100% { transform: rotate(0deg); } 40% { transform: rotate(34deg); } }
+  .char.hit #charDrum { animation: drumHit 0.18s ease-out; transform-box: fill-box; transform-origin: center; }
+  @keyframes drumHit { 0%, 100% { transform: scale(1); } 45% { transform: scale(1.07); } }
+  @keyframes charBounce { 0% { transform: translateY(0) scale(1); } 35% { transform: translateY(-7px) scale(1.03, 0.97); } 100% { transform: translateY(0) scale(1); } }
+  @keyframes charHit { 0% { transform: scale(1); } 40% { transform: scale(0.92, 1.06) rotate(-3deg); } 100% { transform: scale(1); } }
+  @keyframes charMiss { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+  .charProgress { width: 162px; height: 6px; border-radius: 99px; background: #1c2330; overflow: hidden; border: 1px solid #2a3444; }
+  .charProgress i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #1f6feb, #7ee787); transition: width 0.1s linear; }
+  .rhythmSide { display: flex; flex-direction: column; align-items: center; gap: 8px; padding-bottom: 8px; min-width: 90px; }
+  .rhythmScoreTag { font-size: 26px; font-weight: 800; color: #e6edf3; }
+  .comboTag { font-size: 13px; font-weight: 700; color: #ffd76a; opacity: 0; transition: opacity 0.15s; }
+  .comboTag.on { opacity: 1; }
+  .comboTag.pop { animation: comboPop 0.25s ease-out; }
+  @keyframes comboPop { 0% { transform: scale(1.5); } 100% { transform: scale(1); } }
+  .stage.beat { box-shadow: inset 0 0 40px #1f6feb33; }
+  .stage { transition: box-shadow 0.12s ease-out; }
+  canvas#rhythmPattern { width: 100%; height: 100px; display: block; border-radius: 10px; background: #fbf9f2; margin-bottom: 8px; box-shadow: inset 0 0 0 1px #00000010; }
+  #sibeliusInline { position: relative; margin: 10px 0 12px; border-radius: 10px; overflow: hidden; background: #fbf9f2; box-shadow: inset 0 0 0 1px #00000010; }
+  #sibeliusInline img { display: block; width: 100%; height: auto; }
+  #sibeliusInline i { position: absolute; width: 2px; background: #e5484d; pointer-events: none; }
+  #sibeliusInline[hidden] { display: none !important; }
+  canvas#practiceStaff { width: 100%; height: 110px; display: block; border-radius: 10px; background: #fbf9f2; margin: 10px 0 12px; box-shadow: inset 0 0 0 1px #00000010; }
+  .btnRow3 button { font-size: 13px; padding: 12px 6px; }
+  canvas#rhythmCanvas { width: 100%; height: 210px; display: block; border-radius: 12px; background: #0b1019; touch-action: none; }
+  canvas#rhythmCanvas.demoing { opacity: 0.25; }
+  .rhythmJudgeWrap { height: 34px; display: flex; align-items: center; justify-content: center; }
+  .rhythmJudge { font-size: 22px; font-weight: 800; letter-spacing: 1px; opacity: 0; }
+  .rhythmJudge.pop { animation: judgePop 0.28s ease-out; opacity: 1; }
+  @keyframes judgePop { 0% { transform: scale(1.4); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+  .rhythmJudge.perfect { color: #ffd76a; }
+  .rhythmJudge.good { color: #58a6ff; }
+  .rhythmJudge.miss { color: #8b98a9; }
+  .hitZone { display: flex; justify-content: center; padding: 4px 0 8px; }
+  .hitBtn {
+    width: 96px; height: 96px; border-radius: 50%; flex: none; padding: 0;
+    background: radial-gradient(circle at 35% 30%, #4f8dff, #1f4fa8 70%);
+    border: 3px solid #7bb0ff; color: #fff; font-weight: 800; font-size: 17px; letter-spacing: 1px;
+    box-shadow: 0 0 0 6px #1f6feb22, 0 10px 24px #0009; touch-action: none; cursor: pointer;
+  }
+  .hitBtn small { display: block; font-size: 9px; font-weight: 500; opacity: 0.8; margin-top: 2px; }
+  .hitBtn.press { transform: scale(0.9); box-shadow: 0 0 0 14px #1f6feb22, 0 0 30px #58a6ff88; }
+  .gradeRow { display: flex; align-items: center; justify-content: center; gap: 18px; margin-bottom: 8px; }
+  .grade { font-size: 64px; font-weight: 900; line-height: 1; }
+  .grade-S { color: #ffd76a; text-shadow: 0 0 18px #ffd76a55; }
+  .grade-A { color: #7ee787; }
+  .grade-B { color: #58a6ff; }
+  .grade-C, .grade-D { color: #8b98a9; }
+  .resultScore { font-size: 16px; color: #8b98a9; }
+  .resultScore b { font-size: 30px; color: #e6edf3; }
+  .bestLine { text-align: center; font-size: 12px; color: #8b98a9; margin-top: 8px; }
+  @media (max-width: 420px) {
+    body { padding: 12px 10px calc(20px + env(safe-area-inset-bottom)); }
+    h1 { font-size: 18px; }
+    .noteName { font-size: 52px; }
+    .noteName.idle { font-size: 40px; }
+    .target .name { font-size: 22px; }
+    .nchip { min-width: 40px; padding: 5px 4px; }
+    .nchip b { font-size: 12px; }
+    .card { padding: 13px; }
+    button { padding: 12px 8px; font-size: 14px; }
+    .settings { gap: 6px; }
+  }
+
+  #scoreModal { position: fixed; inset: 0; z-index: 50; background: rgba(4,8,14,0.72); display: flex; align-items: center; justify-content: center; padding: 18px; }
+  #scoreModal[hidden] { display: none !important; }
+  .scoreModalCard { width: min(760px, 94vw); max-height: 90vh; background: #0f1621; border: 1px solid #263244; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; }
+  .scoreModalHead { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; color: #dfe9f7; font-size: 13px; border-bottom: 1px solid #1c2739; }
+  .scoreModalHead button { background: #1c2739; color: #dfe9f7; border: 0; border-radius: 8px; padding: 6px 12px; font-size: 12px; }
+  .scoreImgWrap { position: relative; overflow: auto; background: #fbf9f2; }
+  .scoreImgWrap img { display: block; width: 100%; height: auto; }
+  .scoreImgWrap i { position: absolute; width: 2px; background: #e5484d; box-shadow: 0 0 0 1px rgba(229,72,77,0.25); pointer-events: none; }
+  .scoreModalFoot { padding: 8px 14px 12px; color: #8b98a9; font-size: 11px; }
+  #vrvPractice, #vrvRhythm { position: relative; overflow: auto; background: #fbf9f2; border-radius: 10px; box-shadow: inset 0 0 0 1px #00000010; margin: 10px 0 12px; }
+  #vrvPractice { max-height: 360px; }
+  #vrvRhythm { height: 220px; margin: 8px 0 10px; }
+  #vrvPracticeScore, #vrvRhythmScore { position: relative; }
+  #vrvPracticeScore svg, #vrvRhythmScore svg { display: block; width: 100%; height: auto; }
+  #vrvPracticeRing, #vrvRhythmRing { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border: 2px solid #d97706; border-radius: 50%; pointer-events: none; }
+  #vrvPractice[hidden], #vrvRhythm[hidden] { display: none !important; }
+  .scoreLoading { padding: 26px 10px; text-align: center; color: #8b98a9; font-size: 12px; }
+
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>视唱练耳 AI 陪练</h1>
+    <p>跟唱 · 连唱 · 节奏游戏 · 八度自适应 · 标准音 · v0.7</p>
+  </header>
+
+  <div class="tabs">
+    <div class="tab on" id="tabPractice">练习</div>
+    <div class="tab" id="tabRhythm">节奏游戏</div>
+    <div class="tab" id="tabFree">自由</div>
+    <div class="tab" id="tabHistory">记录</div>
+  </div>
+
+  <!-- 练习 -->
+  <div id="practicePanel">
+    <div class="card">
+      <p class="sectionTitle">选择练习曲目</p>
+      <div class="melSel" id="catFilter"></div>
+      <div class="melSel" id="melodySel"></div>
+
+      <div class="settings">
+        <span class="grp">唱名
+          <span class="melChip cat" id="btnSfFixed">固定调</span>
+          <span class="melChip cat" id="btnSfMovable">首调</span>
+        </span>
+        <span class="grp">速度
+          <span class="melChip cat" id="btnBpm60">60</span>
+          <span class="melChip cat" id="btnBpm80">80</span>
+          <span class="melChip cat" id="btnBpm100">100</span>
+        </span>
+        <span class="grp">音色
+          <span class="melChip cat" id="btnTonePiano">钢琴</span>
+          <span class="melChip cat" id="btnToneSine">正弦</span>
+        </span>
+        <span class="grp">参考音
+          <span class="melChip cat" id="btnRefOct0">原调</span>
+          <span class="melChip cat" id="btnRefOctDown">↓8</span>
+          <span class="melChip cat" id="btnRefOctUp">↑8</span>
+        </span>
+        <span class="grp">节拍器
+          <span class="melChip cat" id="btnMetro">关</span>
+        </span>
+      </div>
+
+      <div class="tip" id="melodyTip">先点「听整条」熟悉旋律，再开始唱。</div>
+      <button id="btnSibeliusPractice" class="mini" hidden style="margin-bottom:10px">🔍 放大 Sibelius 谱面</button>
+      <div class="tip" style="margin-top:-2px;color:#8b98a9">音准标准：A4 = 440 Hz（钢琴 / ISO 16 十二平均律）</div>
+
+      <div id="vrvPractice" hidden>
+        <div id="vrvPracticeScore"></div>
+        <i id="vrvPracticeRing" hidden></i>
+      </div>
+      <div id="sibeliusInline" hidden>
+        <img id="sibeliusInlineImg" alt="Sibelius 排版的小星星五线谱" />
+        <i id="sibeliusInlineCursor"></i>
+      </div>
+      <canvas id="practiceStaff" width="520" height="110"></canvas>
+
+      <div class="subTabs">
+        <div class="subTab on" id="subSing">跟唱（逐音判定）</div>
+        <div class="subTab" id="subCont">连唱（整条分析）</div>
+      </div>
+
+      <div id="singBlock">
+        <div class="noteStrip" id="noteStrip"></div>
+        <div class="target">
+          <div>
+            <div class="label">当前目标音</div>
+            <div class="name" id="targetName">C4<span class="sf" id="targetSolfege">do</span></div>
+            <div class="hz" id="targetHz">261.6 Hz</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <button id="btnRef" class="mini">▶ 听目标音</button>
+            <button id="btnRefAll" class="mini">▶ 听整条</button>
+          </div>
+        </div>
+        <div class="holdbar"><i id="holdFill"></i></div>
+      </div>
+
+      <div id="contBlock" hidden>
+        <div class="recStat">
+          <span>连唱模式：点开始 → 4 拍预备 → 连续唱完整条 → 点停止分析</span>
+          <b id="recStatus">未开始</b>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:12px">
+          <button id="btnRefAll2" class="mini">▶ 听整条</button>
+        </div>
+      </div>
+
+      <canvas id="trace" width="520" height="84"></canvas>
+    </div>
+  </div>
+
+
+  <!-- 节奏游戏 -->
+  <div id="rhythmPanel" hidden>
+    <div class="card">
+      <p class="sectionTitle">选择谱面（跟着鼓点按拍）</p>
+      <div class="melSel" id="rhythmCharts"></div>
+      <button id="btnSibeliusRhythm" class="mini" hidden style="margin:4px 0 10px">🔍 放大 Sibelius 谱面</button>
+
+      <div id="vrvRhythm" hidden>
+        <div id="vrvRhythmScore"></div>
+        <i id="vrvRhythmRing" hidden></i>
+      </div>
+      <canvas id="rhythmPattern" height="100"></canvas>
+      <div class="stage" id="rhythmStage">
+        <div class="charWrap">
+          <div class="char" id="rhythmChar">
+            <img id="rhythmCharImg" alt="深深 · DeepSeek 鲸鱼桌宠形象" draggable="false" />
+          </div>
+          <div class="charProgress"><i id="rhythmProgressFill"></i></div>
+        </div>
+        <div class="rhythmSide">
+          <div class="rhythmScoreTag" id="rhythmScore">0</div>
+          <div class="comboTag" id="rhythmCombo"></div>
+        </div>
+      </div>
+
+      <canvas id="rhythmCanvas"></canvas>
+      <div class="rhythmJudgeWrap"><div class="rhythmJudge" id="rhythmJudge"></div></div>
+      <div class="hitZone"><button class="hitBtn" id="btnRhythmHit">TAP<small>空格 / J</small></button></div>
+      <div class="status" id="rhythmStatus">选好谱面，点「开始」——空格 / 点按钮打拍子</div>
+      <div class="btns">
+        <button class="primary" id="btnRhythmStart">开始</button>
+        <button id="btnRhythmDemo">▶ 播放示范</button>
+        <button id="btnRhythmReset">重来</button>
+      </div>
+      <div class="bestLine" id="rhythmBest">还没挑战过</div>
+    </div>
+
+    <div class="card" id="rhythmResult" hidden>
+      <div class="gradeRow"><div class="grade" id="rhythmGrade">S</div><div class="resultScore"><b id="rhythmResultScore">0</b> 分</div></div>
+      <div class="kv"><span>PERFECT</span><b id="rhythmPerfect">0</b></div>
+      <div class="kv"><span>GOOD</span><b id="rhythmGood">0</b></div>
+      <div class="kv"><span>MISS</span><b id="rhythmMiss">0</b></div>
+      <div class="kv"><span>最大连击</span><b id="rhythmMaxCombo">0</b></div>
+      <div class="kv"><span>准确率</span><b id="rhythmAccuracy">0%</b></div>
+    </div>
+  </div>
+
+  <!-- 自由检测 -->
+  <div class="card" id="freePanel" hidden>
+    <p style="margin:0;color:#8b98a9;font-size:12px">唱任意音（建议 C3–C6），看音名、唱名与音分偏差。</p>
+  </div>
+
+  <!-- 记录 -->
+  <div class="card" id="historyPanel" hidden>
+    <p class="sectionTitle">最近练习记录</p>
+    <div id="historyList"><div class="empty">还没有练习记录，练一次试试</div></div>
+    <canvas id="historyCanvas" width="520" height="110"></canvas>
+    <div class="reportBtns"><button id="btnClearHistory" class="mini">清空记录</button></div>
+  </div>
+
+  <!-- 实时音高 -->
+  <div class="card" id="liveCard">
+    <div class="live">
+      <div class="noteName idle" id="noteName">♪</div>
+      <div class="noteMeta">
+        <div class="noteFreq" id="noteFreq">点击「开始」授权麦克风</div>
+        <div class="cents" id="centsValue"></div>
+      </div>
+    </div>
+    <div class="meterLabels"><span>偏低 50</span><span>准</span><span>偏高 50</span></div>
+    <div class="meter"><div class="needle" id="meterNeedle"></div></div>
+    <div class="status" id="status">点击下方「开始」，允许麦克风权限</div>
+  </div>
+
+  <div class="btns" id="mainBtns">
+    <button class="primary" id="btnStart">开始</button>
+    <button id="btnReset">重来</button>
+  </div>
+
+  <!-- 报告 -->
+  <div class="card result" id="result" hidden>
+    <div class="scoreRow"><div class="scoreNum" id="scoreNum">0</div><div class="scoreUnit">/ 100 分</div></div>
+    <div class="subScores" id="subScores" hidden>
+      <div class="subScore"><span>音准</span><b id="subPitch">—</b></div>
+      <div class="subScore"><span>完整度</span><b id="subComplete">—</b></div>
+      <div class="subScore"><span>时值/节奏</span><b id="subRhythm">—</b></div>
+    </div>
+    <div class="kv"><span>完成度</span><b id="resCompletion">0/8</b></div>
+    <div class="kv"><span>平均音准偏差</span><b id="resAccuracy">±0 音分</b></div>
+    <div class="kv"><span>错音</span><b id="resErrors">无</b></div>
+    <div class="advice" id="advice"></div>
+    <div class="reportBtns">
+      <button id="btnCopyReport" class="mini">复制报告</button>
+      <button id="btnSaveReport" class="mini">保存报告图片</button>
+    </div>
+  </div>
+
+  <button id="btnStdTone" class="stdTone" title="随时按一下听标准音 A4 = 440Hz">♪<small>A4 440</small></button>
+
+  <footer>
+    音准容差 ±50 音分 · 跟唱保持 0.6 秒判定通过 · 支持高/低八度演唱自动识别<br />
+    移动端请用 https 或 localhost 打开（麦克风权限要求）
+  </footer>
+</div>
+
+<script>
+/*__PITCH__*/
+</script>
+<script>
+/*__MELODY__*/
+</script>
+<script>
+/*__ALIGN__*/
+</script>
+<script src="vendor/verovio/verovio-toolkit-wasm.js"></script>
+<script>
+/*__SCORE_XML__*/
+/*__SCORE_ASSETS__*/
+/*__CHAR_ASSETS__*/
+</script>
+<script>
+/*__RHYTHM__*/
+</script>
+<script>
+/*__RHYTHMGAME__*/
+</script>
+<script>
+/*__STORE__*/
+</script>
+<script>
+/*__APP__*/
+</script>
+
+  <div id="scoreModal" hidden>
+    <div class="scoreModalCard">
+      <div class="scoreModalHead">
+        <span>Sibelius 25.7 专业谱面 · 小星星（完整版）</span>
+        <button id="scoreModalClose">关闭</button>
+      </div>
+      <div class="scoreImgWrap" id="scoreImgWrap">
+        <img id="scoreModalImg" alt="Sibelius 排版的小星星五线谱" />
+        <i id="scoreModalCursor"></i>
+      </div>
+      <div class="scoreModalFoot">红色光标按小节跟随；Sibelius 排版导出，小节线与符杠以 Sibelius 为准。</div>
+    </div>
+  </div>
+
+</body>
+</html>

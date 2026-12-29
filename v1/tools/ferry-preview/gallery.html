@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: 'self' file:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>海边琴房 · 乐理闯关</title>
+<style>
+:root{font:16px/1.7 "PingFang SC","Microsoft YaHei",sans-serif;--heading:"Songti SC","STSong","Noto Serif CJK SC",serif;--gold:#ffdc94;--aqua:#95e6dc;--dim:#b0c7d7;color:#fff9e8;background:#061525}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse 68% 27% at 27% 0,#0e3c50aa,transparent),radial-gradient(ellipse 50% 60% at 100% 29%,#25365480,transparent),linear-gradient(175deg,#061529,#081b31 58%,#051728);min-height:100vh}
+header,main,footer{width:min(1180px,92%);margin:0 auto}
+button,select,a{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;border:none;text-decoration:none;-webkit-tap-highlight-color:transparent}
+button,select{background:none;padding:0}
+button,a{transition:transform .17s ease,filter .17s ease}
+:focus-visible{outline:3px solid #fff6c0;outline-offset:4px}
+@media(hover:hover){button:hover,.entry a:hover{filter:brightness(1.12);transform:translateY(-2px)}header a:hover{color:var(--gold)}}
+svg{flex:none;width:20px;height:20px;vertical-align:middle;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+p,h1,h2,h3,figure{margin:0}h1,h2,h3{font-family:var(--heading);font-weight:800}
+header,.brand,header a,.entry,.launch-info,.chapter,.prev-next,.title,.modes,.bottom,footer,dialog>div{display:flex;align-items:center}
+header,.bottom,.title,footer,dialog>div{justify-content:space-between}
+header{height:86px}
+.brand{gap:10px;font:800 23px var(--heading);letter-spacing:.04em}
+.brand img{width:44px;filter:drop-shadow(0 2px 12px #4bcac94d)}
+header a{color:#cde4eb;font-size:14px;gap:8px;min-height:44px}
+.hero{position:relative;isolation:isolate;min-height:clamp(409px,35.8vw,460px);width:100%;display:flex;align-items:center;border-radius:26px;overflow:hidden;background:#06203a;
+box-shadow:0 14px 44px #010a175c,0 0 0 1px #b8d4cc38}
+.hero::after{content:"";position:absolute;inset:0;border:1px solid #efce8680;border-radius:inherit;pointer-events:none}
+.hero>img{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;object-position:60% 45%;z-index:-2}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#021a30ed 1%,#041e36bd 26%,#031b3200 51%),linear-gradient(0deg,#0213267a,transparent 27%);z-index:-1}
+.copy{padding:40px 0 40px 5.1%}
+.chapter{color:var(--gold);gap:12px;font-size:14px;font-weight:600;letter-spacing:.2em}
+.chapter::after{content:"";width:86px;height:1px;background:linear-gradient(90deg,#fce6af,transparent)}
+h1{font-size:clamp(52px,5.8vw,80px);letter-spacing:.052em;line-height:1.33;margin:10px 0 13px;text-shadow:0 2px 12px #04193266}
+.lead{font-size:clamp(16px,1.4vw,19px);line-height:1.85;letter-spacing:.03em;color:#ebf8fd;text-shadow:0 1px 6px #011528}
+.entry{gap:12px;margin-top:30px}
+.entry a{display:flex;align-items:center;justify-content:center;gap:9px;height:52px;border-radius:13px;padding:0 22px;font-weight:650}
+.start{background:linear-gradient(125deg,#ffeab6,#ffcb75);color:#382007;box-shadow:0 3px #b87935,0 6px 20px #f5a02429,inset 0 1px #fff8db}
+.story{box-shadow:inset 0 0 0 1px #9dd4eb99;background:#0c2c45ed}
+.launch-info{color:#bed5e1;gap:9px;font-size:14px;margin:19px 0 0}
+.launch-info svg{width:17px;color:var(--aqua)}
+#album{scroll-margin-top:22px;margin:58px 0 34px}
+.title{border-bottom:1px solid #94c4d239;gap:12px;padding-bottom:17px}
+h2{font-size:30px;letter-spacing:.045em}
+.title p{color:var(--dim);font-size:14px;text-align:right}
+#spread{display:grid;grid-template-columns:minmax(260px,.75fr) minmax(0,1.7fr);gap:6%;align-items:center;padding:36px 0 12px}
+.count{color:var(--gold);letter-spacing:.14em;font:italic 18px/1.5 Georgia,serif}
+.count b{font-size:35px;font-weight:400}
+h3{font-size:clamp(27px,2.5vw,38px);line-height:1.3;margin:9px 0 13px;letter-spacing:.04em}
+#desc{color:#c6deeb;min-height:5.5em;max-width:21em;line-height:1.85}
+.prev-next{gap:10px;margin-top:24px}
+.prev-next button,.choose,.modes button,dialog button{height:46px;border-radius:12px;color:#e2f2f8;display:flex;align-items:center;justify-content:center;background:#16384e;border:1px solid #6899b38c}
+.prev-next button,dialog button{width:46px;flex:none}
+.choose{flex:1;position:relative;min-width:0}
+.choose svg{position:absolute;right:11px;pointer-events:none;width:16px}
+select{font-size:15px;height:100%;width:100%;appearance:none;padding:0 27px 0 13px;border-radius:inherit;text-overflow:ellipsis;min-width:0}
+option{color:#f8f6e5;background:#143249}
+.screens{position:relative;aspect-ratio:1.84;isolation:isolate}
+.screens::before{content:"";position:absolute;inset:13% 7% 5% 0;background:#1673873b;z-index:-2;filter:blur(40px);border-radius:50%}
+.screens button{position:absolute;display:block;border:1px solid #a8c7ca88;background:#081221;padding:6px;overflow:hidden;box-shadow:0 12px 34px #030d1e99,inset 0 1px #ffffff2e}
+.screens img{display:block;width:100%;height:100%;object-fit:contain}
+.pc{left:0;top:0;width:90%;border-radius:17px}
+.pc img{aspect-ratio:1366/768;border-radius:11px}
+.mobile{right:0;bottom:0;width:22%;border-radius:24px}
+.mobile img{aspect-ratio:390/844;border-radius:18px}
+.bottom{gap:12px;margin-top:18px;justify-content:flex-end;color:var(--dim);font-size:13px}
+.modes{display:none;gap:6px}
+.modes button{font-size:14px;padding:0 14px;height:44px}
+.modes [aria-pressed=true]{color:#102e3a;border-color:var(--aqua);background:var(--aqua);font-weight:700}
+footer{gap:16px;flex-wrap:wrap;color:var(--dim);font-size:13px;border-top:1px solid #94c4d236;padding:22px 0 38px}
+footer a{display:flex;align-items:center;gap:6px;color:#e7eeed;min-height:44px}
+dialog{width:max-content;max-width:98vw;max-height:98vh;padding:12px;border-radius:20px;color:#f9f8e8;background:#092038;border:1px solid #6994a3}
+dialog::backdrop{background:#010b19eb;backdrop-filter:blur(8px)}
+dialog>div{gap:12px;margin-bottom:10px}
+dialog img{display:block;margin:auto;max-height:calc(96vh - 98px);max-width:calc(96vw - 32px);border-radius:10px}
+body:has(dialog[open]){overflow:hidden}
+@media(max-width:1010px){
+.hero{min-height:410px}.hero>img{object-position:55% center}.hero::before{background:linear-gradient(90deg,#021a30fa,#041e36c4 34%,transparent 56%)}
+.copy{padding-left:4%}.entry{gap:9px}.entry a{padding-inline:15px;font-size:15px}
+#spread{grid-template-columns:255px 1fr;gap:4%}.mobile{border-radius:15px}.mobile img{border-radius:10px}
+.screens button{padding:4px}#desc{font-size:15px}
+}
+@media(max-width:760px){
+header,main,footer{width:min(560px,92%)}header{height:68px}.brand{font-size:21px}.brand img{width:37px}.brand{gap:6px}
+.hero{min-height:0;flex-direction:column;align-items:stretch;border-radius:20px}
+.hero>img{position:static;aspect-ratio:1.44;object-position:87% 50%;height:auto}
+.hero::before{background:linear-gradient(0deg,#06203a 1%,#06203a9c 25%,transparent 90%);height:28vw;max-height:160px;top:min(36vw,219px)}
+.copy{padding:0 6% 27px;margin-top:-25px;position:relative}
+h1{font-size:clamp(43px,12vw,61px);margin:4px 0 7px}
+.chapter{font-size:12px;letter-spacing:.15em}
+.entry{margin-top:21px}.entry a{flex:auto;padding:0 9px;gap:6px;height:49px;font-size:15px}.entry svg{width:18px}
+.launch-info{font-size:13px;margin-top:16px;gap:7px}
+#album{margin:38px 0 24px}.title{align-items:start;flex-direction:column;gap:5px}.title p{text-align:left;font-size:13px}h2{font-size:26px}
+#spread{display:flex;flex-direction:column;align-items:stretch;gap:18px;padding:17px 0 0}
+.count{float:right;font-size:15px;padding:3px 0 0 5px}.count b{font-size:24px}
+h3{font-size:24px;margin:3px 0 9px}#desc{min-height:0;max-width:100%;line-height:1.75}
+.prev-next{margin-top:16px}.modes{display:flex}.bottom{justify-content:space-between;margin:0;order:1}.screens{order:2;aspect-ratio:auto}
+.screens button{position:relative;width:100%;margin:auto;border-radius:14px}
+.screens .mobile{max-width:260px;border-radius:22px}.mobile img{border-radius:17px}
+[data-view=mobile] .pc,[data-view=pc] .mobile{display:none}
+footer{flex-direction:column;align-items:flex-start;gap:5px;padding-bottom:18px}
+}
+@media(min-width:761px){.bottom{grid-column:2}}
+@media(max-width:365px){
+header a{font-size:13px;gap:4px}.copy{padding-inline:5%}.lead{font-size:15px;letter-spacing:0}.entry a{font-size:14px;padding:0 6px}.entry svg{width:15px}
+.launch-info{font-size:12px}.title p{font-size:12px}.modes button{padding-inline:9px}.bottom{gap:4px;font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body id="top">
+<header>
+  <div class="brand"><img src="__ICON__" alt="">乐理闯关</div>
+  <a href="#album">翻阅画册<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M12 10v10m-5-5 5 5 5-5"/></svg></a>
+</header>
+<main>
+  <section class="hero" aria-labelledby="main-title">
+    <img src="__COVER__" alt="小汐在海边的窗前举起复习卡，橘猫伸爪来够。">
+    <div class="copy">
+      <p class="chapter">小汐的音乐手记</p>
+      <h1 id="main-title">海边琴房</h1>
+      <p class="lead">第一位学员到啦，店长。<br>先备一堂课，还是先听听渡轮的配乐？</p>
+      <div class="entry">
+        <a class="start" href="01 海边琴房-打开即玩.html" target="_blank" rel="noopener">
+          进入琴房试玩<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg>
+        </a>
+        <a class="story" href="02 小汐来信-打开即玩.html" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="5" width="19" height="14" rx="2.2"/><path d="m3 6 9 7 9-7"/></svg>拆开小汐的信
+        </a>
+      </div>
+      <p class="launch-info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7v.5"/></svg>离线试玩 · 新窗口打开 · 刷新后重置进度</p>
+    </div>
+  </section>
+  <section id="album" aria-labelledby="album-title">
+    <div class="title">
+      <h2 id="album-title">琴房画册</h2>
+      <p>完整软件的手机与电脑画面，练习记录均为示例。</p>
+    </div>
+    <div id="spread" data-view="mobile">
+      <div>
+        <div role="status" aria-atomic="true">
+          <p class="count"><b>01</b> / 13</p>
+          <h3>第一天开门</h3>
+          <p id="desc">从窗边的小琴房起步。看看今天来的学员，挑一堂课，准备开课吧。</p>
+        </div>
+        <div class="prev-next">
+          <button type="button" id="prev" aria-label="上一页"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+          <div class="choose"><select id="jump" aria-label="跳到画面"></select><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></div>
+          <button type="button" id="next" aria-label="下一页"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+        </div>
+      </div>
+      <figure class="screens" aria-label="点击画面放大">
+        <button type="button" class="pc" aria-haspopup="dialog"><img src="界面预览/room-1366.png" alt="放大我的琴房电脑画面"></button>
+        <button type="button" class="mobile" aria-haspopup="dialog"><img src="界面预览/room-390.png" alt="放大我的琴房手机画面"></button>
+      </figure>
+      <div class="bottom">
+        <div class="modes" role="group" aria-label="画面尺寸">
+          <button type="button" aria-pressed="true" data-mode="mobile">手机</button>
+          <button type="button" aria-pressed="false" data-mode="pc">电脑</button>
+        </div>
+        <span>点画面可放大查看</span>
+      </div>
+    </div>
+    <noscript>请在允许 JavaScript 的浏览器里打开，也可以直接打开「界面预览」文件夹。</noscript>
+  </section>
+</main>
+<footer><span>组内试玩　·　需要保留作品时，请先下载纪念卡或 WAV。</span><a href="#top">回到页首 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></a></footer>
+<dialog aria-labelledby="light-title">
+  <div><strong id="light-title"></strong><button aria-label="关闭大图" type="button" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14m0-14L5 19"/></svg></button></div>
+  <img alt="">
+</dialog>
+<script>
+const pages = [
+  ['room','我的琴房','第一天开门','从窗边的小琴房起步。看看今天来的学员，挑一堂课，准备开课吧。'],
+  ['home','今日一练','今天从哪儿开始？','首页会推荐一关。先做今日一练，再到琴房看看，符合今天课表的成绩可以直接用来交付。'],
+  ['lesson','概念卡','先看谱，再做题','每关用一张卡讲清一个知识点。找出谱例里的线索，再试五道题。'],
+  ['demo','听示范','差别在哪个音？','连听两段，再点琴键下方的标签，把拿不准的地方单独听一遍。'],
+  ['ledger','课后小票','今天收了多少练习点？','一关答对至少四题，回店交付学员订单。小票分开列出闯关和交付所得。'],
+  ['card','纪念卡','留一张今天的纪念','把今天的练习和交付存成一张图。纪念卡只列汇总，不带姓名和逐题作答。'],
+  ['listen','听辨选课','接着练耳朵','从五章里挑一章，或让琴房推荐三轮听辨。结束后可以回头听最难分辨的那一段。'],
+  ['listen-round','听辨小课','闭上眼睛听','先听完整段，再选 A 或 B。拿不准时可以慢放。听辨不录音，也不改变关卡成绩。'],
+  ['revisit','隔天回顾','昨天会了，今天呢？','订正过的题，隔天先试着自己答。回想不起来，再去看解析或听示范。'],
+  ['letter','小汐来信','有一封信等你拆','订正大小三和弦的特定错题后，小汐会请你给渡轮配乐。想继续练习也可以先跳过。'],
+  ['ferry','配乐委托','为末班渡轮选个结尾','月亮升起来了。听两个结尾，挪动一个音再听听看，喜欢的话就下载自己的版本。'],
+  ['report','学习报告','下一次练什么？','报告把近期练习和薄弱知识点放在一起，点下一步就能回到关卡。'],
+  ['import','题库导入','带上自己的题','在完整软件包中导入自己编写的 CSV，先查看预览和冲突，再决定怎么保存。'],
+]
+const get = s => document.querySelector(s)
+const jump = get('#jump')
+const spread = get('#spread')
+const dialog = get('dialog')
+const two = n => String(n).padStart(2,'0')
+const sizes = { pc:'电脑', mobile:'手机' }
+let current = 0
+pages.forEach((p,i) => jump.add(new Option(two(i+1)+'　'+p[1],i)))
+function move(target) {
+  current = (target + pages.length) % pages.length
+  jump.value = String(current)
+  const [file, section, title, text] = pages[current]
+  get('.count b').textContent = two(current + 1)
+  get('h3').textContent = title
+  get('#desc').textContent = text
+  for (const [key, width] of [['pc',1366],['mobile',390]]) {
+    const img = get('.'+key+' img')
+    img.src = '界面预览/'+file+'-'+width+'.png'
+    img.alt = '放大'+section+sizes[key]+'画面'
+  }
+}
+jump.onchange = () => move(Number(jump.value))
+get('#prev').onclick = () => move(current - 1)
+get('#next').onclick = () => move(current + 1)
+for (const button of document.querySelectorAll('.modes button')) {
+  button.onclick = () => {
+    spread.dataset.view = button.dataset.mode
+    for (const b of document.querySelectorAll('.modes button')) b.setAttribute('aria-pressed', String(b === button))
+  }
+}
+for (const key of Object.keys(sizes)) {
+  get('.'+key).onclick = () => {
+    get('#light-title').textContent = pages[current][1]+' · '+sizes[key]+'示例'
+    get('dialog img').src = get('.'+key+' img').src
+    get('dialog img').alt = pages[current][2]
+    dialog.showModal()
+  }
+}
+get('dialog button').onclick = () => dialog.close()
+dialog.onclick = e => { if (e.target === dialog) dialog.close() }
+spread.onkeydown = e => {
+  if (e.target === jump || e.altKey || e.metaKey || e.ctrlKey) return
+  if (['ArrowLeft','ArrowRight'].includes(e.key)) {
+    e.preventDefault()
+    move(current + (e.key === 'ArrowLeft' ? -1 : 1))
+  }
+}
+move(0)
+</script>
+</body>
+</html>

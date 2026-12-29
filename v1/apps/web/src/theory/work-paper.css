@@ -1,0 +1,76 @@
+/* 屏幕、独立文件和纸张共用。无外部字体、图片或样式依赖。 */
+body:has(> main > .work-paper) { margin: 0; padding: clamp(8px, 3vw, 36px); color-scheme: light; background: #edf3f4; }
+.work-paper, .work-paper * { box-sizing: border-box; }
+.work-paper {
+  --ink: #182e40; --accent: #19615f; --rule: #b1c7c6; --indent: 2.4em;
+  max-width: 780px; margin: 0 auto; padding: clamp(26px, 4vw, 52px);
+  background: #fffef9; color: var(--ink); font: 15px/1.68 "PingFang SC","Microsoft Yahei",system-ui,sans-serif;
+  overflow-wrap: anywhere; font-variant-numeric: tabular-nums;
+  border-radius: 5px; box-shadow: 0 12px 38px #0622351c, inset 0 0 0 1px #163b441f;
+}
+.work-paper :is(ol,li,p,h1,h2,h3) { margin: 0; padding: 0; list-style: none; text-align: left; }
+.work-paper .paper-head {
+  display: flex; align-items: end; flex-wrap: wrap; justify-content: space-between; gap: 4px 14px;
+  border-bottom: 4px double var(--accent); padding-bottom: 16px; break-after: avoid;
+}
+.work-paper .paper-brand {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: .84em; letter-spacing: .23em; color: var(--accent); font-weight: 650;
+}
+.work-paper .paper-brand::before {
+  content: ""; display: inline-block; width: 1.3em; height: .9em;
+  border-block: 3px double currentColor; transform: skew(-20deg);
+}
+.work-paper :is(h1,h2) {
+  color: var(--ink); font: 750 1.88em/1.45 "Songti SC","STSong",serif;
+  letter-spacing: .075em;
+}
+.work-paper .paper-head p { font-size: .92em; margin-bottom: .25em; font-weight: 600; }
+.work-paper .paper-questions > li, .work-paper .paper-key li {
+  padding-block: 1.24em; break-inside: avoid; page-break-inside: avoid; border-bottom: 1px dashed var(--rule);
+}
+.work-paper .paper-line { display: flex; align-items: baseline; gap: 0; break-after: avoid; }
+.work-paper .paper-number { flex: none; width: var(--indent); color: var(--accent); font-weight: 750; }
+.work-paper h3 { flex: 1; min-width: 0; line-height: 1.62; font-family: inherit; font-weight: 630; font-size: 1.04em; }
+.work-paper .paper-gap { flex: none; padding-left: .25em; }
+.work-paper :is(h3, .paper-picks span, .paper-key p) { white-space: pre-wrap; }
+.work-paper img { display: block; max-width: 94%; width: auto; height: 90px; margin: .92em auto; object-fit: contain; }
+.work-paper .paper-picks {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1em; row-gap: .25em;
+  padding-left: var(--indent); margin-top: .7em;
+}
+.work-paper .paper-picks li { display: flex; gap: .55em; break-inside: avoid; }
+.work-paper .paper-picks b { flex: none; min-width: 1.1em; font-weight: 650; }
+.work-paper .paper-key { margin-top: 2.5em; break-before: page; page-break-before: always; }
+.work-paper .paper-key h2 { padding-bottom: 10px; border-bottom: 4px double var(--accent); font-size: 1.5em; break-after: avoid; }
+.work-paper .paper-key p { padding-left: var(--indent); margin-top: .4em; }
+
+@media screen and (max-width: 580px) {
+  .work-paper { --indent: 1.95em; font-size: 14px; padding: 22px 16px; }
+  .work-paper :is(h1,h2) { font-size: 1.58em; }
+  .work-paper .paper-head { gap: 3px 8px; padding-bottom: 12px; }
+  .work-paper .paper-head p { font-size: .86em; }
+  .work-paper .paper-picks { grid-template-columns: auto; }
+  .work-paper .paper-gap { font-size: .9em; }
+  .work-paper .paper-questions > li { padding-block: 1.1em; }
+}
+@media screen { .work-paper img { mix-blend-mode: multiply; } }
+@page {
+  size: auto; margin: 17mm 16mm;
+  @bottom-center {
+    content: counter(page) "  /  " counter(pages); color: #42525a; font: 9pt system-ui, sans-serif;
+  }
+}
+@media print {
+  html, body { background: white; margin: 0; min-height: 0; color-scheme: light; }
+  body:has(> main > .work-paper) { background: white; padding: 0; }
+  .work-paper {
+    --ink: #091928; --accent: #122f3c; --rule: #869999;
+    max-width: none; margin: 0; padding: 0; font-size: 11.5pt;
+    color: var(--ink); background: white; border-radius: 0; box-shadow: none;
+  }
+  .work-paper .paper-head { padding-bottom: 3mm; }
+  .work-paper .paper-questions > li, .work-paper .paper-key li { padding-block: 4mm; }
+  .work-paper img { height: 23mm; margin: 3mm auto; }
+  .work-paper .paper-key { margin-top: 0; }
+}

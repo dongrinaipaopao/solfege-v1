@@ -1,0 +1,11 @@
+{
+  "name": "@solfege/app-tests",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "集成冒烟：真实 React + jsdom + fake-indexeddb 走登录 → 首页 → 闯关 → 练习交接。",
+  "devDependencies": {
+    "jsdom": "^26.1.0",
+    "fake-indexeddb": "^6.2.9"
+  }
+}

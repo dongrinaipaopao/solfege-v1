@@ -1,0 +1,25 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "jsx": "react-jsx",
+    "strict": true,
+    "noEmitOnError": true,
+    "skipLibCheck": true,
+    "rootDir": "../..",
+    "outDir": "./.build",
+    "paths": {
+      "@solfege/core/practice": ["../../packages/core/src/practice.ts"],
+      "@solfege/ui": ["../../packages/ui/src/Icon.tsx"]
+    },
+    "types": ["vite/client"]
+  },
+  "include": [
+    "../../apps/web/src/**/*.ts",
+    "../../apps/web/src/**/*.tsx",
+    "../../packages/core/src/practice.ts",
+    "../../packages/ui/src/Icon.tsx"
+  ]
+}

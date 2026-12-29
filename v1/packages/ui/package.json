@@ -1,0 +1,13 @@
+{
+  "name": "@solfege/ui",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/Icon.tsx",
+    "./theme.css": "./src/theme.css"
+  },
+  "peerDependencies": {
+    "react": "^19.0.0"
+  }
+}

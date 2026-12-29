@@ -1,0 +1,10 @@
+{
+  "name": "@solfege/challenge-tests",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "C3 闯关模块的 Node 组件测试依赖（jsdom 提供真实 DOM，供 React effect/点击测试使用）。",
+  "devDependencies": {
+    "jsdom": "^26.1.0"
+  }
+}

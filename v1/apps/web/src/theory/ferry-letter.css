@@ -1,0 +1,109 @@
+/* 错题本和关卡结算共用短笺。宽度由容器决定，窄卡也能看到小汐手里的信。 */
+.review-return {
+  --art-size: 24px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 3px 12px;
+  margin: 3px 0 18px;
+}
+.review-return h1 { font: 700 clamp(21px, 3vw, 32px)/1.35 var(--display); letter-spacing: .04em; }
+.review-return :is(a,button) { grid-area: 1 / 2 / span 2; }
+.atlas .review-return .bg-primary {
+  background: #10354c; color: var(--aqua); border-color: #62cab989; box-shadow: none;
+}
+.ferry-letter {
+  container-type: inline-size;
+  isolation: isolate;
+  text-align: left;
+  background: #0a213b;
+  border: 1px solid #f6d59b91;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+.ferry-letter[data-compact="true"] { margin-top: 16px; border-radius: 14px; }
+.letter-sheet {
+  position: relative;
+  background: radial-gradient(ellipse at 0 0,#20415c,transparent 70%),#0b203a;
+}
+.letter-sheet::after {
+  content: ""; position: absolute; pointer-events: none; inset: 5px;
+  border: 1px solid #ffdfa961; border-radius: 13px;
+  mask-image: linear-gradient(128deg,black,transparent 28%,transparent 62%,black);
+}
+.letter-sheet img {
+  width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover;
+  mask-image: linear-gradient(black 78%,transparent);
+}
+.letter-copy { position: relative; margin-top: -10%; padding: 0 6% 20px; color: #e1eff5; font-size: 15px; line-height: 1.75; }
+.letter-from {
+  display: flex; align-items: center; gap: 8px; color: var(--gold); font-size: 14px;
+  letter-spacing: .12em; font-weight: 700; text-shadow: 0 1px 4px #051426;
+}
+.letter-from::after {
+  content: ""; width: 48px; height: 1px; background: linear-gradient(90deg,currentColor,transparent); opacity: .75;
+}
+.letter-copy h2 {
+  margin: 6px 0 9px; font: 800 28px/1.26 var(--display);
+  letter-spacing: .09em; color: var(--paper);
+}
+.letter-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 5px 12px; margin: 16px 0 7px; }
+.letter-actions :is(a,button) {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  min-height: 46px; padding-inline: 16px; border-radius: 12px;
+}
+.letter-actions button { font-size: 14px; color: #c8e5ed; padding-inline: 6px; }
+.letter-actions button:hover { color: var(--aqua); text-decoration: underline; }
+.letter-copy small { display: block; font-size: 13px; line-height: 1.55; color: #b8cedf; }
+@container (max-width: 290px) {
+  .letter-actions { gap: 5px; justify-content: space-between; }
+  .letter-actions .bg-primary { padding-inline: 10px; }
+  .letter-actions button { padding-inline: 2px; }
+}
+@container (min-width: 500px) {
+  .letter-sheet { display: flex; align-items: center; min-height: 39cqw; }
+  .letter-sheet img {
+    position: absolute; inset: 0 0 0 auto; height: 100%; width: 59%; object-position: 73% 0;
+    mask-image: linear-gradient(90deg,transparent,black 24%);
+  }
+  .letter-copy { margin: 0; width: 50%; padding: clamp(20px,4.3cqw,54px); padding-right: 0; }
+  .letter-copy h2 { font-size: clamp(28px,4.6cqw,50px); }
+}
+@container (500px <= width < 740px) {
+  .letter-copy { font-size: 14px; width: 48%; }
+  .letter-sheet img { mask-image: linear-gradient(90deg,transparent 4%,black 33%); }
+  .letter-actions { gap: 5px; margin: 10px 0 5px; }
+  .letter-actions .bg-primary { padding-inline: 12px; }
+  .letter-copy small { font-size: 12px; }
+}
+.ferry-letter[data-compact="true"] .letter-sheet { min-height: 0; }
+.ferry-letter[data-compact="true"] .letter-copy { margin: 0; padding: 16px; width: 100%; }
+.ferry-letter[data-compact="true"] h2 { font-size: 24px; margin: 4px 0; }
+.ferry-letter[data-compact="true"] .letter-message { font-size: 14px; }
+.ferry-letter[data-compact="true"] .letter-from { font-size: 13px; }
+.ferry-letter[data-compact="true"] .letter-actions { margin: 12px 0 0; }
+.ferry-letter[data-compact="true"] img {
+  position: absolute; inset: 0 0 0 auto; width: 56%; height: 100%; object-position: 77% 15%;
+  mask-image: linear-gradient(90deg,transparent 3%,black 33%);
+}
+@container (max-width: 475px) {
+  .ferry-letter[data-compact="true"] img {
+    width: 58%; height: 70%;
+    mask-image: linear-gradient(90deg,transparent 5%,black 39%),linear-gradient(black 64%,transparent);
+    mask-composite: intersect;
+  }
+  .ferry-letter[data-compact="true"] .letter-message { max-width: 58%; font-size: 13px; }
+  .ferry-letter[data-compact="true"] .letter-from::after { display: none; }
+  .ferry-letter[data-compact="true"] .letter-actions { font-size: 14px; }
+}
+@container (min-width: 740px) {
+  .letter-copy { width: 45%; font-size: clamp(16px,1.7cqw,19px); line-height: 1.9; }
+  .letter-copy h2 { margin: 14px 0 17px; }
+  .letter-actions { margin: 26px 0 10px; gap: 21px; }
+  .letter-actions .bg-primary { min-height: 50px; padding-inline: 24px; font-size: 17px; }
+  .letter-actions button { font-size: 15px; }
+}
+@media (max-width: 380px) {
+  .atlas .review-return .bg-primary { padding-inline: 12px; font-size: 14px; }
+}

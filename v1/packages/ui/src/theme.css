@@ -1,0 +1,19 @@
+/* 取自 v0.7 的 src/template.html，供工作区页面共享。 */
+@theme {
+  --color-canvas: #0d1117;
+  --color-glow: #17233a;
+  --color-card: #161b22;
+  --color-card-raised: #1c2330;
+  --color-line: #2a3444;
+  --color-ink: #e6edf3;
+  --color-muted: #8b98a9;
+  --color-blue: #58a6ff;
+  --color-primary: #1f6feb;
+  --radius-card: 14px;
+  --radius-control: 10px;
+  --text-caption: 12px;
+  --text-body: 14px;
+  --text-heading: 20px;
+  --text-display: 26px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+}

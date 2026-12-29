@@ -1,0 +1,20 @@
+{
+  "name": "@solfege/data-tests",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "C2 数据/账号层的本地隔离测试。安装独立于主应用，避免影响脚手架依赖。",
+  "scripts": {
+    "test": "node --import ./register.mjs --test ./unit/*.test.ts ./integration/*.test.ts",
+    "test:unit": "node --import ./register.mjs --test ./unit/*.test.ts",
+    "test:integration": "node --import ./register.mjs --test ./integration/*.test.ts",
+    "seed:check": "node ../../supabase/scripts/generate-seed.mjs --check",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
+    "fake-indexeddb": "^6.2.9",
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2"
+  }
+}

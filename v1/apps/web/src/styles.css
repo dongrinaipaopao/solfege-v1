@@ -1,0 +1,71 @@
+@import "tailwindcss" source("./");
+@import "@solfege/ui/theme.css";
+@import "./theory/sea.css";
+@import "./theory/home.css";
+@import "./theory/lesson.css";
+@import "./theory/study-tools.css";
+@import "./theory/ferry-letter.css";
+@import "./theory/report.css";
+@import "./practice/ear.css";
+@import "./legacy.css";
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: var(--color-canvas);
+  }
+
+  body {
+    min-height: 100svh;
+    color: var(--color-ink);
+    background: radial-gradient(1200px 600px at 50% -10%, var(--color-glow) 0%, var(--color-canvas) 55%);
+    font-family: var(--font-sans);
+  }
+
+  /* 路由切换时标题只用于播报，保留交互控件的键盘焦点环。 */
+  h1[tabindex="-1"]:focus {
+    outline: none;
+  }
+
+  button:focus-visible,
+  a:focus-visible {
+    outline: 2px solid var(--color-blue);
+    outline-offset: 4px;
+  }
+}
+
+/* Short-lived route and installation states share the navigation palette. */
+.route-wait, .route-error { display: grid; place-items: center; }
+.route-wait p, .offline-notice {
+  display: flex; align-items: center; gap: 9px; color: #ddf6f3; font-size: 14px;
+}
+.route-wait p::before, .offline-notice:not(:has(button))::before {
+  content: ""; width: 15px; height: 15px; border: 2px solid #87e6e36b;
+  border-top-color: #ffdc94; border-radius: 50%;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .route-wait p::before, .offline-notice::before { animation: chart-loading 1.1s linear infinite; }
+}
+@keyframes chart-loading { to { transform: rotate(360deg); } }
+.offline-notice {
+  position: fixed; z-index: 30; bottom: max(16px,env(safe-area-inset-bottom)); left: 50%;
+  transform: translateX(-50%); width: max-content; max-width: calc(100vw - 20px);
+  min-height: 38px; padding-inline: 15px; pointer-events: none;
+  border: 1px solid #699caa; background: #0b2c41f5; border-radius: 24px;
+  font-size: 13px; box-shadow: 0 4px 18px #03122259;
+}
+.offline-notice:has(button) { border-color: #edca88; color: #ffe8c4; padding-right: 0; }
+.offline-notice button { flex: 0 0 44px; height: 44px; border-radius: 50%; pointer-events: auto; cursor: pointer; font-size: 19px; }
+.offline-notice button:first-of-type { color: #a5f7eb; font-size: 14px; font-weight: 700; }
+@media (max-width: 400px) {
+  .offline-notice:has(button) { font-size: 12px; gap: 1px; padding-left: 11px; line-height: 1.5; }
+}
+.route-error section {
+  width: min(100%,540px); border-color: #92d5d057; background: var(--glaze); padding: 24px;
+  box-shadow: var(--shadow); overflow-wrap: anywhere; min-width: 0;
+}
+.route-error section::before {
+  content: ""; display: block; aspect-ratio: 3.6; margin-bottom: 20px;
+  background: url(/atlas/notation.webp) 60% 40% / cover; border-radius: 12px;
+}
+.route-error h1 { font: 800 26px/1.3 var(--display); }

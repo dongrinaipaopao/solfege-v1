@@ -1,0 +1,87 @@
+  <section id="rhythmPanel" hidden aria-label="节奏游戏">
+    <aside class="library">
+      <h2>选择谱面 <span id="chartTotal"></span></h2>
+      <div id="rhythmCharts"></div>
+    </aside>
+    <section class="studio">
+      <div class="transport">
+        <div class="song">
+          <h2 id="chartTitle"></h2>
+          <select id="chartSelect" aria-label="选择谱面"></select>
+          <div id="chartMeta"></div>
+        </div>
+        <label class="modeSelect">
+          <select id="rhythmMode" aria-label="跟打方式">
+            <option value="score">跟谱敲</option>
+            <option value="pulse">打拍子</option>
+          </select>
+        </label>
+        <div class="counter"><span>连击</span><b id="rhythmCombo">0</b></div>
+        <div class="counter"><span>得分</span><b id="rhythmScore">0</b></div>
+      </div>
+      <div class="progress"><i id="rhythmProgressFill"></i></div>
+      <div id="vrvRhythm">
+        <div id="vrvRhythmScore"></div>
+        <div id="scoreLengths" aria-label="长音时值" role="group"></div>
+        <i id="vrvRhythmRing" hidden></i>
+      </div>
+      <div id="beatFallback" hidden></div>
+      <div id="rhythmStage">
+        <div class="laneHead">
+          <span id="laneMode">准备</span><span id="pulseDots" aria-hidden="true"></span>
+          <span id="rhythmBest"></span>
+        </div>
+        <canvas id="rhythmCanvas" aria-label="圆点进环时敲击。金线标出长音时值，打拍子每拍敲一下，跟谱敲按住到线尾。"></canvas>
+        <div class="feedback">
+          <div id="rhythmJudge" role="status">对准圆环</div>
+          <div id="rhythmStatus">蓝色点按，金色按住</div>
+        </div>
+      </div>
+      <button id="btnRhythmHit" aria-keyshortcuts="Space F J">
+        <svg viewBox="0 0 156 96" aria-hidden="true" class="drum">
+          <defs>
+            <linearGradient id="shell"><stop stop-color="#0a3354"/><stop offset=".21" stop-color="#33baba"/><stop offset=".59" stop-color="#127787"/><stop offset="1" stop-color="#0c303f"/></linearGradient>
+            <linearGradient id="rim"><stop stop-color="#c78032"/><stop offset=".4" stop-color="#ffedb4"/><stop offset="1" stop-color="#cd8a3b"/></linearGradient>
+            <radialGradient id="skin" cx="48%" cy="32%" r="68%"><stop stop-color="#fffdf5"/><stop offset=".7" stop-color="#ffeab9"/><stop offset="1" stop-color="#dc954b"/></radialGradient>
+            <linearGradient id="stick" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#fff4c6"/><stop offset="1" stop-color="#ffae4a"/></linearGradient>
+          </defs>
+          <ellipse cx="78" cy="80" rx="54" ry="11" fill="#071536" opacity=".45"/>
+          <g class="shell">
+            <path d="M25 46v22a53 19 0 0 0 106 0V46Z" fill="url(#shell)" stroke="url(#rim)" stroke-width="2"/>
+            <path d="M28 57 Q78 87 128 57 M28 70 Q78 100 128 70" fill="none" stroke="url(#rim)" stroke-width="2"/>
+            <path d="m30 57 11 19 10-12 12 20 15-16 15 16 12-20 10 12 11-19" fill="none" stroke="#f5c470" stroke-width="1.7"/>
+            <path d="m78 63 5 7-5 8-5-8Z M51 59l3 5-3 5-3-5Z M105 59l3 5-3 5-3-5Z" stroke="#cf8d35" fill="#ffedb1"/>
+            <path d="M28 55v14m13-9v18m22-13v18m30-18v18m22-23v18m13-23v14" stroke="url(#rim)" stroke-width="2.8" stroke-linecap="round"/>
+            <ellipse cx="78" cy="46" rx="55" ry="21" fill="#b77527" stroke="url(#rim)" stroke-width="3"/>
+            <ellipse cx="78" cy="44" rx="51" ry="18" fill="url(#skin)" stroke="#fff" stroke-width="2"/>
+            <ellipse class="drum-wave" cx="78" cy="44" rx="31" ry="11" fill="none" stroke="#d37828" stroke-width="3"/>
+          </g>
+          <g fill="url(#stick)" stroke="#885733" stroke-width=".9">
+            <path class="malletL" d="M9 6Q12 2 16 6L63 38Q72 40 69 45Q66 49 60 42L10 13Q6 10 9 6Z"/>
+            <path class="malletR" d="M147 6Q144 2 140 6L93 38Q84 40 87 45Q90 49 96 42L146 13Q150 10 147 6Z"/>
+          </g>
+        </svg>
+        <span><strong id="tapLabel">点击敲鼓</strong><small>空格 / F / J</small></span>
+      </button>
+      <div class="controls">
+        <button id="btnRhythmStart" class="primary">开始练习</button>
+        <button id="btnRhythmDemo">播放示范</button>
+        <button id="btnRhythmReset">重置</button>
+      </div>
+      <div id="rhythmResult" hidden>
+        <div class="resultCard" role="region" aria-label="节奏成绩">
+          <div class="gradeRow"><b class="grade" id="rhythmGrade"></b><div class="resultScore"><b id="rhythmResultScore"></b> 分</div></div>
+          <div class="results">
+            <span>精准<b id="rhythmPerfect"></b></span>
+            <span>命中<b id="rhythmGood"></b></span>
+            <span>失误<b id="rhythmMiss"></b></span>
+            <span>多敲<b id="rhythmExtra"></b></span>
+            <span>最大连击<b id="rhythmMaxCombo"></b></span>
+            <span>准确率<b id="rhythmAccuracy"></b></span>
+          </div>
+          <p id="rhythmAdvice"></p>
+          <div class="controls"><button id="retrySong" class="primary">再练一次</button><button id="backToSong">返回谱面</button></div>
+        </div>
+      </div>
+    </section>
+  </section>

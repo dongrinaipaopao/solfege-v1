@@ -1,0 +1,373 @@
+
+/* Styles injected into the v1 frame only. Keep the bundled v0.7 pitch engine intact. */
+:root {
+  color-scheme:dark; --dim:#bfd2df; --line:#3a5b6e; --card:#133247; --card2:#1b3d52; --bg:#0b2235;
+  --aqua:#8dece1; --gold:#ffdc94; --blue:#84ecdd; --text:#fff9ed; --accent:#93edcf;
+  --green:#85eecf; --red:#ffac9c; --yellow:#ffda95;
+  --display:"Songti SC","STSong","Noto Serif CJK SC","SimSun",serif;
+  --glaze:linear-gradient(125deg,#164155,#102d42 77%);
+  --gilt:linear-gradient(120deg,#ffedb5,#ffc975);
+}
+html, body { background:transparent }
+body { padding:0; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; color:var(--text) }
+.wrap { max-width:none; padding:1px 2px 8px }
+.wrap > header, .wrap > footer { display:none }
+:focus-visible { outline:2px solid var(--aqua); outline-offset:0 }
+:is(.tabs,.card,.library,.studio) { border:1px solid #9fd6de42; box-shadow:inset 0 1px #d3fcff0b,0 4px 12px #03142730; border-radius:17px; background:var(--glaze) }
+:is(.tab,.subTab,.chart,button,.melChip,select) { touch-action:manipulation }
+button.primary {
+  background:var(--gilt); border-color:#ffdda6; color:#173243; font-weight:700;
+  box-shadow:inset 0 1px #fffad6b0,inset 0 -2px #94592433;
+}
+button.primary:focus-visible { outline-color:#fff; outline-offset:2px }
+button.mini { min-height:44px }
+.tabs { gap:5px; padding:4px; background:#0d2639; border-radius:15px; margin:0 0 13px }
+.tabs:not(.ready) { visibility:hidden }
+.tab {
+  padding:0 2px; border:1px solid transparent; display:flex; justify-content:center; align-items:center;
+  gap:9px; min-height:44px; background:none; font-weight:600; color:#cce0e5; font-size:15px;
+}
+.tab.on { background:linear-gradient(120deg,#155367,#193b51); color:var(--gold); border-color:#fbd38a9c; box-shadow:inset 0 1px #ffffff17 }
+.tab:not(.on):hover,.chart:hover { background:#1c4058 }
+.tab::before {
+  content:""; width:26px; height:26px; flex:none; pointer-events:none;
+  background:url(/atlas/tokens-0.webp) no-repeat; background-size:400% 400%;
+  filter:drop-shadow(0 2px 2px #02142185);
+}
+#tabRhythm::before { background-position:0 66.6667% }
+#tabFree::before { background-image:url(/atlas/tokens-1.webp); background-position:66.6667% 0 }
+#tabHistory::before { background-image:url(/atlas/tokens-2.webp); background-position:33.3333% 66.6667% }
+.tabs .stdTone {
+  position:static; height:auto; width:auto; border:1px solid #70cbd239; border-radius:10px;
+  background:#183d4e; box-shadow:none; padding:0 15px; font-size:13px; color:var(--aqua);
+}
+.tabs .stdTone.flash { color:#103a3e; background:var(--aqua) }
+.wrap:has(#rhythmPanel:not([hidden])) .stdTone, .wrap:has(#historyPanel:not([hidden])) .stdTone { display:none }
+.sectionTitle, .library h2 { font:800 18px/1.4 var(--display); letter-spacing:.04em; color:var(--text); margin-bottom:12px }
+.melChip,.melChip.cat,.settings .melChip.cat {
+  padding:7px 10px; font-size:13px; display:inline-flex; align-items:center;
+  min-height:36px; color:#d9e6e9; background:#0b2539b3; border-color:#8ebac64a;
+}
+.melChip.on,.subTab.on { background:linear-gradient(115deg,#13565e,#164454); border-color:#6ec8bd; color:#bbfff0; font-weight:600 }
+#melodySel { max-height:clamp(115px,22dvh,230px); overflow:auto; scrollbar-width:thin; scrollbar-color:#579698 transparent; padding:1px }
+#catFilter { gap:4px; padding:1px }
+#catFilter .melChip { padding:6px 8px; background:transparent; border-color:transparent }
+#catFilter .melChip.on { color:var(--gold); background:#ffdf9111; border-color:#f2d48c5c }
+.songSettings summary { min-height:40px; cursor:pointer; font-size:14px; color:var(--aqua); padding:12px 0 4px; border-top:1px solid #bad4d53d }
+.songSettings .sectionTitle,.library h2, #historyPanel .sectionTitle {
+  display:flex; align-items:center; border-radius:16px 16px 0 0;
+  min-height:67px; margin:-16px -16px 13px; padding:12px 17px;
+  text-shadow:0 1px 4px #001427,0 2px 10px #021327;
+  background:linear-gradient(90deg,#0a2a43 1%,#0a293fa6 40%,transparent 86%),url(/atlas/notation.webp) center 42% / cover;
+  border-bottom:1px solid #f0cd8157;
+}
+.songSettings .melodyPicker { display:none }
+.settings { display:grid; gap:8px; margin:12px 0 0; font-size:13px }
+.settings .grp { gap:6px; flex-wrap:wrap }
+.settings .grp span:first-child { margin-left:auto }
+#practicePanel > .card:not(.songSettings) { min-width:0 }
+#practicePanel .tip { font-size:13px; color:#dae8ef !important; padding:0 3px; background:none; margin:0 0 9px }
+#practicePanel #melodyTip { font-weight:600; font-size:15px; color:var(--gold) !important; margin-bottom:5px }
+#vrvPractice { max-height:225px; background:#fffcf4; box-shadow:inset 0 0 0 4px #fff9eb,inset 0 0 0 5px #efc9928c }
+#vrvPracticeScore .label { display:none }
+#vrvPracticeScore.single > svg { height:clamp(95px,22dvh,164px) }
+#vrvPracticeScore .note.current { fill:#1664df; color:#1664df }
+#vrvPracticeRing { border-color:#1463d6; background:#1979ff19; box-shadow:0 0 0 3px #1979ff19; width:26px; height:26px; margin:-13px }
+#practicePanel #trace { height:76px; background:#081d30 }
+.subTabs,.noteStrip,.target,.holdbar { margin-bottom:12px }
+.subTab { min-height:44px; display:grid; place-items:center; font-size:14px }
+.noteStrip { padding:3px; margin-left:-2px; max-height:clamp(116px,20dvh,210px); overflow:auto; scrollbar-width:thin; scrollbar-color:#579698 transparent }
+.nchip { background:#0b2439; border-color:#6993a466 }
+.nchip small { font-size:11px }
+.nchip.active { background:#19565d; border-color:var(--aqua); box-shadow:0 0 0 2px #7bf1dc29 }
+.nchip.listening { background:#144379; border-color:#8ecaef; box-shadow:0 0 0 2px #519ded80 }
+.noteStrip:has(.listening) .nchip.active { background:#0b2439; border-color:#6993a466; box-shadow:none }
+.target {
+  background:linear-gradient(90deg,#0c233c,#0b213c6b 60%,#0b243bba),url(/atlas/interval.webp) center 54% / cover;
+  border:1px solid #d5c97a57; text-shadow:0 1px 5px #031222; padding:11px 16px;
+}
+.target .sf { color:var(--aqua) }
+.target .label,.target .hz { color:#dce7ef }
+.target .mini { background:#10283dec; border-color:#95d7d676; min-width:107px }
+#historyPanel, #freePanel, .wrap:not(:has(#practicePanel:not([hidden]))) .monitor { max-width:810px; margin:0 auto 14px }
+#historyPanel .sectionTitle { background-image:linear-gradient(90deg,#031c35c2,transparent 60%),url(/atlas/report.webp); min-height:134px; font-size:25px; padding-left:25px }
+#historyPanel:has(.empty) :is(#historyCanvas,.reportBtns) { display:none }
+#historyPanel .empty { padding:32px 12px; font-size:15px }
+.histItem { padding:14px 6px; align-items:center; line-height:1.5; font-size:14px }
+.histItem em { font-size:12px; color:var(--gold); border-color:#c49b5c82 }
+#freePanel {
+  padding:28px 32px; min-height:188px; display:flex; flex-direction:column; justify-content:center;
+  background:linear-gradient(95deg,#051c34e6 10%,#051d3266 47%,transparent 78%),url(/atlas/exam.webp) center / cover;
+}
+#freePanel h2 { font:800 28px/1.4 var(--display); margin:0 0 9px; letter-spacing:.05em }
+#freePanel p { max-width:49%; color:#e0ebef !important; font-size:15px !important; line-height:1.7; text-shadow:0 2px 5px #001729 }
+.monitor:has(#liveCard[hidden]) { display:none }
+.live { margin-top:7px }
+.noteName.idle { color:#abc8d9 }
+.meterLabels { font-size:12px }
+.meter { background:linear-gradient(90deg,#cd685e,#cf9a56 34%,#259e8e 47%,#259e8e 53%,#cf9a56 66%,#cd685e) }
+#mainBtns > button { min-height:46px }
+@media (hover:hover) {
+  :is(.melChip,.subTab,.mini,#mainBtns > button,.controls button):not(.on):hover { border-color:var(--aqua); filter:brightness(1.08) }
+}
+@media (min-width:900px) {
+  .wrap:has(#practicePanel:not([hidden])) { display:grid; grid-template-columns: minmax(308px,32%) minmax(0,1fr); gap:12px 16px; align-items:start }
+  .tabs { grid-column:1/-1 }
+  .wrap:has(#practicePanel:not([hidden])) .tabs, .card { margin-bottom:0 }
+  #practicePanel { display:contents }
+  .songSettings { grid-area:2/1 }
+  #practicePanel > .card:not(.songSettings) { grid-area:2/2/5/3 }
+  .monitor { grid-area:3/1 }
+  #liveCard { padding:10px 14px }
+  #liveCard .cents:empty { display:none }
+  #liveCard .live { flex-direction:row; justify-content:center; gap:14px; padding:2px }
+  #liveCard .noteName { font-size:36px; min-width:52px }
+  .settings .grp { min-height:36px }
+  #mainBtns { margin-top:10px }
+  #result { margin-top:12px }
+}
+
+/* Library and instrument */
+#rhythmPanel { display:grid; grid-template-columns: 260px minmax(0,1fr); gap:16px; align-items:start }
+.library,.studio { min-width:0 }
+.library { padding:10px }
+.library h2 { justify-content:space-between; margin:-10px -10px 10px; background-image:linear-gradient(90deg,#291d36ed, #251e3587 36%, transparent 85%),url(/atlas/rhythm.webp) }
+.library h2 #chartTotal { color:#fff6e6; border:1px solid #ffe6b483; background:#291d36bf; padding:3px 8px; border-radius:15px; font:500 12px system-ui }
+.library h2 span, .chart small { color:var(--dim); font-size:12px; font-weight:400 }
+#rhythmCharts { max-height:clamp(380px,calc(100dvh - 164px),630px); overflow:auto; scrollbar-width:thin; scrollbar-color:#344761 transparent }
+.chart { display:flex; align-items:center; gap:10px; text-align:left; width:100%; padding:10px; min-height:52px; background:none; border-color:transparent; font-size:14px; margin-bottom:3px }
+.chart:focus-visible { outline-offset:-3px }
+.chart i { flex:none; display:grid; place-items:center; width:30px; height:32px; background:#0b293d; color:#badadd; font:600 12px system-ui; border-radius:8px }
+.chart span { line-height:1.4 }
+.chart small { display:block; margin-top:2px }
+.chart[aria-pressed="true"] { border-color:#d9b56d99; background:linear-gradient(115deg,#144951,#143349) }
+.chart[aria-pressed="true"] i { background:var(--gilt); color:#223649 }
+.studio { position:relative; padding:12px 18px; display:grid; grid-template-columns:minmax(0,1fr); gap:9px; background:linear-gradient(155deg,#164156,#10273b 85%) }
+.transport { display:flex; align-items:center; gap:16px; min-width:0 }
+.song { min-width:0; flex:1 }
+.song h2 { font:800 21px/1.25 var(--display); letter-spacing:.05em; margin:0 0 4px }
+#chartMeta { font-size:13px; color:var(--dim) }
+#chartSelect { display:none }
+#rhythmMode { height:44px; font:600 14px system-ui; padding:0 9px; color:#bff6ee; background:#0f3b48; border:1px solid #529fa2; border-radius:10px; cursor:pointer }
+.counter { text-align:right; min-width:58px; font-size:12px; color:var(--dim) }
+.counter b { display:block; color:var(--gold); font:700 24px/1.2 Georgia,serif }
+#rhythmCombo { color:var(--aqua) }
+.progress { height:4px; border-radius:4px; background:#2b3b56; overflow:hidden }
+.progress i { display:block; width:0; height:100%; background:linear-gradient(90deg,#3ab5ba,#97f8e1) }
+#vrvRhythm, #beatFallback { height:clamp(92px,17dvh,150px); margin:0; border-radius:12px; background:#fffdf5; box-shadow:inset 0 0 0 4px #fff9eb,inset 0 0 0 5px #efc9928c; scrollbar-width:thin }
+#vrvRhythmScore { width:100% }
+#vrvRhythmScore .label { display:none }
+#vrvRhythmScore.single > svg { height:clamp(92px,17dvh,150px) }
+#vrvRhythmScore .note.current { color:#1664df; fill:#1664df }
+#scoreLengths { position:absolute; inset:0; pointer-events:none }
+.scoreLength {
+  position:absolute; height:5px; border-radius:3px; font-size:0;
+  background:linear-gradient(to right,#e38b14 calc(var(--split) - 1px),white calc(var(--split) - 1px),white calc(var(--split) + 1px),var(--tail,#e38b14) calc(var(--split) + 1px));
+}
+.scoreLength.dotted { --tail:#ef6835 }
+#vrvRhythmScore .note .dots { fill:#c34716; color:#c34716 }
+.scoreLength::before { content:''; position:absolute; inset:0; border-radius:inherit; background:#1466da; transform-origin:left; transform:scaleX(var(--elapsed,0)) }
+.scoreLength.caption { font:700 10px/12px system-ui; color:#804603; padding-top:5px; text-align:center; white-space:nowrap }
+#vrvRhythmRing { border-color:#1363e5; background:#1979ff19; box-shadow:0 0 0 4px #1979ff19; width:26px; height:26px; margin:-13px }
+#beatFallback { padding:14px; color:#123668; overflow:auto; font-weight:600; line-height:1.7 }
+#rhythmStage { border:1px solid #57879572; border-radius:14px; overflow:hidden; background:radial-gradient(ellipse at 20% 58%,#166e7655,transparent 52%),linear-gradient(#0b273e,#081827); position:relative }
+.laneHead,.feedback { display:flex; gap:8px; align-items:center; justify-content:space-between; padding:0 16px; font-size:13px; color:#bdd5e0 }
+.laneHead { height:34px }
+#laneMode { color:var(--aqua); font-weight:600 }
+#pulseDots { display:flex; gap:5px; position:absolute; left:50%; transform:translateX(-50%) }
+#pulseDots i { display:grid; place-items:center; width:25px; height:24px; border-radius:6px; background:#204053; font:600 14px system-ui }
+#pulseDots i.on { color:#081628; background:#79e4ff; box-shadow:0 0 10px #49d9ff66 }
+#pulseDots i.on:first-child { background:var(--gold) }
+#rhythmCanvas { display:block; width:100%; height:clamp(95px,18dvh,210px); touch-action:none; cursor:pointer }
+.feedback { min-height:44px; border-top:1px solid #304b61; background:#133349 }
+#rhythmJudge { font-size:16px; color:#f2f8ff; font-weight:800; white-space:nowrap }
+#rhythmJudge[data-kind="perfect"] { color:var(--gold) }
+#rhythmJudge[data-kind="good"] { color:var(--aqua) }
+#rhythmJudge[data-kind="miss"] { color:#ff9e94 }
+#rhythmStatus { text-align:right }
+#btnRhythmHit { display:flex; width:100%; position:relative; isolation:isolate; overflow:hidden; align-items:center; justify-content:center; gap:18px; height:clamp(86px,16dvh,128px); padding:0; background:radial-gradient(ellipse at 49% 105%,#187c81,#0b4c5a 64%,#0b344a); border:1px solid #81dace90; box-shadow:inset 0 -5px #07223566,inset 0 1px #ffffff40; border-radius:16px; touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none }
+#btnRhythmHit::before { content:""; position:absolute; inset:0; z-index:-1; background:repeating-radial-gradient(ellipse 70% 190% at 50% 130%,transparent 0 17px,#88f0ec1e 18px 19px,transparent 20px 31px) }
+#btnRhythmHit::after { content:""; position:absolute; inset:5px; border:1px solid #ffdd9c4f; pointer-events:none; border-radius:12px; mask-image:linear-gradient(115deg,black,transparent 45%,black) }
+#btnRhythmHit.pressed { background:#177681; box-shadow:inset 0 5px 18px #06273fa6 }
+#btnRhythmHit span { text-align:left; min-width:85px }
+#btnRhythmHit strong { font:800 22px/1.25 var(--display); letter-spacing:1px; color:#fff6da; text-shadow:0 2px 4px #10223b }
+#btnRhythmHit small { display:block; margin-top:4px; font-size:13px; color:#e2efff }
+.drum { height:91%; overflow:visible; pointer-events:none }
+.malletL { transform-origin:10px 8px; transform:rotate(-17deg) }
+.malletR { transform-origin:146px 8px; transform:rotate(17deg) }
+.drum-wave { transform-origin:78px 44px; opacity:0 }
+.controls { display:flex; gap:10px }
+.controls button { padding:0 5px; min-height:44px; font-weight:600 }
+#btnRhythmReset { flex:.55 }
+.controls button:hover { filter:brightness(1.15) }
+#rhythmResult { display:grid; place-items:center; padding:14px 0 }
+.resultCard { width:min(100%,500px); padding:20px; border:1px solid #caa366b8; background:linear-gradient(145deg,#143e51,#0c2037); border-radius:18px; text-align:center }
+.results { display:flex; justify-content:space-around; gap:6px; flex-wrap:wrap; color:#b7c8df; font-size:13px }
+.results b { display:block; margin-top:5px; font-size:18px; color:white }
+#rhythmAdvice { color:#c2d6f0; line-height:1.6; font-size:14px }
+@media(max-height:620px) {
+  .studio { gap:8px; padding:10px }
+  #vrvRhythm,#vrvRhythmScore.single > svg { height:86px }
+  #rhythmCanvas { height:100px }
+  #btnRhythmHit { height:80px }
+}
+@media(max-width:880px) {
+  #rhythmPanel { display:block }
+  .library, .song h2 { display:none }
+  #chartSelect { display:block; width:100%; max-width:330px; height:44px; background:#0f2537; padding:0 6px; border:1px solid #4f7486; border-radius:9px; color:white; font-size:16px; font-weight:600 }
+  #chartMeta { margin-top:5px; font-size:12px }
+}
+@media(max-width:899px) {
+  .songSettings .sectionTitle:not(button), .melodyPicker[aria-expanded="false"] ~ .melSel { display:none }
+  .songSettings .melodyPicker {
+    display:flex; gap:10px; width:calc(100% + 32px); font-size:16px; min-height:51px; text-align:left;
+    background-image:linear-gradient(95deg,#072435 12%,#092543b8),url(/atlas/notation.webp);
+    border:0; border-bottom:1px solid #7399a959;
+  }
+  .melodyPicker span {
+    color:var(--gold); flex:1; min-width:0; font:600 13px/1.5 system-ui; text-align:right;
+  }
+  .melodyPicker::after {
+    content:""; flex:none; width:8px; height:8px; border-right:1.5px solid; border-bottom:1.5px solid;
+    transform:rotate(45deg); margin:0 0 4px;
+  }
+  .melodyPicker[aria-expanded="true"]::after { transform:rotate(225deg); margin-bottom:-4px }
+  .melodyPicker[aria-expanded="false"] { margin-bottom:0 }
+  .melodyPicker[aria-expanded="false"] ~ details summary { border:0 }
+  #melodySel { max-height:clamp(150px,29dvh,280px) }
+  .songSettings summary { min-height:42px }
+  .monitor:not(:has(#liveCard[hidden])) { display:contents }
+  #mainBtns { position:sticky; bottom:0; background:linear-gradient(transparent,#082337 22%); padding:8px 0; margin-top:0; z-index:2 }
+  #practicePanel #trace { height:clamp(54px,7.5dvh,72px) }
+  #liveCard { margin-bottom:0; padding:8px 13px }
+  #liveCard .live { flex-direction:row; justify-content:center; padding:0; margin:0; gap:9px }
+  #liveCard .noteName { font-size:31px }
+  #liveCard .noteName.idle { font-size:24px }
+  #liveCard .cents:empty { display:none }
+  #liveCard .meterLabels { margin-top:3px }
+  #liveCard .status { margin:6px 0 0; min-height:0 }
+}
+@media(max-width:600px) {
+  .tab { font-size:clamp(11px,3.5vw,14px); white-space:nowrap }
+  .tab::before { display:none }
+  .songSettings .sectionTitle { min-height:46px; margin:-10px -10px 8px; padding:6px 12px }
+  #historyPanel .sectionTitle { min-height:94px; font-size:19px; padding:17px }
+  #freePanel { min-height:156px; padding:17px }
+  #freePanel p { font-size:13px !important; max-width:58% }
+  #freePanel h2 { font-size:22px }
+  #practicePanel .tip { font-size:12px; margin-bottom:6px }
+  #practicePanel #melodyTip { font-size:14px }
+  #practicePanel > .card:not(.songSettings) { padding:12px }
+  .subTab { font-size:13px }
+  .target { padding:9px 11px }
+  .melChip,.melChip.cat { padding-block:6px }
+  .songSettings summary { min-height:44px; font-size:13px; padding:12px 2px 8px }
+  .card.songSettings { padding-bottom:1px }
+  .settings .grp { justify-content:space-between }
+  .nchip small { font-size:10px }
+  .melSel { margin-bottom:7px }
+  .histItem { flex-wrap:wrap; gap:7px }
+  .histItem em { font-size:11px }
+  .histItem span { font-size:12px }
+  .tabs { margin-bottom:8px; gap:1px; padding:2px }
+  .tabs .stdTone { padding:0 6px; font-size:11px; width:52px }
+  .studio { padding:10px; gap:9px }
+  .counter { min-width:32px }
+  .counter b { font-size:20px }
+  .transport { gap:10px }
+  #rhythmCanvas { height:clamp(90px,21dvh,166px) }
+  #vrvRhythm, #vrvRhythmScore.single > svg { height:clamp(74px,15dvh,124px) }
+  #vrvRhythmRing { width:18px; height:18px; margin:-9px }
+  .laneHead,.feedback { padding:0 9px; font-size:12px }
+  #pulseDots i { width:19px; height:21px; font-size:12px }
+  #pulseDots { gap:3px }
+  #rhythmMode { padding:0 3px; font-size:14px; width:80px }
+  .modeSelect { align-self:start }
+  .song { display:contents }
+  .transport { display:grid; grid-template-columns:minmax(0,1fr) auto auto auto; gap:3px 7px }
+  #chartMeta { grid-area:2/1/3/-1; margin:0 }
+  #chartSelect { min-width:0; padding:0 2px; font-size:14px }
+  #rhythmJudge { font-size:14px }
+  #btnRhythmHit { height:clamp(82px,15dvh,120px) }
+  .controls { gap:6px }
+  .songSettings .sectionTitle { font-size:14px; margin-bottom:6px }
+  .songSettings .melodyPicker { width:calc(100% + 20px); font-size:14px; margin-bottom:0; min-height:47px }
+  .melodyPicker[aria-expanded="true"] + .sectionTitle + #catFilter { margin-top:8px }
+  #melodySel { max-height:164px; scroll-padding-block:3px; padding:1px 2px; scroll-snap-type:y proximity }
+  #melodySel .melChip { scroll-snap-align:start; max-width:100%; padding-inline:8px }
+  #catFilter { justify-content:space-between }
+  .melSel .melChip { font-size:12px }
+  .melSel .melChip:focus-visible { outline-offset:-2px }
+  #catFilter { flex-wrap:nowrap; overflow:auto }
+  #catFilter .melChip { flex:none; padding:5px 7px }
+  .songSettings { padding:10px }
+  .resultCard { padding:16px 8px }
+  .results { font-size:12px }
+  .noteStrip { max-height:114px; overflow:auto }
+  .nchip { padding:6px 1px }
+  /* Avoid WebKit rounding the eighth pitch onto a new line. */
+  .noteStrip:not(:has(.nchip:nth-child(9))) { flex-wrap:nowrap }
+  .noteStrip:not(:has(.nchip:nth-child(9))) .nchip { flex:1 1 0; min-width:0; max-width:64px }
+  .nchip b { font-size:12px }
+  .noteStrip { gap:4px; scroll-padding-block:4px }
+  .noteStrip:has(.nchip:nth-child(9)) .nchip { min-width:36px }
+  .songSettings { margin-bottom:8px }
+  .controls button { font-size:14px }
+  #vrvPractice { max-height:146px }
+  #vrvPracticeScore.single > svg { height:clamp(56px,10.1dvh,98px) }
+  #vrvPracticeRing { width:16px; height:16px; margin:-8px; box-shadow:0 0 0 2px #1979ff22 }
+}
+@media(max-width:360px) {
+  #btnRhythmHit { gap:4px }
+  .subTab { font-size:12px }
+  .target .mini { min-width:98px }
+  .songSettings summary { font-size:12px }
+  .settings .melChip.cat { padding-inline:7px }
+  .tab { font-size:11px }
+  #catFilter { gap:2px }
+  #catFilter .melChip { padding-inline:4px }
+  #melodySel .melChip { padding-inline:6px }
+  .noteStrip { gap:3px }
+  .nchip small { display:block; white-space:nowrap; font-size:9px; letter-spacing:-.02em }
+  #practicePanel .tip { font-size:11px }
+  #practicePanel #melodyTip { font-size:13px }
+  .feedback { gap:4px; font-size:11px }
+  .studio { padding:8px; gap:7px }
+  .counter b { font-size:16px }
+  .counter { min-width:26px }
+  #rhythmMode { width:72px; font-size:13px }
+  .tabs .stdTone { width:40px; padding:0 3px }
+}
+@media(max-height:620px) and (max-width:880px) {
+  .studio { padding:7px; gap:6px }
+  .laneHead { height:28px }
+  .feedback { min-height:32px }
+  #rhythmCanvas { height:clamp(76px,calc(100dvh - 430px),120px) }
+  #btnRhythmHit { height:clamp(68px,calc(100dvh - 436px),80px) }
+}
+@media(max-width:899px) {
+  #practicePanel > .card:not(.songSettings) { margin-bottom:8px }
+  .target { padding:7px 10px }
+  .target > div:last-child { flex-direction:row !important }
+  .target .mini { min-width:0; padding:6px 9px; min-height:44px }
+  .target .name { font-size:24px; line-height:1.15 }
+  .target .label, .target .hz { font-size:12px; line-height:1.35 }
+  #vrvPractice, .noteStrip, .subTabs, .target, .holdbar { margin-bottom:8px }
+}
+@media(max-height:600px) and (max-width:600px) {
+  #practicePanel > .card:not(.songSettings) { padding:9px }
+  #vrvPractice, .noteStrip, .subTabs, .target { margin-bottom:6px }
+  .nchip { padding-block:4px }
+  .target { padding:5px 7px }
+  .target .mini { padding:5px 7px; font-size:12px }
+  .target .name { font-size:23px }
+  .target .label, .target .hz { font-size:11px }
+  .songSettings { margin-bottom:6px }
+}
+@media(max-height:530px) and (max-width:600px) {
+  .target .label { display:none }
+  .target .name { line-height:1.25 }
+  .nchip small { line-height:1.25 }
+  #practicePanel #melodyTip { margin-bottom:3px }
+  #practicePanel .tip { margin-bottom:4px }
+}

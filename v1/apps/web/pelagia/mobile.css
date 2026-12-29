@@ -1,0 +1,102 @@
+/* Keep the instrument's original nine equal touch zones and full-screen ocean. */
+@media (max-width: 610px), (max-height: 500px) and (orientation: landscape) {
+  :root {
+    --left: max(3.5vw, env(safe-area-inset-left));
+    --right: max(3.5vw, env(safe-area-inset-right));
+    --bottom: max(3.8dvh, env(safe-area-inset-bottom));
+    --top: max(2.5dvh, env(safe-area-inset-top));
+  }
+  header, #instrument { left: var(--left); right: var(--right) }
+  header, #show { top: var(--top) }
+  #show { right: var(--right) }
+  #instrument { bottom: var(--bottom) }
+  .tools, .level { gap: 0 }
+  .tools button, #show { width: clamp(35px, 10.5vw, 44px); height: 44px }
+  #volume { display: block; width: clamp(44px, 14vw, 78px); height: 44px; margin-right: 4px }
+  #volume::-webkit-slider-thumb { width: 14px; height: 14px }
+  #volume::-moz-range-thumb { width: 14px; height: 14px }
+  #intro { left: max(var(--left), 5vw); max-width: calc(94vw - var(--left) - var(--right)) }
+  .nav, #recent, .close { width: 40px; height: 44px }
+  #instrument .row button { height: 44px }
+  #keys { gap: clamp(2px, .8vw, 6px) }
+  .key small { font-size: clamp(10px, 2.9vw, 12px) }
+  dialog { padding: 24px 20px; overflow-y: auto; overscroll-behavior: contain }
+  dialog h2 { margin: 0 32px 16px 0; font-size: 26px }
+  .close { top: 12px; right: 10px }
+  .exports { gap: 6px }
+  .exports a { padding: 12px 5px; gap: 4px; font-size: 12px }
+}
+@media (max-width: 610px) and (orientation: portrait) {
+  :root { --key-height: clamp(76px, 13dvh, 120px) }
+  .key { height: var(--key-height) }
+  #intro {
+    top: auto;
+    bottom: calc(var(--bottom) + var(--key-height) + 53px + clamp(12px, 4dvh, 40px));
+  }
+  #instrument .row { margin-bottom: 9px }
+  .player { max-width: 340px; gap: 5px }
+  .track { min-width: 0; margin-left: 3px; gap: 8px }
+}
+@media (max-width: 375px) {
+  .brand { font-size: 13px; gap: 5px; letter-spacing: .13em }
+  .brand svg { width: 23px }
+  .status { gap: 6px }
+  #recent { width: 32px }
+  #instrument .row button { gap: 5px }
+  #rec.on span { display: inline }
+  .player { margin-top: 10px }
+  .nav { width: 36px }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  :root { --top: max(1dvh, env(safe-area-inset-top)); --bottom: max(2dvh, env(safe-area-inset-bottom)) }
+  #intro { top: max(18dvh, calc(var(--top) + 46px)); bottom: auto; width: 48vw }
+  .player { max-width: 300px; gap: 5px; margin-top: 5px }
+  #play { width: 42px; height: 42px }
+  .key { height: clamp(52px, 16dvh, 80px) }
+  #instrument .row { margin-bottom: 3px }
+  #tones { bottom: calc(100% + 2px) }
+  #tones button { height: 40px }
+  #scale, .timbre .divider { display: none }
+}
+
+/* Keep transport, recording and the whole keyboard in reach while choosing a timbre. */
+@media (max-width: 610px), (max-height: 500px) and (orientation: landscape) {
+  #tones {
+    background: linear-gradient(140deg, #103449f5, #071e30fa);
+    border-color: #b2eafa5e;
+    box-shadow: inset 0 1px #d9f9ff12, 0 8px 27px #00111f66;
+  }
+  #instrument #tones button { min-height: 44px; border-radius: 10px; padding-inline: 11px }
+  #tones button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px #93efe580; background: #23606c78; color: #b5fff6 }
+  #tone[aria-expanded="true"] svg:last-child { transform: rotate(180deg) }
+  #instrument .row button:focus-visible, .key:focus-visible { outline-offset: -2px }
+  #clock, #time { text-shadow: 0 1px 3px #001124, 0 1px 8px #001124; color: #f2faff }
+  .key { box-shadow: inset 0 0 0 1px #b2e6f452, inset 0 2px #daf4ff1c, 0 3px 8px #00121c33 }
+  .key:not(.active) small { color: #c6dce5 }
+  .key.active { background-color: #7cddf21c }
+}
+@media (max-width: 610px) and (orientation: portrait) {
+  #tones {
+    width: 100%; bottom: calc(100% + 5px); padding: 5px; gap: 3px;
+    grid-template-columns: repeat(3,minmax(0,1fr));
+  }
+  #instrument #tones button {
+    justify-content: center; padding-inline: 0; font-size: 13px; gap: 4px; letter-spacing: .02em;
+  }
+  #tones button:not([aria-pressed="true"]) svg { display: none }
+  #tones svg { width: 14px; height: 14px }
+  body:has(#tone[aria-expanded="true"]) #intro {
+    bottom: calc(var(--bottom) + var(--key-height) + 121px);
+  }
+}
+@media (max-width: 610px) and (orientation: landscape), (max-height: 500px) and (orientation: landscape) {
+  #tones { bottom: calc(100% + 2px); left: auto; right: 0; width: min(190px,42%); padding: 5px }
+}
+@media (min-width: 611px) and (max-width: 1024px) and (min-height: 501px) {
+  #tones { left: auto; right: 0; bottom: calc(100% + 5px) }
+  #tones button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px #93efe580; background: #23606c78 }
+  .tools button, .nav, #instrument .row button { min-height: 44px }
+}
+@media (prefers-reduced-motion: reduce) {
+  .key, .key:before, .toggle, .toggle:after { transition: none }
+}

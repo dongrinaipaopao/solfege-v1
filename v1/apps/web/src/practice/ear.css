@@ -1,0 +1,42 @@
+.ear-page {
+  --margin: max(4vw, (100vw - 1264px) / 2);
+  display: flex; flex-direction: column; height: 100dvh; min-height: 460px;
+  padding: 0 max(var(--margin), env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(var(--margin), env(safe-area-inset-left));
+}
+.ear-heading { display: flex; align-items: center; gap: 13px; min-height: 70px; }
+.ear-heading h1 { font: 800 27px/1.25 var(--display); letter-spacing: .045em; }
+.ear-heading p { font-size: 13px; color: var(--color-muted); border-left: 1px solid #c3d9db69; padding-left: 15px; }
+.ear-heading a {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 44px; font-size: 14px; color: #e8f4f6;
+  border: 1px solid #9ed6de59; border-radius: 24px; padding-inline: 16px;
+  background: #143447;
+}
+.ear-heading a:first-of-type {
+  margin-left: auto; color: #fff2cb; border-color: #ffdb918a;
+  background: linear-gradient(92deg,#102b45,#071d3abc), url(/ocean/jelly.webp) center right / cover;
+}
+.ear-heading a:hover { color: var(--gold); border-color: currentColor; }
+.practice-frame { flex: 1; min-height: 0; width: 100%; border: 0; color-scheme: dark; }
+@media (max-width: 900px) {
+  .ear-page { --margin: 12px; }
+  .ear-heading { --art-size: 32px; min-height: 62px; gap: 9px; }
+  .ear-heading h1 { font-size: 22px; }
+  .ear-heading p { display: none; }
+}
+@media (max-width: 600px) {
+  .ear-page { --margin: 8px; padding-bottom: max(6px,env(safe-area-inset-bottom)); }
+  .ear-heading { --art-size: 29px; min-height: 56px; gap: 5px; padding-inline: 3px; }
+  .ear-heading h1 { font-size: 20px; }
+  .ear-heading a { font-size: 13px; padding-inline: 7px; gap: 4px; background: none; border-color: transparent; }
+  .ear-heading a:first-of-type { min-height: 44px; background: none; color: var(--gold); border-color: transparent; }
+}
+@media (max-width: 372px) {
+  .ear-heading { --art-size: 24px; gap: 3px; }
+  .ear-heading h1 { font-size: 18px; }
+  .ear-heading a { padding-inline: 5px; }
+  .ear-heading a svg { display: none; }
+}
+@media (max-height: 530px) {
+  .ear-heading { min-height: 46px; }
+}
