@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test'
 
 test('浮光直接打开九键琴，保留回奏、乐章和音色切换，不改学习成绩', async ({ page }) => {
-  test.setTimeout(60000)
+  // 真实 Web Audio 与全屏画布在共享 CI runner 上会比本机慢，留足启动与交互时间。
+  test.setTimeout(120000)
   await page.setViewportSize({ width: 1366, height: 768 })
   await page.goto('/')
   const before = await page.evaluate(() => localStorage.getItem('solfege.theory.v1'))
@@ -45,7 +46,7 @@ test('浮光直接打开九键琴，保留回奏、乐章和音色切换，不�
 })
 
 test('手机从节奏直接进入浮光，支持九键触控、横屏录音与导出，后退回节奏页', async ({ page }) => {
-  test.setTimeout(60000)
+  test.setTimeout(120000)
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   await page.setViewportSize({ width: 320, height: 700 })
