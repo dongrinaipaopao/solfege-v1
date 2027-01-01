@@ -1,7 +1,9 @@
+import { MasteryGrid } from "./MasteryGrid"
 import { useStudyRefresh } from './useStudyRefresh'
 import { Link } from 'react-router-dom'
 import { Icon } from '@solfege/ui'
 import { PracticeWeek } from './PracticeWeek'
+import { MasteryForecast } from './MasteryForecast'
 import { TheoryBackup } from './TheoryBackup'
 import { LevelArt, Starlight, Treasure } from './AtlasArt'
 import { Glyph } from './TheoryLayout'
@@ -10,7 +12,7 @@ import { pickDaily } from './daily'
 import { pendingLevel } from './levelDraft'
 import { allLevels } from './levels'
 import { lastMockScore, MOCK_TOTAL } from './mock'
-import { MASTERED_PERCENT, reviewPlan } from './review'
+import { hasMastered, MASTERED_PERCENT, reviewPlan } from './review'
 import { buildReport } from './report'
 import { readProgressSource, openStudio } from './storage'
 
@@ -30,7 +32,7 @@ function Stars({ value }: { value: number }) {
   )
 }
 
-export function TheoryReportPage() {
+export function TheoryReportPage({ sample = false }: { sample?: boolean }) {
   const refresh = useStudyRefresh()
   const { progress, issue } = readProgressSource()
   const levels = allLevels()
@@ -49,7 +51,10 @@ export function TheoryReportPage() {
         <Starlight />
         <p className="postcard-kicker"><Treasure name="compass" />学习报告</p>
         <h1>练得怎么样</h1>
-        <Link to="/theory" className="inline-flex min-h-11 items-center text-body">返回知识点<Glyph name="next" size={17} /></Link>
+        <div className="report-shortcuts">
+          <Link to="/theory">返回知识点<Glyph name="next" size={17} /></Link>
+          {!sample && <Link to="#learning-backup-title"><Glyph name="upload" size={16} />备份与恢复</Link>}
+        </div>
       </header>
       {issue ? (
         <p role="alert" className="progress-notice">
@@ -86,7 +91,7 @@ export function TheoryReportPage() {
                 <div><dt>正确率</dt><dd>{report.accuracy}%</dd></div>
                 <div><dt>练习天数</dt><dd>{report.days}</dd></div>
               </dl>
-              {weakest && (weakest.mastery.percent < MASTERED_PERCENT
+              {weakest && (!hasMastered(weakest.mastery)
                 ? <p>最弱知识点：{weakest.level.title} · 掌握度 {weakest.mastery.percent}%</p>
                 : <p>练过的知识点均已达到 {MASTERED_PERCENT}% 掌握线</p>)}
               {(mistakes.length > 0 || due.length > 0) && (
@@ -98,30 +103,46 @@ export function TheoryReportPage() {
                 </Link>
               )}
             </div>
-            {suggestion ? (
+            {pending ? (
+              <Link className="report-next" to={`/theory/${encodeURIComponent(pending.id)}`} onClick={() => openStudio(levels)}>
+                <span><LevelArt level={pending} />继续上次练习</span>
+                <strong>{pending.title}<Icon name="arrow" size={20} /></strong>
+                <p>本页有未完成的作答，接着上次的位置练。</p>
+              </Link>
+            ) : suggestion ? (
               <Link className="report-next" to={`/theory/${encodeURIComponent(suggestion.level.id)}`} onClick={() => openStudio(levels)}>
                 <span><LevelArt level={suggestion.level} />下一步练</span>
                 <strong>{suggestion.level.title}<Icon name="arrow" size={20} /></strong>
                 <p>{suggestion.mastery.answered > 0
-                  ? `掌握度 ${suggestion.mastery.percent}%，已练 ${suggestion.attempts} 次。`
+                  ? `掌握度 ${suggestion.mastery.percent}% · 累计答对 ${suggestion.mastery.correct}/${suggestion.mastery.answered} 题`
                   : '还没练过，先试试这一关。'}</p>
               </Link>
+            ) : report.needsScores ? (
+              <Link className="report-next" to="/theory/import">
+                <span><Glyph name="book" size={17} />可练的关卡都已掌握</span>
+                <strong>去修订谱例<Icon name="arrow" size={20} /></strong>
+                <p>还有自编题需要补上谱例，原记录已保留。</p>
+              </Link>
             ) : (
-              <div className="report-next">
+              <Link className="report-next" to="/theory/mock">
                 <span><Glyph name="star" size={17} />所有知识点都已掌握</span>
-                <strong>试试模拟卷</strong>
+                <strong>试试模拟卷<Icon name="arrow" size={20} /></strong>
                 <p>综合练习各章节，保持答题手感。</p>
-              </div>
+              </Link>
             )}
           </div>
           <div className="report-detail">
             <PracticeWeek progress={progress} />
             <div className="report-mastery">
-              <h2>各知识点掌握度</h2>
+              <div className="report-mastery-head">
+                <h2>各知识点掌握度</h2>
+                {weakest && <MasteryForecast initial={weakest} lessons={report.levels} />}
+              </div>
               <p className="text-caption text-muted">章节进度按掌握度达到 {MASTERED_PERCENT}% 的知识点计算。展开章节可重练。</p>
+              <MasteryGrid lessons={report.levels} />
               {groups.map(({ chapter, levels }) => {
                 const items = levels.map(level => byId.get(level.id)!)
-                const mastered = items.filter(item => item.mastery.percent >= MASTERED_PERCENT).length
+                const mastered = items.filter(item => hasMastered(item.mastery)).length
                 const practised = items.some(item => item.mastery.answered > 0)
                 return (
                   <section key={chapter.id} className="report-chapter" data-chapter={chapter.id}>
@@ -130,7 +151,7 @@ export function TheoryReportPage() {
                         <h3><span>{chapter.prefix}</span>{chapter.name}</h3>
                         <span className="report-segments" aria-hidden="true">
                           {items.map(({ level, mastery }) => (
-                            <span key={level.id} className={mastery.percent >= MASTERED_PERCENT ? 'bg-blue' : 'bg-line'} />
+                            <span key={level.id} className={hasMastered(mastery) ? 'bg-blue' : 'bg-line'} />
                           ))}
                         </span>
                         <span>已掌握 {mastered}/{levels.length}</span>
@@ -184,7 +205,7 @@ export function TheoryReportPage() {
         <strong>{mockScore === null ? `还没考过 · 做一套 ${MOCK_TOTAL} 题` : `上次 ${mockScore}/${MOCK_TOTAL}`}</strong>
         <span>去模拟 <Icon name="arrow" size={16} /></span>
       </Link>
-      <TheoryBackup onChange={refresh} />
+      {!sample && <TheoryBackup onChange={refresh} />}
     </main>
   )
 }

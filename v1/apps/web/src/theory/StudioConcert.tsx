@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type PointerEvent } from 'react'
+import { PlaybackOutput } from '../playbackOutput'
 import { MEMBERS, type TheoryProgress } from './room'
 import { displayedFacilities, roomIndex, studioOf } from './studio'
 import { StudioAudio } from './studioAudio'
@@ -8,7 +9,10 @@ import { DeskDialog } from './StudioDesk'
 import { StudioScene } from './StudioScene'
 import { Glyph } from './TheoryLayout'
 
-type State = 'idle' | 'playing' | 'paused' | 'done'
+type State = 'idle' | 'starting' | 'playing' | 'pausing' | 'paused' | 'done'
+const action = { idle: '开始演奏', starting: '取消启动', playing: '暂停', pausing: '正在暂停', paused: '继续演奏', done: '再演一次' }
+const failed = '暂时无法播放声音，请再试一次。'
+const interrupted = '演奏中断了，点“开始演奏”可以重来。'
 
 function timestamp(t: number) {
   return Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0')
@@ -26,92 +30,111 @@ export function StudioConcert({ progress, tier, onDismiss }: {
   const [keys, setKeys] = useState<number[]>([])
   const [muted, setMuted] = useState<Part[]>([])
   const [error, setError] = useState('')
-  const engine = useRef<{ ctx: AudioContext; synth: StudioAudio } | null>(null)
+  const engine = useRef<{ output: PlaybackOutput; synth: StudioAudio } | null>(null)
   const fingers = useRef(new Map<number, number>())
   const down = useRef(new Set<number>())
   const playing = state === 'playing'
+  const locked = state === 'paused' || state === 'pausing'
   const lead = playing ? noteAt(time / HALF_BEAT) : null
 
   const silence = useCallback(() => {
     const audio = engine.current
     engine.current = null
     if (audio) {
-      audio.synth.stop()
-      if (audio.ctx.state !== 'closed') void audio.ctx.close()
+      if (audio.output.ctx.state !== 'closed') audio.synth.stop()
+      audio.output.close()
     }
     fingers.current.clear()
     down.current.clear()
   }, [])
 
+  const reset = useCallback((message = '') => {
+    silence()
+    setTime(0)
+    setState('idle')
+    setKeys([])
+    setError(message)
+  }, [silence])
+
   useEffect(() => {
-    function hide() {
-      if (!document.hidden) return
-      silence()
-      setTime(0)
-      setState('idle')
-      setKeys([])
-    }
+    const leave = () => reset()
+    const hide = () => { if (document.hidden) leave() }
     document.addEventListener('visibilitychange', hide)
+    window.addEventListener('pagehide', leave)
     return () => {
       document.removeEventListener('visibilitychange', hide)
+      window.removeEventListener('pagehide', leave)
       silence()
     }
-  }, [silence])
+  }, [reset, silence])
 
   useEffect(() => {
     if (!playing) return
     const timer = window.setInterval(() => {
-      const position = engine.current?.synth.position ?? 0
+      const audio = engine.current
+      if (!audio?.output.check()) return
+      const position = audio.synth.position
       setTime(Math.min(DURATION, Math.max(0, position)))
-      if (position >= DURATION + 0.6) setState('done')
+      if (position >= DURATION + 0.6) {
+        audio.output.idle()
+        setState('done')
+      }
     }, 35)
     return () => window.clearInterval(timer)
   }, [playing])
 
-  const fail = useCallback(() => {
-    silence()
-    setState('idle')
-    setError('暂时无法播放声音。请检查浏览器的音频权限，再试一次。')
-  }, [silence])
-
-  // 首次点击按钮或琴键才申请音频，移动端在用户手势里直接 resume。
-  const prepare = useCallback(() => {
+  // 第一次触键或点击演奏才创建设备。等待期间不排音，也不会在离页后补弹。
+  const prepare = useCallback(async () => {
+    let audio = engine.current
     try {
-      if (!engine.current) {
-        const ctx = new AudioContext()
+      if (!audio) {
+        const output = new PlaybackOutput(() => reset(document.hidden ? '' : interrupted))
         try {
-          const synth = new StudioAudio(ctx, progress.members)
+          const synth = new StudioAudio(output.ctx, progress.members)
           for (const part of muted) synth.mix(part, false)
-          engine.current = { ctx, synth }
+          engine.current = audio = { output, synth }
         } catch (err) {
-          void ctx.close()
+          output.close()
           throw err
         }
       }
-      const audio = engine.current
-      if (audio.ctx.state !== 'running') {
-        void audio.ctx.resume().catch(() => { if (engine.current === audio) fail() })
-      }
       setError('')
-      return audio
+      await audio.output.start()
+      return engine.current === audio && audio.output.check() ? audio : null
     } catch {
-      fail()
+      if (engine.current === audio) reset(failed)
       return null
     }
-  }, [fail, muted, progress.members])
+  }, [reset, muted, progress.members])
 
-  function play() {
-    const audio = prepare()
-    if (!audio) return
-    if (playing) {
-      void audio.ctx.suspend().catch(() => { if (engine.current === audio) fail() })
-      setState('paused')
-    } else {
-      if (state !== 'paused') {
-        setTime(0)
-        audio.synth.start()
+  async function play() {
+    if (state === 'starting') return reset()
+    if (state === 'pausing') return
+    if (playing && engine.current) {
+      const audio = engine.current
+      setState('pausing')
+      fingers.current.clear()
+      down.current.clear()
+      setKeys([])
+      try {
+        await audio.output.pause()
+        if (engine.current !== audio) return
+        setTime(Math.max(0, Math.min(DURATION, audio.synth.position)))
+        setState('paused')
+      } catch {
+        if (engine.current === audio) reset(interrupted)
       }
+      return
+    }
+    setState('starting')
+    if (state !== 'paused') setTime(0)
+    const audio = await prepare()
+    if (!audio) return
+    try {
+      if (state !== 'paused') audio.synth.start()
       setState('playing')
+    } catch {
+      reset(failed)
     }
   }
 
@@ -121,14 +144,15 @@ export function StudioConcert({ progress, tier, onDismiss }: {
     setMuted(active ? muted.filter(p => p !== part) : [...muted, part])
   }
 
-  const strike = useCallback((midi: number, id: number) => {
-    if (state === 'paused' || fingers.current.get(id) === midi) return
-    const audio = prepare()
-    if (!audio) return
+  const strike = useCallback(async (midi: number, id: number) => {
+    if (locked || fingers.current.get(id) === midi) return
     fingers.current.set(id, midi)
-    audio.synth.key(midi)
     setKeys([...fingers.current.values()])
-  }, [prepare, state])
+    const audio = await prepare()
+    if (audio && fingers.current.get(id) === midi) {
+      try { audio.synth.key(midi) } catch { reset(failed) }
+    }
+  }, [prepare, locked, reset])
 
   const release = useCallback((id: number) => {
     if (fingers.current.delete(id)) setKeys([...fingers.current.values()])
@@ -181,26 +205,27 @@ export function StudioConcert({ progress, tier, onDismiss }: {
         </div>
       </div>
       <div className="concert-control">
-        <button type="button" className="room-action" onClick={play}>
-          {playing ? <Mark name="pause" size={17} /> : <Glyph name="play" size={15} />}
-          {{ idle: '开始演奏', playing: '暂停', paused: '继续演奏', done: '再演一次' }[state]}
+        <button type="button" className="room-action" onClick={play} aria-disabled={state === 'pausing'}>
+          {playing ? <Mark name="pause" size={17} /> : <Glyph name={state === 'starting' ? 'cross' : 'play'} size={15} />}
+          {action[state]}
         </button>
         <progress value={time} max={DURATION} aria-label="演奏进度" />
         <time>{timestamp(time)} / {timestamp(DURATION)}</time>
       </div>
-      {error && <p role="alert">{error}</p>}
+      <span className="sr-only" role="status">{state === 'starting' ? '正在准备声音，可取消启动。' : ''}</span>
+      {error && <p className="concert-alert" role="alert">{error}</p>}
       <div className="concert-keys" role="group" aria-label="演奏琴键" onPointerMove={slide}
         onLostPointerCapture={e => { down.current.delete(e.pointerId); release(e.pointerId) }}>
         {KEYS.map(k => (
           <button key={k.midi} type="button" title={k.name + '，快捷键 ' + k.key} aria-keyshortcuts={k.key}
-            disabled={state === 'paused'} data-active={keys.includes(k.midi)} data-guide={lead === k.midi}
+            disabled={locked} data-active={keys.includes(k.midi)} data-guide={lead === k.midi}
             onPointerDown={e => {
               e.currentTarget.setPointerCapture(e.pointerId)
               down.current.add(e.pointerId)
               strike(k.midi, e.pointerId)
             }}
             onClick={e => {
-              if (e.detail === 0) { strike(k.midi, 0); release(0) }
+              if (e.detail === 0) void strike(k.midi, 0).then(() => release(0))
             }}>
             {k.midi === 72 && <span className="sr-only">高音</span>}
             {k.name.replace('高音 ', '')}{k.midi === 72 && '′'} <small>{k.key}</small>

@@ -31,6 +31,9 @@ function earPage(root) {
   replaceSection('  function startMetronome() {', '  function stopMetronome() {', '')
   replaceSection('  function startAudio() {', '  /* ---------------- 主循环',
     read('ear/capture.js') + '\n' + read('ear/reference.js') + '\n')
+  replaceSection('    S.audio.analyser.getFloatTimeDomainData(S.audio.buf);', '    var r = DSP.detectPitch(',
+    '    if (!readInputFrame()) return\n')
+  replaceSection('  function beginContinuous() {', '  function stopContinuous() {', '')
   replaceSection("    $('btnStart').onclick = function () {", "    $('btnRefAll').onclick", '    bindPracticeAudio()\n')
   replaceSection("    $('btnStdTone').onclick = function () {", "    $('btnCopyReport').onclick", '')
   // 判定函数返回后，原循环还会预约下一帧。微任务中一并取消，并保留刚生成的报告。
@@ -74,6 +77,7 @@ function standalonePages() {
 }
 
 export default defineConfig({
+  build: { license: { fileName: 'THIRD-PARTY.md' } },
   plugins: [react(), tailwindcss(), standalonePages(), {
     name: 'solfege-offline-chunks',
     apply: 'build',

@@ -85,7 +85,7 @@ export function TheoryReview({ allowRevisit = true }: { allowRevisit?: boolean }
   const now = new Date()
   const levels = allLevels()
   const plan = reviewPlan(loadProgress(), now, levels)
-  const { mistakes } = plan
+  const { mistakes, paused } = plan
   const due = allowRevisit ? plan.due : []
   const upcoming = allowRevisit ? plan.upcoming : []
   const batch = due.slice(0, RECALL_BATCH)
@@ -123,7 +123,8 @@ export function TheoryReview({ allowRevisit = true }: { allowRevisit?: boolean }
             ) : mistakes.length ? (
               <p><strong>共 {mistakes.length} 道待订正</strong>同一道题之后答对，会自动移出。</p>
             ) : !result && (
-              <p><strong>还没有错题。</strong>{upcoming.length ? '订正过的题，隔几天再试试。' : '闯关结束后，答错的题会自动收进来。'}</p>
+              <p><strong>{paused.length ? '没有其他待订正的题。' : '还没有错题。'}</strong>
+                {upcoming.length ? '订正过的题，隔几天再试试。' : !paused.length && '闯关结束后，答错的题会自动收进来。'}</p>
             )}
           </div>
         )}
@@ -133,6 +134,10 @@ export function TheoryReview({ allowRevisit = true }: { allowRevisit?: boolean }
           </button>
         ) : mistakes.length ? practiceAll : goStudy}
       </header>
+      {paused.length > 0 && <aside className="score-paused">
+        <span>{paused.length} 道自编题的谱例不可用，暂缓练习。原记录已保留。</span>
+        <Link to="/theory/import">去修订谱例 <Glyph name="next" size={15} /></Link>
+      </aside>}
       {letter && <FerryLetter from="review" onSkip={() => showList(false)} />}
       {letter && due.length > 0 && (
         <button type="button" className="recall-after-letter" onClick={() => start(batch)}>

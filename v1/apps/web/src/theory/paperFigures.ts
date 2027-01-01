@@ -1,8 +1,7 @@
-import { THEORY_LEVELS } from './levels'
+import { hasScore } from './scoreCatalog'
 import { readFigure } from './paperSource'
 import type { TheoryQuestion } from './types'
 
-const available = new Set(THEORY_LEVELS.flatMap(level => level.questions.map(q => q.image).filter(Boolean)))
 const svgNS = 'http://www.w3.org/2000/svg'
 const graphicAttributes = new Map([
   ['points', /^[\d.,eE+\s-]+$/], ['d', /^[MLHVCSQTAZmlhvcsqtaz\d.,eE+\s-]+$/],
@@ -49,7 +48,7 @@ export async function prepareFigures(
   const names = new Set(questions.flatMap(q => q.image ? [q.image] : []))
   const figures = new Map<string, string>()
   await Promise.all(Array.from(names, async name => {
-    if (!available.has(name)) throw new MissingFigure(name)
+    if (!hasScore(name)) throw new MissingFigure(name)
     try { figures.set(name, figureData(await read(name, signal))) }
     catch { throw new MissingFigure(name) }
   }))

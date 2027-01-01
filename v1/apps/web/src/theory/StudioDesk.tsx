@@ -22,7 +22,8 @@ export function DeskDialog({ title, onDismiss, children, variant = '' }: {
     return () => dialog.close()
   }, [])
   return (
-    <dialog ref={ref} aria-labelledby={titleId} className={'desk-dialog ' + variant} onCancel={onDismiss}
+    <dialog ref={ref} aria-labelledby={titleId} className={'desk-dialog ' + variant}
+      onCancel={event => { if (event.target === event.currentTarget) onDismiss() }}
       onClick={event => { if (event.target === event.currentTarget) onDismiss() }}>
       <div className="desk-surface">
         <header>
@@ -149,6 +150,12 @@ export function RoomGuide({ onDismiss }: { onDismiss: () => void }) {
         <Prop name="journal" />
         <h3>接一堂课</h3>
         <p>学员每天零点换一批。选「去备课」，把对应关卡练到 80%，回店交付，赚练习点和 1 口碑。每天可为一位学员排特别课。</p>
+        <p>自编课被删除、谱例不支持时，未达标的学员可以换一堂内置课。已经达标的课照常交付。</p>
+      </article>
+      <article className="desk-entry">
+        <Prop name="bell" />
+        <h3>给学员讲题</h3>
+        <p>交付内置课后，点「课后答疑」。先判断学员选得对不对，再对着解析讲给他听。随时可以收起，不录音、不计分。</p>
       </article>
       <article className="desk-entry">
         <Prop name="piano" />

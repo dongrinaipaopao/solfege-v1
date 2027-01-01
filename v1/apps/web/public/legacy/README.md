@@ -12,13 +12,13 @@ v1 通过 `../../vite.config.mjs` 从此模板和 `../../ear/` 组装开发与�
 | 文件 | `vendor/verovio/verovio-toolkit-wasm.js` |
 | 来源 | 仓库根 `vendor/verovio/verovio-toolkit-wasm.js`（v0.7 Demo 自带，baseline 提交 `dd3ba50`） |
 | 字节数 | 7 426 207 |
+| 上游与许可 | [Verovio 源码（fbe8f46）](https://github.com/rism-digital/verovio/tree/fbe8f46) · [COPYING.LESSER](vendor/verovio/COPYING.LESSER.txt) · [COPYING](vendor/verovio/COPYING.txt) |
 | SHA-256 | `682b0917fa3b1a4977ed69cc19615816c21a95a71334be261e64d0aa5fa8a584` |
 | 版本 | **Verovio 6.4.1-fbe8f46**（由运行时 `getVersion()` 输出到 SVG 页脚 "Engraved by Verovio 6.4.1-fbe8f46" 读得；文件内没有同名可读字面量，sha256 同时作为版本锚点） |
 
-- 只发布运行必需的单个 `.js`：Verovio 的 wasm 二进制以字面量内嵌在这个文件里，**不需要**额外的 `.wasm` 文件，
-  也不做网络加载，因此整份 `vendor/verovio/` 只有一个文件。
+- 除上游许可外，运行只需一个 `.js` 文件。Verovio 的 WASM 二进制已内嵌，无需额外下载。替换引擎时保留该文件路径并重新构建。
 - `index.html` 里是 `src="vendor/verovio/verovio-toolkit-wasm.js"`（相对 `/legacy/` 解析），
   所以本文件必须位于 `public/legacy/vendor/verovio/`；Vite 会把 `public/` 原样复制到 `dist/`，
   产物路径为 `dist/legacy/vendor/verovio/verovio-toolkit-wasm.js`。
 - 该文件缺失时不会报错，只会退化成 canvas 备用谱面（`#practiceStaff`），与乐理页 SVG 谱例观感不一致。
-- `public/sw.js` 的安装阶段会预缓存这个 URL；更新这里时如果换了文件名或哈希，记得同步 `sw.js` 的 `SCORE_ENGINE`。
+- 构建阶段根据文件生成离线清单和摘要，安装时缓存此引擎。更换文件名时需同时核对模板的脚本引用。

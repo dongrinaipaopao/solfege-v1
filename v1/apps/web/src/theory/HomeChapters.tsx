@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom'
 import type { ChapterGroup } from './chapters'
 import { ChapterMemory } from './ChapterSession'
 import type { LookupState } from './levelIndex'
-import { MASTERED_PERCENT } from './review'
+import { displayPercent, hasMastered } from './review'
 import type { LevelReport } from './report'
 import { LevelArt } from './AtlasArt'
 import { Glyph } from './TheoryLayout'
@@ -156,10 +156,10 @@ export function HomeChapters({ groups, byLevel, mistakes, due }: HomeChaptersPro
         const open = !collapsed[chapter.id]
         const panelId = `home-chapter-panel-${chapter.id}`
         const items = levels.map(level => byLevel.get(level.id)!)
-        const mastered = items.filter(item => item.mastery.percent >= MASTERED_PERCENT).length
+        const mastered = items.filter(item => hasMastered(item.mastery)).length
         const practised = items.filter(item => item.mastery.answered > 0)
         const average = practised.length
-          ? Math.round(practised.reduce((sum, item) => sum + item.mastery.percent, 0) / practised.length)
+          ? displayPercent(practised.reduce((sum, { mastery }) => sum + mastery.correct * 100 / mastery.answered, 0) / practised.length)
           : 0
 
         return (
@@ -184,7 +184,7 @@ export function HomeChapters({ groups, byLevel, mistakes, due }: HomeChaptersPro
             {open && (
               <div id={panelId} className="level-grid">
                 {items.map(({ level, bestStars: best, mastery }) => {
-                  const done = mastery.percent >= MASTERED_PERCENT
+                  const done = hasMastered(mastery)
                   const status = best > 0 ? `最佳 ${'★'.repeat(best)}` : mastery.answered ? '已练习' : '未挑战'
                   const builtIn = !level.id.startsWith('custom-')
                   const description = level.knowledgePoint.slice(4).trim()

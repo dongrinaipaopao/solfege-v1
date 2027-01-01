@@ -36,17 +36,8 @@ export interface Plan {
 
 const seconds = (n: number) => Math.round(n * 1e6) / 1e6
 
-type PlaybackClip = Clip & { tickOffset?: number }
-
-/** 分步试听仍按原片段数拍。用基本单位计算到下一次正拍的距离，慢放时一起缩放。 */
-export function singleStep(clip: Clip, index: number): PlaybackClip {
-  const before = clip.steps.slice(0, index).reduce((sum, step) => sum + step.units, 0)
-  const tickOffset = clip.tick ? Math.ceil(before / clip.tick) * clip.tick - before : 0
-  return { ...clip, steps: [clip.steps[index]], tickOffset }
-}
-
 /** 使用离散起音点，声音与图共享同一组时间。慢速改变间隔与时值，保留所有频率。 */
-export function clipsToPlan(clips: readonly PlaybackClip[], slow = false): Plan {
+export function clipsToPlan(clips: readonly Clip[], slow = false): Plan {
   const sounds: Sound[] = []
   const frames: Frame[] = []
   let length = 0
@@ -78,7 +69,7 @@ export function clipsToPlan(clips: readonly PlaybackClip[], slow = false): Plan 
     length = seconds(start + elapsed * unit)
     if (clip.support) chord(clip.support, start, length - start, 0.09)
     if (clip.tick) {
-      for (let t = clip.tickOffset ?? 0; t < elapsed; t += clip.tick) {
+      for (let t = 0; t < elapsed; t += clip.tick) {
         sounds.push({ at: seconds(start + t * unit), duration: 0.055, hz: 1740, level: 0.039, kind: 'tick' })
       }
     }

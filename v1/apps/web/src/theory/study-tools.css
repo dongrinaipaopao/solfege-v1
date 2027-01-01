@@ -1,3 +1,7 @@
+@import "./notation.css";
+@import "./score-shelf.css";
+@import "./score-repair.css";
+
 /* 模拟卷、错题本、学习报告和题库导入 */
 .postcard {
   --art-size: 31px; position: relative; isolation: isolate; overflow: hidden;

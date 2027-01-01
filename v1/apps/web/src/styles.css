@@ -55,6 +55,12 @@
   font-size: 13px; box-shadow: 0 4px 18px #03122259;
 }
 .offline-notice:has(button) { border-color: #edca88; color: #ffe8c4; padding-right: 0; }
+/* 重试提示可以一直留在屏幕上，页尾和键盘焦点仍应能滚到它上方。 */
+html:has(body > .offline-notice button) {
+  --notice-space: calc(74px + max(16px, env(safe-area-inset-bottom)));
+  scroll-padding-bottom: var(--notice-space);
+}
+body:has(> .offline-notice button)::after { content: ""; display: block; height: var(--notice-space); }
 .offline-notice button { flex: 0 0 44px; height: 44px; border-radius: 50%; pointer-events: auto; cursor: pointer; font-size: 19px; }
 .offline-notice button:first-of-type { color: #a5f7eb; font-size: 14px; font-weight: 700; }
 @media (max-width: 400px) {

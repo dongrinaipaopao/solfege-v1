@@ -14,6 +14,7 @@ const TheoryRoom = lazy(() => import('./theory/RoomRoute'))
 const Ferry = lazy(() => import('./ferry/Ferry'))
 const ListeningRoom = lazy(() => import('./listen/ListeningRoom'))
 const KeysRoom = lazy(() => import('./keys/KeysRoom'))
+const Rehearsal = lazy(() => import('./rehearsal/Rehearsal'))
 const TheoryImport = lazy(async () => ({ default: (await import('./theory/TheoryImport')).TheoryImport }))
 const TheoryReview = lazy(() => import('./theory/ReviewRoute'))
 const WorksheetRoute = lazy(() => import('./theory/WorksheetRoute'))
@@ -26,6 +27,7 @@ export function App() {
         <Route path="/theory/room/ferry" element={<Ferry />} />
         <Route path="/theory/room/listen" element={<ListeningRoom />} />
         <Route path="/theory/room/keys" element={<KeysRoom />} />
+        <Route path="/theory/room/rehearsal" element={<Rehearsal />} />
         <Route element={<TheoryLayout />}>
           {/* 根路径直接进乐理试玩：比赛演示不需要登录。 */}
           <Route path="/" element={<TheoryHome />} />

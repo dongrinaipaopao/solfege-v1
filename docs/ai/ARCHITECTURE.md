@@ -12,9 +12,12 @@
        ├─ /theory/:levelId      TheoryPage（概念→答题→结算）
        ├─ /theory/room          琴行经营
        ├─ /theory/room/listen   听辨小课（三轮）
+       ├─ /theory/room/keys     琴键小课（三轮）
+       ├─ /theory/room/rehearsal 节奏排练与听写（三小节）
        ├─ /theory/room/ferry    配乐委托《末班渡轮》
        ├─ /ear                  视唱练耳
        ├─ /theory/review        错题本
+       ├─ /theory/review/sheet  选题、下载与打印练习单
        ├─ /theory/report        学习报告
        ├─ /theory/import        CSV 导入
        ├─ /theory/mock          模拟卷
@@ -34,7 +37,13 @@ chapters.ts         章节定义 + chapterFor() + groupByChapter()（依赖 type
 customLevels.ts     导入关卡读写（localStorage）
 scoring.ts          星级/练习点/连击/排除选项（纯函数）
 storage.ts          区分无存档、不可读与损坏。写前比对快照，按当天课表结算
-studio.ts           订单、特别课、手记、学员来信和布置
+studio.ts           订单、特别课、手记、学员来信、布置与换课预览
+scoreCatalog.ts     内置题图白名单与按题识别的缺图位置
+Notation.tsx        加载状态、答题守卫、重载与 ScoreReader 大图
+ScoreRepair.tsx     对照原题选图，复用 importPlan 冲突检测后另存
+afterClass.ts       按已交付的内置课抽三题，答疑只读，关闭时释放
+levelIndex.ts       搜索与筛选，LevelFinder 与章节列表共享返回位置
+worksheet.ts        选题与独立网页输出，paperFigures.ts 校验谱例
 ledger.ts           从当天结算和已交付课单汇总小票。ledgerCard.ts 按需生成纪念卡
 room.ts             进度模型、升级、团员、结算入账（纯函数）
 review.ts           错题、回顾日程 + 掌握度（依赖 levels/allLevels）
@@ -43,6 +52,10 @@ mock.ts             抽题/判分/上次成绩/草稿（依赖 levels）
 import.ts           CSV 解析与校验，importPlan.ts 比对关卡冲突与可用新编号
 backup.ts           学习备份、可用记录与原始副本
 levelDraft.ts       一份内置关卡作答，包含选项顺序、护盾与提示
+../keys/            琴键小课，五线谱、钢琴和三音选择共用音高
+../rehearsal/       节奏卡片、鼓声、谱面和反馈共用一份时值，独立练习不写存档
+calendar.ts         当地日期与换日订阅，页面恢复或设备时钟变动后复核日期
+../playbackOutput.ts 启动、暂停、释放与中断检查
 ../listen/          示范数据、音画时间轴、播放控制与盲听
 ../ferry/           独立配乐与换题，离开时结束本轮
 App.tsx             路由与旧版会话壳
@@ -74,21 +87,21 @@ TheoryAttempt  { levelId, correct, total, maxCombo, stars, points, finishedAt, a
 | `solfege.theory.v1` | localStorage | `TheoryProgress`：`{points, upgrades, bestStars, attempts≤50, archive?, members, studio?, importedBalances?}` | `storage.loadProgress` |
 | `solfege.theory.custom.v1` | localStorage | `TheoryLevel[]` | `customLevels.loadCustomLevels` |
 | `solfege.theory.mock.v1` | localStorage | `{correct,total,topics,wrong}`（最近一次） | `mock.lastMockScore` |
-| `solfege.theory.mock.draft.v1` | sessionStorage | `{paper:[{levelId,question:{id}}],answers,index,orders?}` | `mock.loadMockDraft` |
-| `solfege.theory.level.draft.v1` | sessionStorage | `{version,levelId,answers,index,orders?,shieldUsed?,hints?}` | `levelDraft`（ADR-016、038） |
+| `solfege.theory.mock.draft.v1` | sessionStorage | `{paper:[{levelId,question:{id}}],answers,index,orders?,pendingSave?}` | `mock.loadMockDraft` |
+| `solfege.theory.level.draft.v1` | sessionStorage | `{version,levelId,answers,index,orders?,shieldUsed?,hints?,roundId?}` | `levelDraft`（ADR-016、038） |
 | `solfege.demo.identity.v1` | localStorage | 演示身份；不属于学习数据，清空学习数据不会删除（ADR-015） | `localAuth` |
 
 校验策略：读取一律当作不可信输入。进度逐字段过滤（星数枚举、点数非负、attempts 截断 50）；
-模考草稿要求题数等于 `MOCK_TOTAL`、题号能在题库中找到、选项下标合法，题面按当前题库重建。预览与试听不清除其他关卡的草稿，确认换关后才清除旧稿。
+模考草稿要求题数等于 `MOCK_TOTAL`、题号能在题库中找到、选项下标合法，题面按当前题库重建。预览与试听不清除其他关卡的草稿，确认换关后才清除旧稿。内置草稿的 `roundId` 随结算进入近期或归档记录，拦截同一轮重复结算。模考写入失败时，答完的草稿用 `pendingSave` 标记，允许回到成绩页重存。旧草稿兼容，详见 ADR-040。
 
 兼容性：只做“读时容错 + 未知字段忽略”，没有版本号迁移；**若改结构，先加 ADR，再考虑迁移函数**。
 
 ## 5. 关键推导
 
-- **掌握度** `masteryFor(progress, levelId)`：遍历该关所有 attempt 的 answers，累计 answered/correct → percent
-- **已掌握**：`percent >= MASTERED_PERCENT(90)` 且 answered > 0；首页、章节、报告、建议共用
+- **掌握度** `masteryFor(progress, levelId)`：遍历该关所有 attempt 的 answers，累计 correct/answered 得到显示值。是否掌握由 `hasMastered` 比较原始计数。`forecastMastery` 只在报告试算下一次整关作答
+- **已掌握**　有作答且 `correct × 100 ≥ answered × MASTERED_PERCENT`。首页、章节、报告、建议共用实际计数，显示百分比不参与判断。
 - **错题本** `wrongEntries`：按（关+题）取最后一次结果，最后为错才收录；答对即移出。`reviewPlan` 从历史明细推导到期和待订正列表。订正后按实际成功日期依次间隔 1、2、4 天安排。
-- **今日一练**：已练里最弱（<90）→ 没有则第一个未练 → 都练过则第一关
+- **今日一练**　优先续答，再选能整关完成的薄弱关、首个未练关，最后回到首个可练关。引用未知谱例的旧题不进入整关推荐。同关复习按题判断，缺图题由 `reviewPlan.paused` 保留。
 - **报告建议**：同“今日一练”判定，空进度不给建议
 - **模拟卷**：每个内置知识点抽 1 题（题池不足时补抽），共 `MOCK_TOTAL = min(40, THEORY_LEVELS.length × 2)`（当前 40）
 
@@ -111,6 +124,6 @@ TheoryAttempt  { levelId, correct, total, maxCombo, stars, points, finishedAt, a
 - 预览：`npx vite preview apps/web --port 5200`（离线检查脚本会自动起）
 - 没有 CI 配置；合并门槛靠本地命令（见 `docs/ai/VERIFY.md`）
 
-生产构建在 HTML 的 `offline-chunks` 中列出所有 JS、CSS 分包。`offline.ts` 负责首访提示和重试，`sw.js` 校验资源可用后再切换离线入口。首次联网没有完成准备时请保留网络。只读内置内容的[复核工具](../../v1/tools/content-review/README.md)和两种[独立试玩](../../v1/tools/ferry-preview/README.md)不在产品路由中。
+生产构建在 HTML 的 `offline-chunks` 中列出所有 JS、CSS 分包。`offline.ts` 负责首访提示和重试，构建时生成每个文件的内容摘要。`sw.js` 在准备和再次补包时校验内容与版本，整套就绪后再切换离线入口。缺包或静态地址回退到首页时，保留上一版可用资源，见 ADR-046。首次联网没有完成准备时请保留网络。只读内置内容的[复核工具](../../v1/tools/content-review/README.md)和两种[独立试玩](../../v1/tools/ferry-preview/README.md)不在产品路由中。
 
-报告页的学习记录备份包含 `kind/version/exportedAt/progress/customLevels/mock`，版本为 1。合并前下载本机副本。成功导入清除本标签页的关卡草稿，保留模考草稿。主动两步清空时删除两个草稿。用同一种摘要标记已合并的余额，普通 HTTP 无浏览器摘要接口时按需载入本地依赖。遇到内容损坏，保留相应原件，学习报告提供原始副本和可通过校验的部分。见 ADR-013、036、038、039。
+报告页的学习记录备份包含 `kind/version/exportedAt/progress/customLevels/mock`，版本为 1。选文件时仅预览差异。确认时重新核对当前记录和日期，下载本机副本后再合并。成功导入清除本标签页的关卡草稿，保留模考草稿。主动两步清空时删除本页两个草稿。其他标签页开着的琴房暂停排课，等待用户重新开门。用同一种摘要标记已合并的余额，普通 HTTP 无浏览器摘要接口时按需载入本地依赖。遇到内容损坏，保留相应原件，学习报告提供原始副本和可通过校验的部分。见 ADR-013、036、038、039。

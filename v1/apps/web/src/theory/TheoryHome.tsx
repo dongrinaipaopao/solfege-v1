@@ -9,7 +9,7 @@ import { Glyph } from './TheoryLayout'
 import { allLevels } from './levels'
 import { pendingLevel } from './levelDraft'
 import { buildReport } from './report'
-import { MASTERED_PERCENT, reviewPlan } from './review'
+import { hasMastered, reviewPlan } from './review'
 import { totalStars, type TheoryProgress } from './room'
 import { ProgressNotice } from './ProgressNotice'
 import { readProgressSource, openStudio } from './storage'
@@ -44,7 +44,7 @@ export function TheoryHome() {
   const { mistakes, due } = reviewPlan(progress, new Date(), levels)
   const report = buildReport(progress, levels)
   const byLevel = new Map(report.levels.map(item => [item.level.id, item]))
-  const mastered = report.levels.filter(item => item.mastery.percent >= MASTERED_PERCENT).length
+  const mastered = report.levels.filter(item => hasMastered(item.mastery)).length
   const practised = report.levels.filter(item => item.mastery.answered > 0).length
   const pending = pendingLevel(progress)
   const daily = pending ?? pickDaily(levels, progress, report)
@@ -133,6 +133,12 @@ export function TheoryHome() {
             <Link to={`/theory/${encodeURIComponent(suggestion.level.id)}`}>
               练这一关 · {suggestion.level.title}<Icon name="arrow" size={16} />
             </Link>
+          </>
+        ) : report.needsScores && report.answered > 0 ? (
+          <>
+            <h2><Glyph name="book" size={19} />可练的关卡都已掌握</h2>
+            <p>还有自编题需要补上谱例。</p>
+            <Link to="/theory/import">去修订谱例<Icon name="arrow" size={16} /></Link>
           </>
         ) : (
           <>

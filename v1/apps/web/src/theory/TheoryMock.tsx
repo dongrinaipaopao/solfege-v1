@@ -7,6 +7,7 @@ import { MockNotation, mockGhost, mockPrimary, mockSecondary } from './MockParts
 import { MockReview } from './MockReview'
 import { lastMockReview } from './backup'
 import { shuffleOptions } from './optionOrder'
+import { useNotation } from './Notation'
 import { useQuizKeys } from './useQuizKeys'
 import { THEORY_LEVELS } from './levels'
 import {
@@ -74,6 +75,7 @@ export function TheoryMock({ temporary = false }: { temporary?: boolean }) {
   }
 
   function pick(optionIndex: number) {
+    if (!notation.ready) return
     const next = answers.map((answer, i) => (i === index ? optionIndex : answer))
     setAnswers(next)
     setDraftFailed(!saveMockDraft({ orders, paper, answers: next, index }))
@@ -99,9 +101,10 @@ export function TheoryMock({ temporary = false }: { temporary?: boolean }) {
   }
 
   const question = paper[index]?.question
+  const notation = useNotation(result ? undefined : question?.image)
   const order = orders?.[index] ?? question?.options.map((_, i) => i) ?? []
   useQuizKeys(!result && paper.length > 0, position => {
-    if (order[position] !== undefined) {
+    if (notation.ready && order[position] !== undefined) {
       pick(order[position])
       headingRef.current?.focus({ preventScroll: true })
     }
@@ -193,7 +196,7 @@ export function TheoryMock({ temporary = false }: { temporary?: boolean }) {
             <h1 id="mock-question-title" ref={headingRef} tabIndex={-1}>
               {question.prompt}
             </h1>
-            {question.image && <MockNotation image={question.image} />}
+            {question.image && <MockNotation image={question.image} load={notation} />}
           </div>
           <div className="mt-4 grid gap-2">
             {order.map((optionIndex, displayIndex) => {
@@ -203,6 +206,7 @@ export function TheoryMock({ temporary = false }: { temporary?: boolean }) {
                 <button
                   key={optionIndex}
                   type="button"
+                  disabled={!notation.ready}
                   aria-pressed={selected}
                   aria-keyshortcuts={'ABCD'[displayIndex]}
                   onClick={() => pick(optionIndex)}

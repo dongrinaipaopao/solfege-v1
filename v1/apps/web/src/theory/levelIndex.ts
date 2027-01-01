@@ -1,5 +1,5 @@
 import type { LevelReport } from './report'
-import { MASTERED_PERCENT } from './review'
+import { hasMastered } from './review'
 import { chapterFor } from './chapters'
 
 export const lessonFilters = {
@@ -37,7 +37,7 @@ export function indexLessons(
     const chapter = chapterFor(level)
     const search = (s: string) => simplify(s).replace(/\s/g, '')
     const filters: LessonFilter[] = ['all']
-    filters.push(!mastery.answered ? 'new' : mastery.percent >= MASTERED_PERCENT ? 'mastered' : 'weak')
+    filters.push(!mastery.answered ? 'new' : hasMastered(mastery) ? 'mastered' : 'weak')
     if (level.id.startsWith('custom-')) filters.push('custom')
     if (level.concept.image || level.questions.some(q => q.image)) filters.push('score')
     if (mistakes.has(level.id)) filters.push('wrong')

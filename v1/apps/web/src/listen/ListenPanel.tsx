@@ -2,7 +2,6 @@ import { useRef, useState } from 'react'
 import { Glyph } from '../theory/TheoryLayout'
 import type { Pair } from './examples'
 import { ScoreView } from './ScoreView'
-import { singleStep } from './timeline'
 import { useListening } from './useListening'
 
 const letters = ['A', 'B']
@@ -66,7 +65,7 @@ export function ListenPanel({ pair, challenge }: { pair: Pair; challenge?: Chall
   function single(i: number) {
     setSelected(current)
     setStep(i)
-    void play('step', [singleStep(clip, i)], slow)
+    void play('step', [{ ...clip, steps: [clip.steps[i]] }], slow)
   }
 
   function choose(answer: number) {

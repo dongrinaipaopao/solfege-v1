@@ -1,9 +1,11 @@
 import { dayKey } from './calendar'
 export { dayKey } from './calendar'
-import { MASTERED_PERCENT, masteryFor, wrongEntries } from './review'
+import { compareMastery, hasMastered, masteryFor, wrongEntries } from './review'
 import { allAttempts, totalStars, type TheoryProgress } from './room'
 import type { TheoryLevel } from './types'
 import { integer, record } from './validate'
+import { THEORY_LEVELS } from './levels'
+import { hasLessonScores } from './scoreCatalog'
 
 /**
  * 琴行经营（ADR-025–027）。经营资源只来自学习：口碑按星数、已掌握知识点和交付订单推导，
@@ -209,10 +211,7 @@ export function studioOf(progress: TheoryProgress): StudioState {
 }
 
 export function masteredCount(progress: TheoryProgress, levels: readonly TheoryLevel[]): number {
-  return levels.filter(level => {
-    const mastery = masteryFor(progress, level.id)
-    return mastery.answered > 0 && mastery.percent >= MASTERED_PERCENT
-  }).length
+  return levels.filter(level => hasMastered(masteryFor(progress, level.id))).length
 }
 
 /** 口碑 = 累计星数 + 已掌握知识点 × 3 + 交付订单数。 */
@@ -253,6 +252,7 @@ export function pickOrderLevels(
   levels: readonly TheoryLevel[],
   count: number,
 ): { level: TheoryLevel; kind: OrderKind }[] {
+  levels = levels.filter(hasLessonScores)
   const picked: { level: TheoryLevel; kind: OrderKind }[] = []
   const used = new Set<string>()
   const push = (level: TheoryLevel, kind: OrderKind) => {
@@ -270,8 +270,8 @@ export function pickOrderLevels(
 
   const mastery = levels.map(level => ({ level, mastery: masteryFor(progress, level.id) }))
   mastery
-    .filter(item => item.mastery.answered > 0 && item.mastery.percent < MASTERED_PERCENT)
-    .sort((a, b) => a.mastery.percent - b.mastery.percent)
+    .filter(item => item.mastery.answered > 0 && !hasMastered(item.mastery))
+    .sort((a, b) => compareMastery(a.mastery, b.mastery))
     .forEach(item => push(item.level, 'weak'))
   mastery.filter(item => item.mastery.answered === 0).forEach(item => push(item.level, 'new'))
 
@@ -344,8 +344,56 @@ export function orderPayout(progress: TheoryProgress, order: StudioOrder): numbe
 
 export interface StudioResult {
   ok: boolean
-  reason?: 'storage' | 'unknown-order' | 'delivered' | 'not-ready' | 'unknown-facility' | 'owned' | 'locked' | 'not-enough-points' | 'lesson-locked'
+  reason?: 'storage' | 'unknown-order' | 'delivered' | 'not-ready' | 'unknown-facility' | 'owned' | 'locked' | 'not-enough-points' | 'lesson-locked' | 'swap-changed'
   progress: TheoryProgress
+}
+
+export interface SwapOffer {
+  originalId: string
+  originalLevel: string
+  replacement: StudioOrder
+  mode: LessonMode | null
+  best: number | null
+  base: number
+}
+
+/** 只给无法继续的订单推荐一堂未排的内置课。换课沿用原出单时间。 */
+export function swapOffer(progress: TheoryProgress, orderId: string, levels: readonly TheoryLevel[]): SwapOffer | null {
+  const studio = studioOf(progress)
+  const old = studio.orders.find(o => o.id === orderId)
+  if (!old || old.delivered || orderReady(progress, old)) return null
+  const original = levels.find(level => level.id === old.levelId)
+  if (original && hasLessonScores(original)) return null
+  const free = THEORY_LEVELS.filter(level => !studio.orders.some(o => o.levelId === level.id))
+  const [choice] = pickOrderLevels(progress, free, 1)
+  if (!choice) return null
+  let id = old.id + '-r'
+  while (studio.orders.some(o => o.id === id)) id += 'r'
+  const replacement: StudioOrder = {
+    id, levelId: choice.level.id, student: old.student, issuedAt: old.issuedAt,
+    kind: choice.kind, reward: ORDER_REWARD[choice.kind],
+  }
+  return {
+    originalId: old.id, originalLevel: old.levelId, replacement,
+    mode: studio.special?.orderId === old.id ? studio.special.mode : null,
+    best: orderBest(progress, replacement), base: replacement.reward + orderBonus(progress),
+  }
+}
+
+export function swapLesson(progress: TheoryProgress, offer: SwapOffer, levels: readonly TheoryLevel[]): StudioResult {
+  const current = swapOffer(progress, offer.originalId, levels)
+  // 两份快照均由 swapOffer 创建。即使另一页只变更了加成或达标状态，也要重新预览。
+  if (!current || JSON.stringify(current) !== JSON.stringify(offer)) {
+    return { ok: false, reason: 'swap-changed', progress }
+  }
+  const studio = studioOf(progress)
+  const { originalId, replacement, mode, best } = current
+  const next = { ...studio, orders: studio.orders.map(o => o.id === originalId ? replacement : o) }
+  if (mode) {
+    if ((best ?? 0) >= ORDER_PASS_PERCENT) delete next.special
+    else next.special = { orderId: replacement.id, mode }
+  }
+  return { ok: true, progress: { ...progress, studio: next } }
 }
 
 /** 一个排课名额，直到所选学员达标前可调整，不可事后追发奖励。 */

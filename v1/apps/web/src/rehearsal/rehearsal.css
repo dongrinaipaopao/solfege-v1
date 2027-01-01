@@ -1,0 +1,214 @@
+/* 黄铜包边、练习鼓垫与手写节奏谱共用琴房的纸色。 */
+.rhythm-room {
+  --foam: #85f2df;
+  --rim: #f3cf88;
+  --muted-blue: #c2dce8;
+  --paper-ink: #1d3944;
+  padding: max(env(safe-area-inset-top), 8px) max(env(safe-area-inset-right), 14px) max(env(safe-area-inset-bottom), 20px) max(env(safe-area-inset-left), 14px);
+  background: linear-gradient(158deg, #123951 0%, #0d293e 54%, #071628);
+}
+.rhythm-room::before {
+  background: linear-gradient(135deg, #0d27378f, #071725d4), url(/studio/room-3.webp) 48% 50% / cover no-repeat;
+  mask-image: linear-gradient(#000b 18%, #0007 60%, transparent 100%);
+}
+.rhythm-shell { width: min(100%, 580px); margin: 0 auto; }
+.rhythm-shell button, .rhythm-shell a, .rhythm-shell nav, .rhythm-shell nav span, .rhythm-caption, .rhythm-options,
+.rhythm-pips, .rhythm-guide, .rhythm-guide strong, .rhythm-location, .rhythm-overline, .rhythm-recap li {
+  display: flex; align-items: center;
+}
+.rhythm-shell button, .rhythm-shell a {
+  justify-content: center; gap: 6px; border-radius: 10px; min-height: 44px; font-weight: 650; line-height: 1.45;
+}
+.rhythm-shell nav { justify-content: space-between; gap: 8px; padding-bottom: 10px; }
+.rhythm-shell nav a { color: #fff9ee; font-size: 15px; }
+.rhythm-shell nav span { gap: 5px; font-size: 13px; color: #effafc; font-weight: 550; }
+.rhythm-shell nav i { height: 6px; width: 14px; border-radius: 3px; background: #73919f; }
+.rhythm-shell nav i:last-of-type { margin-right: 5px; }
+.rhythm-shell nav i[data-phase=done] { background: var(--foam); }
+.rhythm-shell nav i[data-phase=here] { width: 22px; background: var(--rim); }
+.rhythm-stage { display: grid; gap: 14px; }
+.rhythm-coach {
+  position: relative; isolation: isolate; display: grid; grid-template-columns: 28% minmax(0, 1fr);
+  align-items: end; border-radius: 21px; border: 1px solid #afdbdd52; overflow: hidden;
+  background: radial-gradient(circle at 12% 10%,#368288 0%,#17465a 38%,#102939 100%);
+  box-shadow: 0 16px 28px #03132444, inset 0 1px #fff5c724;
+}
+.rhythm-portrait { position: relative; z-index: -1; }
+.rhythm-portrait::before {
+  content: ""; position: absolute; inset: 6% 4% -12% -8%; border: 1px solid #ffe2a081; border-radius: 50%;
+  background: radial-gradient(circle at 45% 70%, #ffe2a645, transparent 70%);
+  box-shadow: 0 0 0 4px #ffe3ac12, 0 0 0 5px #ffe3ac52, 0 0 0 15px #ffd8940b;
+}
+.rhythm-portrait .room-musician {
+  display: block; position: relative; aspect-ratio: 1; width: 120%; margin-left: -12%;
+  background: url(/studio/trio.webp) 50% 50% / 300% 100% no-repeat;
+  filter: drop-shadow(3px 6px 8px #091f2f33);
+}
+.rhythm-coach > div:last-child { align-self: center; padding: 16px 16px 16px 9px; }
+.rhythm-overline { color: var(--foam); flex-wrap: wrap; gap: 2px 12px; font-weight: 650; font-size: 13px; }
+.rhythm-overline span { color: #ffdf9b; font-size: 12px; }
+.rhythm-coach h1 {
+  font: bold clamp(21px, 5.7vw, 28px)/1.32 var(--display); letter-spacing: .04em;
+  color: #fff5dd; margin: 6px 0;
+}
+.rhythm-request { line-height: 1.6; font-size: 15px; color: #f2fafb; }
+.rhythm-desk {
+  --inset: clamp(12px, 4vw, 24px);
+  padding: var(--inset); min-width: 0; border-radius: 23px; border: 1px solid #e8bd74;
+  background:
+    radial-gradient(ellipse at 80% -12%, #4a7785 0%, transparent 48%),
+    linear-gradient(160deg,#22405a,#112942 48%,#0e2136);
+  box-shadow: inset 0 0 0 5px #1c3646, inset 0 0 0 6px #e6c78668, 0 5px 0 #061625, 0 14px 32px #03132645;
+}
+.rhythm-page {
+  position: relative; isolation: isolate; border-radius: 7px; padding: 13px 16px 15px;
+  color: var(--paper-ink); background: radial-gradient(ellipse at top, #fffef5, #fdf2da 78%, #f3dfbb);
+  box-shadow: 0 3px 0 #c5a679, 0 6px 0 #725038, 0 8px 14px #040c2866;
+}
+.rhythm-page::before {
+  content: ""; position: absolute; inset: 5px; border: 1px solid #ca9f5b6a; border-radius: 3px; z-index: -1; pointer-events: none;
+}
+.rhythm-caption { justify-content: space-between; gap: 5px; font-size: 13px; font-weight: 550; color: #52605d; }
+.rhythm-source { color: #864e25; white-space: nowrap; }
+.rhythm-bar {
+  display: flex; align-items: center; position: relative; isolation: isolate; gap: 8px;
+  --note: clamp(56px, 15.2vw, 70px); --axis: calc(3px + var(--note) * .714); margin-top: 12px;
+}
+.rhythm-bar::before {
+  content: ""; position: absolute; left: 0; right: 0; height: 1px; background: #b89e76;
+  top: var(--axis); z-index: -1;
+}
+.rhythm-meter { min-width: 30px; text-align: center; align-self: start; padding-top: calc(var(--axis) - 26px); }
+.rhythm-meter b { display: block; font: bold 32px/.8 Georgia, 'Times New Roman', serif; }
+.rhythm-bar .rhythm-cell {
+  position: relative; z-index: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  min-width: 0; flex: 1; color: var(--paper-ink); gap: 0; border: 1px solid transparent; border-radius: 10px;
+  padding: 2px 3px 7px; font-weight: 650;
+}
+button.rhythm-cell { background: #b88e5510; border: 1px dashed #a48a66; }
+.rhythm-cell[aria-pressed=true] { color: #005e5b; border: 1px solid #047973; background: #def4e9; box-shadow: inset 0 0 0 1px #047973; }
+.rhythm-cell[data-wrong=true] { color: #92370f; border-color: #9e4013; background: #ffe1c6; box-shadow: inset 0 0 0 1px #9e4013; }
+.rhythm-cell[data-playing=true]::after {
+  content: ""; position: absolute; inset: 2px; border-radius: 8px; z-index: -1;
+  background: #f7c9665e; box-shadow: 0 0 0 2px #aa6216;
+}
+.rhythm-page :is(button,a):focus-visible { outline: 3px solid #115487; outline-offset: 1px; }
+.rhythm-division { display: flex; justify-content: center; align-items: center; width: 100%; height: var(--note); }
+.rhythm-ink { display: block; width: min(100%, 110px); height: 100%; overflow: visible; }
+.rhythm-blank { font: 450 30px/1 var(--font-sans); }
+.rhythm-location { font-size: 12px; line-height: 1.35; gap: 3px; }
+.rhythm-pips { width: min(86%, 94px); gap: 4px; margin: 0 0 6px; }
+.rhythm-pips i { flex: 1; height: 4px; border-radius: 2px; background: #a29374; }
+.rhythm-pips i[data-active=true] { background: #aa5011; box-shadow: 0 0 0 1px #aa5011; }
+.rhythm-end { align-self: start; height: calc(var(--note) * .8); margin-top: calc(var(--axis) - var(--note) * .4); width: 7px; border-inline: 1px solid currentColor; border-right-width: 4px; }
+.rhythm-listen, .rhythm-tray, .rhythm-again { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+.rhythm-listen { margin-top: 20px; }
+.rhythm-listen button, .rhythm-again button {
+  background: linear-gradient(#254760, #1b384f); font-size: 14px; padding: 6px 1px;
+  box-shadow: inset 0 1px #f4fbff20, 0 3px #071c31; border: 1px solid #90b3c779;
+}
+.rhythm-listen button:disabled { background: #102b40; border-color: #466373; color: #acc2d1; box-shadow: none; }
+.rhythm-listen button[aria-pressed=true], .rhythm-again button:hover { color: var(--foam); background: #0b343e; border-color: var(--foam); }
+.rhythm-stop { background: currentColor; height: 10px; width: 10px; border-radius: 2px; }
+.rhythm-options { margin-block: 6px 3px; gap: 18px; font-size: 13px; color: var(--muted-blue); }
+.rhythm-options button { gap: 5px; }
+.rhythm-options span { color: #aac8da; }
+.rhythm-options [aria-pressed=true], .rhythm-options [aria-pressed=true] span { color: var(--foam); }
+.rhythm-options button:last-child:not([aria-pressed]) { margin-left: auto; color: #ffdf9e; }
+.rhythm-options [aria-disabled=true] { opacity: .86; }
+.rhythm-room .rhythm-shell button[aria-disabled=true] { cursor: default; }
+.rhythm-alert { padding: 8px; margin-bottom: 6px; border-radius: 8px; background: #301d21; color: #ffd2c0; font-size: 14px; }
+.rhythm-guide { gap: 7px; min-height: 52px; color: #f9f6eb; border-top: 1px solid #efd09538; justify-content: space-between; }
+.rhythm-guide [role="status"] { font-size: 15px; line-height: 1.6; padding-block: 9px; }
+.rhythm-guide button { flex: none; font-size: 13px; color: var(--muted-blue); }
+.rhythm-guide button[aria-disabled=true] { color: #91aebd; }
+.rhythm-guide[data-outcome=wrong] [role="status"] { color: #ffc293; }
+.rhythm-guide strong { gap: 4px; font-size: 17px; color: var(--foam); padding-bottom: 3px; }
+.rhythm-guide p { color: var(--foam); font-size: 14px; }
+.rhythm-tray { padding-bottom: 6px; }
+.rhythm-tray button {
+  flex-direction: column; gap: 0; border: 1px solid #ffe3a1; box-shadow: inset 0 0 0 3px #fdf3de, inset 0 0 0 4px #c099616b, 0 3px #c3a371, 0 6px #795334, 0 9px 12px #031829;
+  background: linear-gradient(#fff9ea,#f4e7cb); color: #1b384b; min-height: 90px; padding: 7px 4px 12px;
+}
+.rhythm-tray .rhythm-ink { height: 50px; width: min(100%, 84px); }
+.rhythm-tray span { font-size: 14px; }
+.rhythm-tray button[aria-pressed=true] {
+  transform: translateY(3px); background: #b8f5e2; color: #005849; border-color: #9dfadf;
+  box-shadow: inset 0 0 0 3px #b8f5e2, inset 0 0 0 4px #0f8573a1, 0 3px #38837b;
+}
+.rhythm-shell .rhythm-submit {
+  margin-top: 16px; width: 100%; min-height: 52px; font-size: 16px; padding-block: 10px;
+  color: #092b37; background: linear-gradient(#a7efda, #62dec8); box-shadow: inset 0 1px #fff9, 0 4px #267775;
+}
+.rhythm-submit:disabled { color: #c1d6df; background: #244459; box-shadow: inset 0 0 0 1px #7ca6bc52; }
+.rhythm-foot { text-align: center; color: #c4dbe2; font-size: 13px; padding-block: 18px 2px; }
+.rhythm-recap li { justify-content: space-between; gap: 14px; padding: 15px 5px; }
+.rhythm-recap li + li { border-top: 1px solid #977b4c61; }
+.rhythm-recap li b { font: bold 25px/1 Georgia, serif; margin-right: 12px; }
+.rhythm-recap li small { color: #835022; font-size: 13px; font-weight: 650; }
+.rhythm-recap li p { line-height: 1.6; font-size: 14px; padding-top: 6px; }
+.rhythm-recap li button { font-size: 14px; color: #075961; padding: 4px 10px; flex: none; border: 1px solid #417979; }
+.rhythm-recap li[data-current=true] button { color: white; background: #176568; }
+.rhythm-recap .rhythm-submit { margin-top: 24px; }
+.rhythm-again { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 16px; }
+.rhythm-class { color: var(--muted-blue); font-size: 14px; margin: 10px 0 -7px; }
+@media (hover:hover) {
+  .rhythm-tray button:hover { transform: translateY(-2px); }
+  button.rhythm-cell:hover { outline: 2px solid #15867c; }
+  .rhythm-submit:not(:disabled):hover { filter: brightness(1.06); }
+}
+@media (min-width: 910px) {
+  .rhythm-shell { width: min(100%, 968px); margin-top: clamp(0px, calc(20vh - 140px), 78px); }
+  .rhythm-stage { grid-template-columns: minmax(0, .62fr) minmax(0, 1fr); gap: 22px; }
+  .rhythm-coach { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 28px; padding: 28px; }
+  .rhythm-coach > div:last-child { padding: 0; width: 100%; }
+  .rhythm-portrait { width: min(88%, 238px); aspect-ratio: 1; overflow: hidden; border-radius: 50%; box-shadow: 0 0 0 1px #ebce8a, 0 0 0 5px #ebce8a33, 0 0 0 7px #ebce8aab; }
+  .rhythm-portrait .room-musician { width: 99%; margin: 2px 0 0; }
+  .rhythm-coach { background: radial-gradient(circle at 48% 20%, #517d80, #153f50 45%, #0b243b 96%); }
+  .rhythm-request { font-size: 17px; }
+  .rhythm-overline { font-size: 15px; }
+  .rhythm-coach h1 { font-size: 30px; margin-block: 12px; }
+  .rhythm-desk { display: flex; flex-direction: column; }
+  .rhythm-guide { flex-grow: 1; }
+}
+@media (max-width: 430px) {
+  .rhythm-caption { font-size: 12px; }
+  .rhythm-request { font-size: 14px; }
+  .rhythm-coach > div:last-child { padding: 12px 10px 12px 7px; }
+  .rhythm-guide [role="status"] { font-size: 14px; }
+  .rhythm-tray span { font-size: 13px; }
+  .rhythm-page { padding: 12px; }
+  .rhythm-bar { gap: 5px; }
+  .rhythm-meter { min-width: 20px; padding-top: calc(var(--axis) - 21px); }
+  .rhythm-meter b { font-size: 26px; }
+  .rhythm-options { gap: 13px; }
+  .rhythm-shell button { gap: 4px; }
+  .rhythm-listen, .rhythm-tray { gap: 6px; }
+}
+@media (max-width: 365px) {
+  .rhythm-room { padding-inline: 9px; }
+  .rhythm-overline { font-size: 12px; gap: 2px 6px; }
+  .rhythm-options { gap: 8px; }
+  .rhythm-guide { gap: 5px; }
+  .rhythm-guide button { font-size: 12px; }
+  .rhythm-tray button { padding: 6px 2px 9px; min-height: 79px; }
+  .rhythm-tray .rhythm-ink { height: 43px; }
+  .rhythm-listen button { font-size: 13px; }
+  .rhythm-cell .rhythm-location { font-size: 11px; }
+  .rhythm-recap li { gap: 7px; }
+  .rhythm-recap li button { padding-inline: 5px; }
+}
+@media (max-width: 430px) and (max-height: 740px) {
+  .rhythm-room { padding-top: env(safe-area-inset-top); }
+  .rhythm-shell nav { padding-bottom: 4px; }
+  .rhythm-coach > div:last-child { padding-block: 9px; }
+  .rhythm-coach h1 { margin-block: 3px; }
+  .rhythm-stage { gap: 10px; }
+  .rhythm-bar { margin-top: 6px; }
+  .rhythm-bar .rhythm-cell { padding-bottom: 4px; }
+  .rhythm-listen { margin-top: 16px; }
+  .rhythm-options { margin-block: 4px 0; }
+  .rhythm-guide { min-height: 44px; }
+  .rhythm-guide [role="status"] { padding-block: 6px; }
+  .rhythm-shell .rhythm-submit { min-height: 46px; margin-top: 12px; }
+}

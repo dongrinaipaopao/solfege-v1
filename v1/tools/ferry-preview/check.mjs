@@ -10,6 +10,17 @@ const input = process.argv.slice(2).find(arg => !arg.startsWith('--'))
 const url = pathToFileURL(resolve(input || resolve(import.meta.dirname, '../../../release/' + (studio ? '海边琴房' : '小汐来信') + '-离线试玩.html'))).href
 const allLevels = process.argv.includes('--all-levels')
 
+// 样式、立绘和题图可以反复引用同一张图，但每份 HTML 只随带一份数据。
+const html = await readFile(new URL(url), 'utf8')
+const credits = html.match(/<template id="software-notices">([\s\S]*?)<\/template>/)?.[1] ?? ''
+assert.match(credits, /MIT License/)
+assert.match(credits, /## react - /)
+assert.match(credits, /## react-dom - /)
+const images = html.match(/data:image\/[\w+.-]+;base64,[A-Za-z0-9+/=]+/g) ?? []
+assert.ok(images.length > 0, '未找到内嵌插图')
+assert.equal(new Set(images).size, images.length, '单文件有重复内嵌的图片')
+console.log('✓ ' + images.length + ' 张内嵌插图无重复')
+
 // 全关核对时使用应用测试刚刚编译的题库，逐题选择已登记的答案。
 // 这项检查只能验证展示与判分一致，内容是否正确仍要教师复核。
 async function checkLevels(page) {
@@ -47,12 +58,45 @@ async function fits(page) {
   assert.ok(fit, '页面横向溢出')
 }
 
+async function checkBackdrop(page, selector, name) {
+  const image = await readFile(resolve(import.meta.dirname, '../../apps/web/public/studio', name), 'base64')
+  const ok = await page.locator(selector).evaluate(async (element, data) => {
+    if (!getComputedStyle(element, '::before').backgroundImage.includes(data)) return false
+    const img = new Image()
+    img.src = 'data:image/webp;base64,' + data
+    await img.decode()
+    return img.naturalWidth > 0
+  }, image)
+  assert.ok(ok, selector + ' 缺少琴房背景 ' + name)
+}
+
 async function checkStudio(page, button, link) {
   const home = () => link(/试玩首页/).click()
   const heading = name => page.getByRole('heading', { name, exact: true }).waitFor()
   const check = async name => { await heading(name); await fits(page) }
   await check('海边琴房')
   await link('听辨三轮').click()
+  await check('听辨小课')
+  await link(/节奏听写/).click()
+  await check('听出空白的位置')
+  await checkBackdrop(page, '.rhythm-room', 'room-3.webp')
+  await button('看提示').click()
+  await button(/^先停再敲/).click()
+  await button('对照听').click()
+  await page.getByText('我的排法', { exact: true }).waitFor()
+  await button('核对节奏').click()
+  await button('下一小节').click()
+  await check('听准最后两拍')
+  await link('返回听辨').click()
+  await check('听辨小课')
+  await link(/琴键小课/).click()
+  await button('听目标').waitFor()
+  await checkBackdrop(page, '.keys-room', 'room-0.webp')
+  await button(/选择 E4/).click()
+  await button('确认三音').click()
+  await button('下一轮').waitFor()
+  await fits(page)
+  await link('返回听辨').click()
   await check('听辨小课')
   await button('音程').click()
   await button(/开始听辨/).click()
@@ -111,6 +155,19 @@ async function checkStudio(page, button, link) {
   await button(/交付给/).click()
   await page.locator('.studio-order[data-done=true]').waitFor()
   await fits(page)
+  await button(/课后答疑/).click()
+  await check('课后答疑')
+  for (let i = 0; i < 3; i++) {
+    await button(i ? '再想想' : '选对了').click()
+    await page.locator('.class-result').waitFor()
+    await fits(page)
+    if (!i) {
+      await button('听本课示范').click()
+      await button(/^试听 A/).click()
+      await button('关闭声音示范').click()
+    }
+    await button(i === 2 ? '结束答疑' : '下一题').click()
+  }
   await button('课后小票').click()
   await page.locator('.ledger-cover img').evaluate(image => image.decode())
   await fits(page)
@@ -130,6 +187,11 @@ async function checkStudio(page, button, link) {
   await link(/学习报告/).click()
   await check('练得怎么样')
   assert.equal(await button(/导入备份|清空学习记录/).count(), 0)
+  assert.equal(await link('备份与恢复').count(), 0)
+  await button('掌握度试算').click()
+  await page.getByRole('slider').press('Home')
+  await fits(page)
+  await button('关闭试算').click()
   await home()
   await link(/模拟卷/).click()
   await check('乐理模拟卷')
@@ -217,7 +279,7 @@ async function check(engine, width, height) {
     const result = allLevels ? await checkLevels(page) : '选关页'
     assert.deepEqual(await page.evaluate(() => window.storageTouches), [])
     assert.deepEqual(errors, [])
-    const flow = studio ? '听辨、隔天回顾、来信、换题、交付、纪念卡下载、报告、模考' : '订正、改编、WAV、换题'
+    const flow = studio ? '听辨、节奏听写、琴键、隔天回顾、来信、换题、交付、答疑、纪念卡下载、报告、模考' : '订正、改编、WAV、换题'
     console.log('✓ ' + engine.name() + ' ' + width + 'px · 离线、' + flow + '、刷新重置、存储隔离、' + result)
   } finally {
     await browser.close()

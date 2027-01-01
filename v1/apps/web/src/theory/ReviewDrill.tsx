@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { chapterFor } from './chapters'
 import { findLevel } from './levels'
 import { Glyph } from './TheoryLayout'
+import { Notation, useNotation } from './Notation'
 import { useQuizKeys } from './useQuizKeys'
 import { isMajorMinorQuestion, RECALL_INTERVALS, type RecallEntry, type WrongEntry } from './review'
 import { recordRecall, recordReview } from './storage'
@@ -59,13 +60,14 @@ export function ReviewDrill({ items, onExit }: {
 
   const item = items[index]
   const question = item.question
+  const notation = useNotation(question.image)
   const level = findLevel(item.levelId)
   const last = index === total - 1
   // 正确答案在本次显示顺序里的位置。
   const answerPosition = item.order.indexOf(question.answer)
 
   function choose(position: number) {
-    if (answer || results.current[index] || item.order[position] === undefined) return
+    if (!notation.ready || answer || results.current[index] || item.order[position] === undefined) return
     const correct = item.order[position] === question.answer
     const saved = 'round' in item ? recordRecall(item, correct) : recordReview(item.levelId, question.id, correct, item)
     if (!('round' in item) && saved && correct && isMajorMinorQuestion(item.levelId, question.id)) correctedTriad.current = true
@@ -116,11 +118,7 @@ export function ReviewDrill({ items, onExit }: {
           <p className="prompt-source">{item.levelTitle}</p>
           {question.image ? (
             <div className="mt-2 overflow-hidden rounded-control border border-line bg-white p-2 lg:p-3">
-              <img
-                src={`/theory/${question.image}`}
-                alt="谱例"
-                className="mx-auto block h-auto max-h-[200px] w-auto max-w-full lg:max-h-[420px]"
-              />
+              <Notation load={notation} className="mx-auto block h-auto max-h-[200px] w-auto max-w-full lg:max-h-[420px]" />
             </div>
           ) : null}
           <h2
@@ -150,7 +148,7 @@ export function ReviewDrill({ items, onExit }: {
                   key={original}
                   type="button"
                   aria-keyshortcuts={OPTION_KEYS[position]}
-                  disabled={Boolean(answer)}
+                  disabled={!notation.ready || Boolean(answer)}
                   onClick={() => choose(position)}
                   data-outcome={answer && isAnswer ? 'right' : chosen ? 'wrong' : undefined}
                   className={`answer-option flex min-h-11 items-start gap-2 rounded-control border px-4 py-3 text-left text-body ${tone} disabled:cursor-default`}

@@ -1,10 +1,16 @@
+@import "./mastery-grid.css";
+@import "./forecast.css";
 .report-page h2 { font: 800 21px/1.4 var(--display); letter-spacing: .045em; margin-bottom: 6px; }
 .report-page p { line-height: 1.65; }
 .report-cover {
   --landscape: url(/atlas/report.webp); min-height: 206px; margin-bottom: 19px;
 }
 .report-cover::before { background-position: 66% 49%; }
-.report-cover a { margin-top: 12px; gap: 6px; border-radius: 9px; color: var(--aqua); font-weight: 550; }
+.report-shortcuts { display: flex; align-items: center; gap: 8px 20px; flex-wrap: wrap; margin-top: 12px; }
+.report-cover .report-shortcuts a {
+  display: inline-flex; gap: 5px; align-items: center; min-height: 44px; margin-top: 0;
+  border-radius: 9px; color: var(--aqua); font-size: 15px; font-weight: 550;
+}
 .report-cover a:hover { color: var(--gold); }
 .report-empty, .report-overview, .report-detail {
   display: grid; grid-template-columns: minmax(0,1.85fr) minmax(340px,1fr); gap: 20px;
@@ -77,7 +83,10 @@
   border-bottom: 1px solid #88afbb57; background: linear-gradient(#88afbb26 1px,transparent 1px) 0 0 / 100% 24px;
 }
 .week-bar > span { background: linear-gradient(#77e6db,#328e9b); position: relative; width: 51%; border-radius: 5px 5px 0 0; }
-.week-bar b { position: absolute; bottom: calc(100% + 1px); left: 50%; transform: translateX(-50%); font-size: 12px; }
+.week-bar b {
+  position: absolute; bottom: calc(100% + 1px); left: 50%; transform: translateX(-50%);
+  white-space: nowrap; font-size: 12px; font-variant-numeric: tabular-nums;
+}
 .week-plot button[aria-pressed="true"] .week-bar > span { background: linear-gradient(#ffe6a7,#e4a559); }
 .practice-week p { margin-top: 10px; text-align: center; font-size: 13px; color: #deecf2; }
 .report-mock { --art-size: 34px; padding: 14px 22px; margin-block: 20px; font-weight: 550; }

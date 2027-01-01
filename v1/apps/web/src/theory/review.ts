@@ -3,6 +3,7 @@ import { allAttempts, type TheoryProgress } from './room'
 import type { TheoryAttempt, TheoryLevel, TheoryQuestion } from './types'
 
 import { dayKey } from './calendar'
+import { hasScore } from './scoreCatalog'
 
 interface ReviewEntry {
   levelId: string
@@ -65,16 +66,18 @@ export function reviewPlan(progress: TheoryProgress, now = new Date(), levels: r
 
   const today = dayKey(now)
   const mistakes: WrongEntry[] = []
+  const paused: (WrongEntry | RecallEntry)[] = []
   const due: RecallEntry[] = []
   const upcoming: RecallEntry[] = []
   for (const entry of states.values()) {
-    if ('lastWrongAt' in entry) mistakes.push(entry)
+    if (entry.question.image && !hasScore(entry.question.image)) paused.push(entry)
+    else if ('lastWrongAt' in entry) mistakes.push(entry)
     else if (entry.dueOn <= today) due.push(entry)
     else upcoming.push(entry)
   }
   mistakes.sort((a, b) => Date.parse(b.lastWrongAt) - Date.parse(a.lastWrongAt))
   const byDate = (a: RecallEntry, b: RecallEntry) => a.dueOn.localeCompare(b.dueOn)
-  return { mistakes, due: due.sort(byDate), upcoming: upcoming.sort(byDate), today }
+  return { mistakes, paused, due: due.sort(byDate), upcoming: upcoming.sort(byDate), today }
 }
 
 export function wrongEntries(progress: TheoryProgress): WrongEntry[] {
@@ -105,6 +108,28 @@ export interface Mastery {
   percent: number
 }
 
+/** 显示用的百分数不能参与达标判断。 */
+export function hasMastered({ answered, correct }: Pick<Mastery, 'answered' | 'correct'>) {
+  return answered > 0 && correct * 100 >= answered * MASTERED_PERCENT
+}
+
+/** 已作答的关卡按实际比例从小到大排序。 */
+export function compareMastery(a: Mastery, b: Mastery) {
+  return a.correct * b.answered - b.correct * a.answered
+}
+
+export function displayPercent(value: number) {
+  const rounded = Math.round(value)
+  if ((rounded === MASTERED_PERCENT || rounded === 100) && value < rounded) {
+    return Math.min(rounded - 0.1, Math.round(value * 10) / 10)
+  }
+  return rounded
+}
+
+export function masteryFromCounts(correct: number, answered: number): Mastery {
+  return { correct, answered, percent: answered ? displayPercent(correct * 100 / answered) : 0 }
+}
+
 /** 总报告和每关掌握度都按题量加权，最后才计算百分比。 */
 export function summarizeAttempts(attempts: readonly TheoryAttempt[]): Mastery {
   let answered = 0
@@ -123,11 +148,7 @@ export function summarizeAttempts(attempts: readonly TheoryAttempt[]): Mastery {
     answered += total
     correct += Math.min(count, total)
   }
-  return {
-    answered,
-    correct,
-    percent: answered === 0 ? 0 : Math.round((correct / answered) * 100),
-  }
+  return masteryFromCounts(correct, answered)
 }
 
 export function masteryFor(progress: TheoryProgress, levelId: string): Mastery {

@@ -183,9 +183,13 @@
 }
 
 /* 可选的短片委托，与每日的学员课表分开。 */
-.studio-music { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); container-type: inline-size; }
+.room-stage { container: stage / inline-size; }
+.studio-music { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); container-type: inline-size; }
+@container stage (width < 578px) {
+  .studio-music { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 .score-letter {
-  display: flex; align-items: center; gap: 12px; min-height: 62px; padding: 8px 20px;
+  display: flex; align-items: center; gap: 12px; min-height: 62px; padding: 8px clamp(10px, 1.7cqi, 20px);
   color: #ffe2a7; font-size: 12px; border-top: 1px solid #e9c47c66;
   background: radial-gradient(ellipse at 80% 150%,#ce7a6e88,transparent 60%),linear-gradient(115deg,#173951,#27294c);
 }
@@ -199,9 +203,17 @@
   color: #ffcfbc; border-left: 1px solid #ffe6c13b;
   background: radial-gradient(ellipse at 72% 150%,#884f7c73,transparent 67%),linear-gradient(120deg,#292c51,#3b3150);
 }
+.rehearsal-letter {
+  color: #c3dcff; border-left: 1px solid #ffe6c13b;
+  background: radial-gradient(ellipse at 72% 145%,#6374b473,transparent 68%),linear-gradient(120deg,#192d43,#263763);
+}
+@container stage (578px <= width < 670px) {
+  .score-letter { gap: 6px; }
+  .score-letter b { font-size: 16px; }
+}
 .room-page .score-letter:focus-visible { outline-offset:-4px; }
 .score-letter:hover { filter:brightness(1.15); }
-@container (width < 540px) {
+@container stage (width < 578px) {
   .score-letter { padding-inline: 6px; gap: 6px; justify-content: center; min-height: 64px; }
   .score-letter b { font-size: 16px; }
   .score-letter svg:last-child { display: none; }

@@ -116,9 +116,14 @@ export default function ListeningRoom() {
           </section>
         )}
         {(!started || done) && (
-          <Link to="/theory/room/keys" state={{ from: 'listen' }} className="listen-to-keys">
-            <Glyph name="idea" size={17} />琴键小课 <span>试着补齐大、小三和弦</span><Glyph name="next" size={16} />
-          </Link>
+          <>
+            <Link to="/theory/room/keys" state={{ from: 'listen' }} className="listen-to-keys">
+              <Glyph name="idea" size={17} />琴键小课 <span>试着补齐大、小三和弦</span><Glyph name="next" size={16} />
+            </Link>
+            <Link to="/theory/room/rehearsal" state={{ from: 'listen' }} className="listen-to-keys">
+              <Glyph name="listen" size={17} />节奏听写 <span>跟小满听鼓点、补节奏</span><Glyph name="next" size={16} />
+            </Link>
+          </>
         )}
         <p className="listen-note">不录音 · 不计入成绩或琴房交付</p>
       </div>

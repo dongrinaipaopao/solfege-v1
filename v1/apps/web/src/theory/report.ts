@@ -1,10 +1,11 @@
-import { MASTERED_PERCENT, summarizeAttempts } from './review'
+import { compareMastery, hasMastered, MASTERED_PERCENT, masteryFromCounts, summarizeAttempts, type Mastery } from './review'
 import { allAttempts, type TheoryProgress } from './room'
+import { hasLessonScores } from './scoreCatalog'
 import type { Stars, TheoryAttempt, TheoryLevel } from './types'
 
 export interface LevelReport {
   level: TheoryLevel
-  mastery: { answered: number; correct: number; percent: number }
+  mastery: Mastery
   attempts: number
   bestStars: Stars
 }
@@ -30,7 +31,17 @@ export interface TheoryReport {
   weakest: LevelReport | null
   /** 下一步建议：优先最弱且未掌握，其次未练过的关卡；没有作答或没有候选关卡时为 null。 */
   suggestion: LevelReport | null
+  needsScores: boolean
   recent: RecentAttempt[]
+}
+
+/** 下一次完整闯关的假设结果。required 大于题量表示仅靠这一轮还无法过线。 */
+export function forecastMastery(current: Mastery, size: number, hits: number) {
+  const answered = current.answered + size
+  return {
+    after: masteryFromCounts(current.correct + hits, answered),
+    required: Math.max(0, Math.ceil(answered * MASTERED_PERCENT / 100) - current.correct),
+  }
 }
 
 export function buildReport(
@@ -60,21 +71,14 @@ export function buildReport(
     }
   })
 
+  // 原始统计保留失效题的成绩，只从下一次能练完的关卡里挑建议。
+  const available = levelReports.filter(item => hasLessonScores(item.level))
   const practised = levelReports.filter(item => item.mastery.answered > 0)
-  const weakest =
-    practised.length === 0
-      ? null
-      : [...practised].sort(
-          (a, b) =>
-            a.mastery.percent - b.mastery.percent || b.attempts - a.attempts,
-        )[0]
-
-  const suggestion =
-    answered === 0
-      ? null
-      : weakest && weakest.mastery.percent < MASTERED_PERCENT
-        ? weakest
-        : (levelReports.find(item => item.mastery.answered === 0) ?? null)
+    .sort((a, b) => compareMastery(a.mastery, b.mastery) || b.attempts - a.attempts)
+  const weakest = practised[0] ?? null
+  const suggestion = answered === 0 ? null
+    : practised.find(item => !hasMastered(item.mastery) && hasLessonScores(item.level))
+      ?? available.find(item => item.mastery.answered === 0) ?? null
 
   const titleById = new Map(levels.map(level => [level.id, level.title]))
   const recent = progress.attempts
@@ -98,6 +102,7 @@ export function buildReport(
     levels: levelReports,
     weakest,
     suggestion,
+    needsScores: available.length < levelReports.length,
     recent,
   }
 }

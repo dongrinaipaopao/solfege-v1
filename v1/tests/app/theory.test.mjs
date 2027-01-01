@@ -36,7 +36,7 @@ import {
   totalStars,
   upgradeLevel,
 } from './.build/apps/web/src/theory/room.js'
-import { mount } from '../challenge/support/react.mjs'
+import { mount } from './support/scoreDom.mjs'
 
 Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: window.localStorage })
 test.beforeEach(() => {

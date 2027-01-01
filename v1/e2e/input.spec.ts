@@ -1,4 +1,4 @@
-import { expect, test, type Locator, type Page } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 
 /** 浏览器自己生成无声的输入流，只检查传输、权限与资源释放，绝不请求实体麦克风。 */
 async function practice(page: Page, how: 'immediate' | 'pending' | 'fail' | 'denied' | 'blocked' = 'immediate') {
@@ -68,6 +68,95 @@ async function practice(page: Page, how: 'immediate' | 'pending' | 'fail' | 'den
 
 const released = { open: false, counting: false, recording: false, source: false, tones: false, context: false }
 
+test('输入时钟停在零点时可以取消，超时清理全部音轨，重试后走动才测音', async ({ page }) => {
+  const { body, start, status, stats } = await practice(page)
+  await body.evaluate(() => {
+    const Audio = window.AudioContext
+    let now = 0
+    window.AudioContext = class extends Audio {
+      get currentTime() { return now }
+      get state(): AudioContextState { return super.state === 'closed' ? 'closed' : 'running' }
+    }
+    Object.assign(window, { tickInput() { now += .04 } })
+  })
+  await start.click()
+  await expect(status).toContainText('启动音频')
+  expect(await stats()).toMatchObject({ open: false, tracks: ['live'], context: true, recording: false })
+  await start.click()
+  expect(await stats()).toEqual({ ...released, calls: 1, tracks: ['ended'] })
+  await start.click()
+  await expect(status).toContainText('超时', { timeout: 7500 })
+  expect(await stats()).toEqual({ ...released, calls: 2, tracks: ['ended', 'ended'] })
+  await start.click()
+  await expect(status).toContainText('启动音频')
+  await body.evaluate(() => (window as any).tickInput())
+  await expect(start).toHaveText('停止')
+  expect(await stats()).toMatchObject({ open: true, calls: 3, tracks: ['ended', 'ended', 'live'] })
+  await expect(status).toContainText('中断', { timeout: 7500 })
+  expect(await stats()).toEqual({ ...released, calls: 3, tracks: ['ended', 'ended', 'ended'] })
+  expect(await page.evaluate(() => localStorage.getItem('solfege_records_v1'))).toBeNull()
+})
+
+test('预备拍时钟不再走动，四拍没有放完就不进入连唱录音', async ({ page }) => {
+  const { body, f, start, stats, status } = await practice(page)
+  await f.locator('#subCont').click()
+  await body.evaluate(() => {
+    const w = window as any
+    let count = 0
+    w.sawRecording = false
+    const rec = document.getElementById('recStatus')!
+    new MutationObserver(() => {
+      if (rec.textContent?.includes('录音中')) w.sawRecording = true
+    }).observe(rec, { childList: true, subtree: true, characterData: true })
+    // 无声预备拍。停在首个音频帧，设备仍自报运行。
+    class Silent extends EventTarget {
+      state = 'running'
+      currentTime = .02
+      createOscillator() { return { frequency: {}, connect() {}, start() {}, stop() {} } }
+      createGain() { return { gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {} }, connect() {} } }
+      close() { this.state = 'closed'; return Promise.resolve() }
+    }
+    w.AudioContext = new Proxy(window.AudioContext, {
+      construct: (target, args) => ++count % 2 === 0 ? new Silent() : Reflect.construct(target, args),
+    })
+  })
+  await start.click()
+  await expect.poll(stats).toMatchObject({ counting: true, recording: false })
+  await expect(status).toContainText('中断', { timeout: 7500 })
+  expect(await body.evaluate(() => (window as any).sawRecording)).toBe(false)
+  expect(await stats()).toEqual({ ...released, calls: 1, tracks: ['ended'] })
+  await expect(f.locator('#recStatus')).toHaveText('未开始')
+  await expect(f.locator('#result')).toBeHidden()
+  await start.click()
+  await expect.poll(stats).toMatchObject({ counting: true, recording: false })
+  await body.evaluate(() => { (window as any).__solfegeDebug.state.toneCtx.currentTime += 4 })
+  await expect.poll(stats, { timeout: 6500 }).toMatchObject({ counting: false, recording: true })
+  await f.locator('#tabFree').click()
+  expect(await stats()).toEqual({ ...released, calls: 2, tracks: ['ended', 'ended'] })
+  await expect(f.locator('#result')).toBeHidden()
+})
+
+test('测音中途读帧失败释放音轨，可在原页重新测音', async ({ page }) => {
+  const { body, f, start, stats, status } = await practice(page)
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
+  await f.locator('#tabFree').click()
+  await start.click()
+  await expect(start).toHaveText('停止')
+  await body.evaluate(() => {
+    const { analyser } = (window as any).__solfegeDebug.state.audio
+    analyser.getFloatTimeDomainData = () => { throw Error('模拟设备读帧失败') }
+  })
+  await expect(start).toHaveText('开始')
+  await expect(status).toContainText('音频输入')
+  expect(await stats()).toEqual({ ...released, calls: 1, tracks: ['ended'] })
+  await start.click()
+  await expect(start).toHaveText('停止')
+  await start.click()
+  expect(await stats()).toEqual({ ...released, calls: 2, tracks: ['ended', 'ended'] })
+  expect(errors).toEqual([])
+})
+
 test('跟唱生成报告后主动释放输入和节拍器，仍可查看本轮报告', async ({ page }) => {
   const { f, start, stats, body } = await practice(page)
   await start.click()
@@ -129,7 +218,8 @@ test('连续视唱预备时停止会取消倒数和点击声，自由测音沿�
   await f.locator('#subCont').click()
   await start.click()
   await expect(start).toHaveText('停止并分析')
-  expect(await stats()).toMatchObject({ tones: true, counting: true })
+  await expect(status).toContainText('4 拍后开始')
+  expect(await stats()).toMatchObject({ tones: true, counting: true, recording: false })
   await start.click()
   await expect(f.locator('#recStatus')).toHaveText('未开始')
   await expect(status).not.toContainText('拍后开始')
@@ -169,50 +259,30 @@ test('拒绝权限后可自行重试，换曲目时结束旧曲的麦克风输�
   expect(await stats()).toEqual({ ...released, calls: 2, tracks: ['ended'] })
 })
 
-async function delayTone(body: Locator, instance: number) {
-  await body.evaluate((_, instance) => {
+test('连唱等声音就绪再倒数，等待中停止或播放中断都关闭输入，未唱完不出分', async ({ page }) => {
+  const { f, start, body, stats, status } = await practice(page)
+  await f.locator('#subCont').click()
+  await body.evaluate(() => {
     const Audio = window.AudioContext
     let instances = 0
+    // 输入使用浏览器无声音轨，第二个上下文（预备拍）先保持等待。
     window.AudioContext = new Proxy(Audio, {
       construct(target, args) {
         const ctx = Reflect.construct(target, args)
-        if (++instances === instance) {
+        if (++instances === 2) {
           Object.defineProperty(ctx, 'state', { value: 'suspended', configurable: true })
-          ctx.resume = () => new Promise<void>(resolve => {
-            ;(window as any).allowTone = () => { Reflect.deleteProperty(ctx, 'state'); resolve() }
-          })
+          ctx.resume = () => new Promise(resolve => { (window as any).allowTone = resolve })
         }
         return ctx
       },
     })
-  }, instance)
-  return () => body.evaluate(() => (window as any).allowTone())
-}
-
-test('连唱授权期间启动的标准音即使迟到，也不能占用预备拍', async ({ page }) => {
-  const { f, start, body, grant, stats } = await practice(page, 'pending')
-  await f.locator('#subCont').click()
-  await start.click()
-  const allowStandard = await delayTone(body, 1)
-  await f.locator('#btnStdTone').click()
-  await grant(0)
-  await expect(start).toHaveText('停止并分析')
-  await allowStandard()
-  await expect.poll(stats, { timeout: 2000 }).toMatchObject({ open: true, counting: true, tones: true })
-  await start.click()
-  expect(await stats()).toMatchObject(released)
-})
-
-test('连唱等声音就绪再倒数，等待中停止或播放中断都关闭输入，未唱完不出分', async ({ page }) => {
-  const { f, start, body, stats, status } = await practice(page)
-  await f.locator('#subCont').click()
-  // 输入使用浏览器无声音轨，第二个上下文（预备拍）先保持等待。
-  const allowCountIn = await delayTone(body, 2)
+  })
   await start.click()
   await expect(status).toContainText('开启声音')
+  await expect(start).toHaveText('取消预备')
   expect(await stats()).toMatchObject({ open: true, counting: false, recording: false })
   await start.click()
-  await allowCountIn()
+  await body.evaluate(() => (window as any).allowTone())
   expect(await stats()).toEqual({ ...released, calls: 1, tracks: ['ended'] })
   await start.click()
   await expect.poll(stats).toMatchObject({ open: true, counting: true, tones: true })

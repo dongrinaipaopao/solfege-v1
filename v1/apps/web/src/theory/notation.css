@@ -1,0 +1,135 @@
+.score-issue, .score-wait {
+  display: block;
+  border-radius: 12px;
+  padding: 12px 14px;
+  background: #fffaf2;
+  color: #5a381e;
+  font-size: .94rem;
+  line-height: 1.5;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.score-wait { color: #244766; background: #edf7ff; }
+.score-issue button {
+  min-height: 44px;
+  margin-top: 8px;
+  border: 1px solid #925d24;
+  border-radius: 12px;
+  padding: 0 16px;
+  color: #693907;
+  background: white;
+  font-weight: 650;
+}
+.score-issue button:focus-visible { outline: 3px solid #137cc4; outline-offset: 2px; }
+.score-thumb {
+  position: relative;
+  width: 100%;
+  min-height: 44px;
+  display: grid;
+  align-items: center;
+  padding-inline: min(5%, 18px);
+}
+.score-thumb img[aria-busy="true"] { position: absolute; visibility: hidden; }
+.score-thumb .score-expand {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  border: 0;
+  border-radius: 6px;
+  color: #426877;
+  background: transparent;
+  cursor: zoom-in;
+}
+.score-thumb .score-expand:hover { color: #046d71; box-shadow: 0 0 0 2px #06798555; }
+.score-thumb .score-expand:focus-visible { outline: 3px solid #0b748c; outline-offset: 1px; }
+:is(.lesson-quiz, .drill, .exam-paper):has(.score-issue, .score-wait) .answer-option:disabled {
+  opacity: .69;
+  cursor: not-allowed;
+}
+
+body:has(.score-reader[open]) { overflow: hidden; }
+.score-reader {
+  width: min(1080px, calc(100vw - 20px));
+  height: min(780px, 100dvh - 24px, max(380px, min(1050px, 100vw - 44px) / var(--score-ratio, 1) * 1.42 + 198px));
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  padding: 0;
+  border: 1px solid #70b8c7;
+  border-radius: 22px;
+  background: linear-gradient(125deg, #15475b, #0b273e 60%);
+  color: #fff8e8;
+  box-shadow: 0 25px 80px #0009;
+}
+.score-reader::backdrop { background: #020b18d9; backdrop-filter: blur(6px); }
+.score-reader-body { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; height: 100%; padding: 10px 16px; }
+.score-reader header, .score-reader footer { display: flex; align-items: center; gap: 8px; }
+.score-reader header { justify-content: space-between; margin-bottom: 10px; }
+.score-reader h2 { font: 800 22px/1.4 var(--display, serif); color: #ffedbe; letter-spacing: .06em; }
+.score-reader footer { justify-content: center; margin-top: 10px; }
+.score-reader button {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  border: 1px solid #71bbca99;
+  border-radius: 13px;
+  color: #b4f7e9;
+  background: #163c52;
+  font: 520 24px/1 system-ui, sans-serif;
+}
+.score-reader span { width: 74px; color: white; font-size: 16px; font-variant-numeric: tabular-nums; }
+.score-reader footer p { color: #c3dee9; font-size: 14px; margin-left: 10px; }
+.score-reader button:disabled { opacity: .45; }
+.score-reader button:enabled:hover { background: #205573; }
+.score-reader :focus-visible { outline: 3px solid #ffe5a9; outline-offset: 2px; }
+.score-paper {
+  overflow: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  min-width: 0;
+  border-radius: 12px;
+  background: #fffcf4;
+  color: #182f49;
+  user-select: none;
+  -webkit-user-select: none;
+  color-scheme: light;
+}
+.score-paper img, .score-paper p { margin: auto; flex: none; max-width: none; height: auto; }
+.score-paper img { mix-blend-mode: multiply; }
+.score-paper[data-zoomed="true"] { cursor: grab; }
+.score-paper[data-zoomed="true"]:active { cursor: grabbing; }
+.score-guide { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); justify-items: center; margin-top: 10px; }
+.score-reader .score-guide button {
+  position: relative;
+  display: block;
+  height: auto;
+  max-width: 100%;
+  border: none;
+  border-radius: 5px;
+  padding: 0;
+  overflow: hidden;
+  background: #fffcf4;
+  cursor: crosshair;
+}
+.score-guide img { position: absolute; inset: 0; width: 100%; pointer-events: none; }
+.score-reader .score-guide button:enabled:hover { background: #fff; }
+.score-guide span {
+  position: absolute;
+  border: 2px solid #28dfc4;
+  box-shadow: 0 0 0 900px #05263891;
+  pointer-events: none;
+}
+@media (max-height: 480px) { .score-guide { display: none; } }
+@media (max-width: 600px), (max-height: 480px) {
+  .score-reader-body { padding: 6px 10px; }
+  .score-reader h2 { font-size: 19px; }
+  .score-reader header { margin-bottom: 7px; }
+  .score-reader footer { margin-top: 7px; gap: 5px; }
+  .score-reader footer p { font-size: 12px; margin-left: 4px; }
+  .score-reader span { width: 60px; }
+}

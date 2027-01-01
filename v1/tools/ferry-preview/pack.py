@@ -2,14 +2,15 @@
 import argparse
 import base64
 import os
+import re
 from pathlib import Path
 import tempfile
 from zipfile import ZIP_DEFLATED, ZipFile
 
 HERE = Path(__file__).resolve().parent
 PUBLIC = HERE.parent.parent / "apps/web/public"
-SCENES = ("room", "home", "lesson", "demo", "ledger", "card", "listen", "listen-round",
-          "revisit", "letter", "ferry", "report", "import")
+SCENES = ("room", "home", "finder", "lesson", "reader", "demo", "after-class", "ledger", "card",
+          "listen", "listen-round", "keys", "rehearsal", "sheet", "revisit", "letter", "ferry", "report", "forecast", "import")
 PLAY = ("01 海边琴房-打开即玩.html", "02 小汐来信-打开即玩.html")
 START = "00 从这里开始.html"
 GUIDE = "先读我.txt"
@@ -27,7 +28,10 @@ def pack(folder, output):
         if not path.is_file() or path.is_symlink() or path.stat().st_size == 0:
             raise ValueError(f"请先生成 {name}")
     page = (HERE / "gallery.html").read_text(encoding="utf-8")
+    if tuple(re.findall(r"^  \['([a-z-]+)',", page, re.MULTILINE)) != SCENES:
+        raise ValueError("画册目录与截图清单不一致")
     (folder / START).write_text(page.replace("__ICON__", image("icon.svg", "svg+xml"))
+                              .replace("__TOTAL__", str(len(SCENES)))
                               .replace("__COVER__", image("studio/xiaoxi-revisit.webp", "webp")), encoding="utf-8")
     (folder / GUIDE).write_bytes((HERE / "guide.txt").read_text(encoding="utf-8").encode("utf-8-sig"))
     files = [GUIDE, START, *PLAY, *shots]

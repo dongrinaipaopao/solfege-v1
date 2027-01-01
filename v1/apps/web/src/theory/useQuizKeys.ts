@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useLayoutEffect } from 'react'
 
 /** 只传显示位置。原生控件保留 Enter 激活，输入法与修饰键交给系统。 */
 export function useQuizKeys(
@@ -6,11 +6,13 @@ export function useQuizKeys(
   onOption: (position: number) => void,
   onNext?: () => void,
 ) {
-  useEffect(() => {
+  // 可见按钮与键盘在同一帧切换题目及可答状态。
+  useLayoutEffect(() => {
     if (!active) return
     function onKeyDown(event: KeyboardEvent) {
       if (event.defaultPrevented || event.repeat || event.isComposing ||
           event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
+      if (document.querySelector('dialog[open]')) return
       const target = event.target instanceof HTMLElement ? event.target : null
       if (target?.isContentEditable || target?.closest('input, textarea, select')) return
       if (event.key === 'Enter') {

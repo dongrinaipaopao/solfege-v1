@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { LevelArt } from './AtlasArt'
 import { chapterFor, CHAPTERS, CUSTOM_CHAPTER } from './chapters'
+import { ReadOnlyNotation } from './Notation'
 import { Glyph } from './TheoryLayout'
 import type { WrongEntry } from './review'
 import type { TheoryLevel } from './types'
@@ -22,7 +23,7 @@ function Correction({ entry, level, hidden, practice }: {
       <h3>{question.prompt}</h3>
       {question.image && (
         <div className="mt-3 overflow-hidden rounded-control border border-line bg-white p-2">
-          <img src={`/theory/${question.image}`} alt="谱例" loading="lazy" className="mx-auto block h-auto w-auto max-w-full" />
+          <ReadOnlyNotation image={question.image} className="mx-auto block h-auto w-auto max-w-full" />
         </div>
       )}
       {hidden && (

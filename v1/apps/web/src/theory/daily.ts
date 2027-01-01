@@ -1,4 +1,5 @@
 import { buildReport } from './report'
+import { hasLessonScores } from './scoreCatalog'
 import type { TheoryProgress } from './room'
 import type { TheoryLevel } from './types'
 
@@ -7,5 +8,5 @@ import type { TheoryLevel } from './types'
  * 首页与学习报告共用这一个入口，保证两处点进去是同一关。
  */
 export function pickDaily(levels: TheoryLevel[], progress: TheoryProgress, report = buildReport(progress, levels)): TheoryLevel {
-  return report.suggestion?.level ?? levels[0]
+  return report.suggestion?.level ?? levels.find(hasLessonScores) ?? levels[0]
 }

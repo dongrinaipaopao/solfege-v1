@@ -38,9 +38,11 @@ async function check(engine, width, height) {
     const a = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).analyze()
     assert.deepEqual(a.violations.map(v => [v.id, v.nodes.map(n => n.target)]), [])
     await page.getByRole('link', { name: '翻阅画册' }).click()
-    assert.equal(await jump.locator('option').count(), 13)
+    const count = await jump.locator('option').count()
+    assert.equal(count, 20)
+    assert.equal((await page.locator('.count').innerText()).trim(), '01 / ' + count)
     const sources = new Set()
-    for (let i = 0; i < 13; i++) {
+    for (let i = 0; i < count; i++) {
       await jump.selectOption(String(i))
       await fits()
       for (const [type, ctl] of [['手机', '.mobile'], ['电脑', '.pc']]) {
@@ -48,7 +50,7 @@ async function check(engine, width, height) {
         const trigger = page.locator('.screens ' + ctl)
         const src = await trigger.locator('img').getAttribute('src')
         sources.add(src)
-        if (i !== 0 && i !== 12) continue
+        if (i !== 0 && i !== count - 1 && !/(after-class|reader|rehearsal)-/.test(src)) continue
         await trigger.click()
         const dialog = page.getByRole('dialog')
         await dialog.waitFor()
@@ -58,11 +60,11 @@ async function check(engine, width, height) {
         await dialog.waitFor({ state: 'hidden' })
       }
     }
-    assert.equal(sources.size, 26)
+    assert.equal(sources.size, count * 2)
     await button('下一页').click()
     assert.equal(await jump.inputValue(), '0')
     await button('上一页').click()
-    assert.equal(await jump.inputValue(), '12')
+    assert.equal(await jump.inputValue(), String(count - 1))
     await button('上一页').press('ArrowRight')
     assert.equal(await jump.inputValue(), '0')
     await page.getByRole('link', { name: '回到页首' }).click()
@@ -75,7 +77,7 @@ async function check(engine, width, height) {
       await tab.close()
     }
     assert.deepEqual(errors, [])
-    console.log('✓', engine.name(), width + 'px · 断网、两份试玩入口、26 张画面、放大与翻页、axe')
+    console.log('✓', engine.name(), width + 'px · 断网、两份试玩入口、' + sources.size + ' 张画面、放大与翻页、axe')
   } finally { await browser.close() }
 }
 

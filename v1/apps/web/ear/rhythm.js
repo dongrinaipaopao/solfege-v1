@@ -113,8 +113,10 @@ window.SolfegeRhythmGame = (() => {
     clearTimeout(stopTimer)
     if (bus) {
       const previous = bus
-      if (ctx.state !== 'closed') previous.gain.setTargetAtTime(0,ctx.currentTime,.003)
-      setTimeout(() => previous.disconnect(),24)
+      try {
+        if (ctx.state !== 'closed') previous.gain.setTargetAtTime(0,ctx.currentTime,.003)
+      } catch {}
+      setTimeout(() => { try { previous.disconnect() } catch {} },24)
       kit = bus = null
     }
     down.clear()
@@ -178,7 +180,7 @@ window.SolfegeRhythmGame = (() => {
     demo.textContent = isDemo ? '停止示范' : '播放示范'
     updateScores()
     schedule()
-    timer = setInterval(schedule,40)
+    timer = setInterval(() => output.run(schedule),40)
     loop()
   }
 
@@ -355,7 +357,8 @@ window.SolfegeRhythmGame = (() => {
     if (down.has(source) || state.demo || state.result || output.pending) return
     down.add(source)
     pad.classList.add('pressed')
-    tap(source,stamp)
+    if (state.running) output.run(() => tap(source,stamp))
+    else tap(source,stamp)
   }
 
   function finish() {

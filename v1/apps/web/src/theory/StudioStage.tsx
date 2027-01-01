@@ -5,7 +5,7 @@ import { Mark, Prop } from './StudioArt'
 import { StudioScene } from './StudioScene'
 import {
   displayedFacilities, JOURNAL, journalCount, orderBest, orderReady, ownedFacilities, REPUTATION_TIERS,
-  roomIndex, SPECIAL_LESSONS, studioOf, tierIndex,
+  roomIndex, SPECIAL_LESSONS, studioOf, tierIndex, type SwapOffer,
 } from './studio'
 import type { TheoryProgress } from './room'
 
@@ -45,7 +45,7 @@ function greeting(progress: TheoryProgress): StudioLine {
 }
 
 export type StudioPanel = 'decor' | 'panorama' | 'concert' | 'journal' | 'letters' | 'guide' | 'ledger'
-  | { lesson: string } | { preview: string } | { letter: string }
+  | { lesson: string } | { preview: string } | { letter: string } | { teach: string } | { swap: SwapOffer }
 
 export function StudioStage({ progress, score, message, celebrate, onOpen }: {
   progress: TheoryProgress
@@ -143,6 +143,11 @@ export function StudioStage({ progress, score, message, celebrate, onOpen }: {
         <Link to="/theory/room/keys" className="score-letter keys-letter">
           <Mark name="piano" size={21} />
           <span>补一个音<b>琴键小课</b></span>
+          <Glyph name="next" size={17} />
+        </Link>
+        <Link to="/theory/room/rehearsal" className="score-letter rehearsal-letter">
+          <Mark name="drum" size={22} />
+          <span>补全鼓点<b>节奏排练</b></span>
           <Glyph name="next" size={17} />
         </Link>
       </div>

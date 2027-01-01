@@ -5,7 +5,7 @@ import { CHAPTERS } from './.build/apps/web/src/theory/chapters.js'
 import { emptyProgress } from './.build/apps/web/src/theory/room.js'
 import { dayKey } from './.build/apps/web/src/theory/calendar.js'
 import { lessonPair, PAIRS } from './.build/apps/web/src/listen/examples.js'
-import { midi, frequency, clipsToPlan, singleStep } from './.build/apps/web/src/listen/timeline.js'
+import { midi, frequency, clipsToPlan } from './.build/apps/web/src/listen/timeline.js'
 import { drawRounds } from './.build/apps/web/src/listen/rounds.js'
 
 const day = new Date(2026, 11, 28, 9)
@@ -55,12 +55,6 @@ test('切分、三连音、强弱和速度按真实时间排布；延音线不�
   const sync = hits(play('B-02'))
   assert.equal(sync.length, 3)
   assert.ok(Math.abs(sync[1].at * 3 - sync[2].at) < 1e-6)
-  // 切分的第二声跨过正拍，第三声完全在后半拍。
-  const clip = PAIRS['B-02'].clips[0]
-  const stepTicks = slow => clip.steps.map((_, i) => clipsToPlan([singleStep(clip, i)], slow)
-    .sounds.filter(s => s.kind === 'tick').map(s => s.at))
-  assert.deepEqual(stepTicks(false), [[0], [0.39], []])
-  assert.deepEqual(stepTicks(true), [[0], [0.52], []])
   assert.deepEqual(hits(play('B-03')).filter(s => s.level > 0.1).map(s => s.at), [0, 0.6, 1.2])
   assert.equal(hits(play('B-06')).length, 3)
   assert.equal(play('B-06').length, play('B-06', 1).length)

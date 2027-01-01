@@ -217,7 +217,7 @@ test('谱下延长线标出二分和附点，按满一拍半再接八分音符',
   // 80 BPM: a beat is 750 ms. The dotted quarter ends at 1125 ms.
   const result = await frame.locator('#btnRhythmHit').evaluate(async pad => {
     const w = window as any
-    let clock = 0
+    let clock = .02 // 设备时钟已启动，拍点仍由预备拍给出。
     let countIn = 0
     w.AudioContext = class {
       state = 'running'
@@ -257,7 +257,7 @@ test('100 BPM 独立时钟每 600 ms 敲一次满分，抢拍、拖拍和补敲�
     // Drive the audio clock directly, never read the game's current beat or target list.
     const w = window as any
     const ticks:number[] = []
-    let clock = 0
+    let clock = .02 // 设备时钟已启动，拍点仍由预备拍给出。
     w.AudioContext = class {
       state = 'running'
       get currentTime() { return clock }
@@ -313,7 +313,7 @@ test('默认跟谱敲按谱面起音和长音；打拍子只判每一拍但照�
   await frame.locator('#rhythmMode').selectOption('pulse')
   const written = await frame.locator('#btnRhythmHit').evaluate(async () => {
     const w = window as any
-    let clock = 0
+    let clock = .02 // 设备时钟已启动，拍点仍由预备拍给出。
     let countIn = -1
     const leads:number[][] = []
     w.AudioContext = class {
@@ -345,7 +345,7 @@ test('长按中途再按一键不会提前收尾', async ({page}) => {
   await frame.locator('#rhythmMode').selectOption('score')
   const result = await frame.locator('#btnRhythmHit').evaluate(async pad => {
     const w = window as any
-    let clock = 0
+    let clock = .02 // 设备时钟已启动，拍点仍由预备拍给出。
     let countIn = 0
     w.AudioContext = class {
       state = 'running'

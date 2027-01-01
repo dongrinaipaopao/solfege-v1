@@ -1,3 +1,5 @@
+// 先载入公共主题，让各玩法的场景样式和软件版一样覆盖默认背景。
+import '../../apps/web/src/styles.css'
 import { createRoot } from 'react-dom/client'
 import { Link, MemoryRouter, Route, Routes } from 'react-router-dom'
 import { RouteFocus } from '../../apps/web/src/RouteFocus'
@@ -10,7 +12,6 @@ import { CHORD_LEVEL } from '../../apps/web/src/theory/levels'
 import { pointsFor, starsForCorrect } from '../../apps/web/src/theory/scoring'
 import { wrongEntries } from '../../apps/web/src/theory/review'
 import { loadProgress, recordAttempt } from '../../apps/web/src/theory/storage'
-import '../../apps/web/src/styles.css'
 import '../../apps/web/src/theory/revisit.css'
 import { Levels } from './Levels'
 import './preview.css'

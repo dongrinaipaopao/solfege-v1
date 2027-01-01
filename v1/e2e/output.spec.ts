@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test'
 
 /** 只接管输出时钟。无连接的节点让用例可重放阻塞、迟到和系统中断。 */
-async function audioPage(page: Page, mode: 'suspended' | 'running' | 'unsupported' = 'suspended') {
+async function audioPage(page: Page, mode: 'suspended' | 'running' | 'unsupported' | 'frozen' = 'suspended') {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   await page.goto('/ear')
@@ -11,11 +11,17 @@ async function audioPage(page: Page, mode: 'suspended' | 'running' | 'unsupporte
   await body.evaluate((_, mode) => {
     const w = window as any
     const contexts: Output[] = []
-    let played = 0, requests = 0
-    const hit = () => { played++ }
+    let played = 0, requests = 0, failNext = false
+    const hit = () => {
+      if (failNext) {
+        failNext = false
+        throw Error('模拟发声节点故障')
+      }
+      played++
+    }
     class Output extends EventTarget {
-      state: string = mode
-      currentTime = 0
+      state: string = mode === 'frozen' ? 'running' : mode
+      currentTime = mode === 'frozen' ? 0 : .02
       resolve?: () => void
       reject?: () => void
       constructor() {
@@ -42,6 +48,8 @@ async function audioPage(page: Page, mode: 'suspended' | 'running' | 'unsupporte
       getUserMedia() { requests++; return Promise.reject(Error('Unexpected input')) },
     } })
     w.outputs = {
+      step(i: number) { contexts[i].currentTime += .55 },
+      breakNode() { failNext = true },
       resolve(i: number) {
         const c = contexts[i]
         if (c.state !== 'closed') c.change('running')
@@ -58,7 +66,7 @@ async function audioPage(page: Page, mode: 'suspended' | 'running' | 'unsupporte
   }, mode)
   const button = (id: string) => frame.locator('#' + id)
   const read = () => body.evaluate(() => (window as any).outputs.read())
-  const act = (action: 'resolve' | 'reject' | 'interrupt', i = 0) =>
+  const act = (action: 'resolve' | 'reject' | 'interrupt' | 'step' | 'breakNode', i = 0) =>
     body.evaluate((_, { action, i }) => (window as any).outputs[action](i), { action, i })
   const leave = () => body.evaluate(() => window.dispatchEvent(new Event('pagehide')))
   return { button, read, act, errors, leave }
@@ -146,5 +154,56 @@ test('声音设备无响应会主动结束等待，重试成功后关页停止�
   await leave()
   await expect(button('btnRhythmStart')).toHaveText('开始练习')
   expect(await read()).toMatchObject({ running: false, result: null, states: ['closed','closed'] })
+  expect(errors).toEqual([])
+})
+
+test('零点的时钟不能启动节奏或试听，离开后迟到的时钟不会出声', async ({ page }) => {
+  const { button, errors, read, leave, act } = await audioPage(page, 'frozen')
+  await button('btnRefAll').click()
+  expect(await read()).toMatchObject({ played: 0, tones: false, requests: 0 })
+  await button('btnRefAll').click()
+  await act('step')
+  await button('tabRhythm').click()
+  await button('btnRhythmStart').click()
+  await expect(button('rhythmJudge')).toHaveText('开启声音')
+  expect(await read()).toMatchObject({ running: false, played: 0 })
+  await act('step', 1)
+  await expect(button('btnRhythmStart')).toHaveText('重新开始')
+  expect(await read()).toMatchObject({ played: 1, running: true, misses: 0 })
+  await leave()
+  expect(await read()).toMatchObject({ states: ['closed', 'closed'], running: false, result: null })
+  expect(errors).toEqual([])
+})
+
+test('发声节点在试听时、第一拍或后续节拍抛错，停止调度并能重新开始', async ({ page }) => {
+  const { button, errors, read, act } = await audioPage(page, 'running')
+  await act('breakNode')
+  await button('btnRefAll').click()
+  await expect(button('btnRefAll')).toHaveText('▶ 听整条')
+  await expect(button('status')).toContainText('声音')
+  await button('tabRhythm').click()
+  await act('breakNode')
+  await button('btnRhythmStart').click()
+  expect(await read()).toMatchObject({ states: ['closed', 'closed'], running: false, result: null })
+  await button('btnRhythmStart').click()
+  expect(await read()).toMatchObject({ played: 1, running: true })
+  await act('breakNode')
+  await act('step', 2)
+  await expect(button('rhythmJudge')).toContainText('中断')
+  expect(await read()).toMatchObject({ states: ['closed','closed','closed'], running: false, result: null, misses: 0 })
+  await button('btnRhythmStart').click()
+  await expect(button('btnRhythmStart')).toHaveText('重新开始')
+  expect(await read()).toMatchObject({ played: 2, requests: 0, running: true })
+  expect(errors).toEqual([])
+})
+
+test('预备拍进行中时钟停住，退出当前节奏且不生成成绩', async ({ page }) => {
+  const { button, read, errors } = await audioPage(page, 'running')
+  await button('tabRhythm').click()
+  await button('btnRhythmStart').click()
+  await expect(button('btnRhythmStart')).toHaveText('重新开始')
+  await expect(button('rhythmJudge')).toContainText('中断', { timeout: 7500 })
+  expect(await read()).toMatchObject({ played: 1, states: ['closed'], running: false, result: null, misses: 0 })
+  expect(await page.evaluate(() => localStorage.getItem('solfege_records_v1'))).toBeNull()
   expect(errors).toEqual([])
 })

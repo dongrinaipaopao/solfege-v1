@@ -15,7 +15,7 @@ import {
   saveMockDraft,
 } from './.build/apps/web/src/theory/mock.js'
 import { THEORY_STORAGE_KEY } from './.build/apps/web/src/theory/storage.js'
-import { mount } from '../challenge/support/react.mjs'
+import { mount } from './support/scoreDom.mjs'
 
 // 让业务代码与 jsdom 使用同一份浏览器存储。
 Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: window.localStorage })

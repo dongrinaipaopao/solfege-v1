@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /** 从解压后的软件包重拍 390 / 1366 两套界面，练习记录仅在临时浏览器中创建。
- * node scripts/capture-study.mjs http://127.0.0.1:4173 [输出文件夹]
+ * node scripts/capture-study.mjs http://127.0.0.1:4173 [输出文件夹] [--github]
  */
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
@@ -10,6 +10,8 @@ import { chromium } from 'playwright'
 const baseURL = process.argv[2] ?? 'http://127.0.0.1:4173'
 const output = resolve(process.argv[3] ?? resolve(import.meta.dirname, '../tests/screenshots'))
 const gallery = Boolean(process.argv[3])
+const github = process.argv.includes('--github')
+if (github && (!gallery || process.argv[3].startsWith('--'))) throw new Error('请在 --github 前指定截图目录')
 const featured = new Set(['listen', 'ledger', 'revisit', 'demo'])
 await mkdir(output, { recursive: true })
 
@@ -39,7 +41,11 @@ async function capture(width, height) {
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))
     })
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), '越界 ' + id)
-    await page.screenshot({ path: resolve(output, id + '-' + width + '.png'), animations: 'disabled', caret: 'hide' })
+    const path = resolve(output, id + '-' + width + (github ? '.jpg' : '.png'))
+    await page.screenshot({
+      path, animations: 'disabled', caret: 'hide',
+      ...(github ? { type: 'jpeg', quality: 89 } : {}),
+    })
     shots.push(id)
   }
   const answer = async labels => {
@@ -50,21 +56,36 @@ async function capture(width, height) {
     }
   }
 
-  await setDay(28)
+  await setDay(29)
   await page.goto('/')
   await link(/开始今日一练/).waitFor()
   await page.waitForFunction(() => navigator.serviceWorker?.controller && !document.querySelector('.offline-notice'))
   await context.setOffline(true)
   await shot('home')
-  await page.goto('/theory/theory-chord-01')
+  await button('查找知识点').click()
+  const finder = page.getByRole('dialog', { name: '查找知识点' })
+  await finder.getByRole('searchbox').fill('三和弦')
+  const chord = finder.getByRole('link', { name: /D-01/ })
+  await chord.waitFor()
+  await shot('finder')
+  await chord.click()
   await button('听示范').waitFor()
   await shot('lesson')
+  await button('放大谱例').click()
+  await button('放大').click()
+  await page.getByRole('dialog', { name: '查看谱例' }).getByRole('button', { name: /在全图中定位/ }).waitFor()
+  await shot('reader')
+  await page.keyboard.press('Escape')
   await button('听示范').click()
   await button('盲听一题').waitFor()
   await shot('demo')
   await button('关闭声音示范').click()
   await answer(['小三和弦', '小三度 + 大三度', '小三和弦', '大三度 + 大三度', 'E'])
   await link(/错题已记录/).click()
+  await link(/制作练习单/).click()
+  await page.locator('.work-paper img').waitFor()
+  await shot('sheet')
+  await page.goto('/theory/review')
   await button('只练错题').click()
   await button(/大三和弦/).click()
   await button('完成复习').click()
@@ -73,7 +94,7 @@ async function capture(width, height) {
   await link('去听两个结尾').click()
   await button('连听 A / B').waitFor()
   await shot('ferry')
-  await setDay(29)
+  await setDay(30)
   await page.goto('/theory/review')
   await button(/开始回顾/).waitFor()
   await shot('revisit')
@@ -101,12 +122,33 @@ async function capture(width, height) {
   await button(/开始听辨/).click()
   await button('播放题目').waitFor()
   await shot('listen-round')
+  await page.goto('/theory/room/keys')
+  await button(/选择 E4/).click()
+  await button('确认三音').click()
+  await button('分解听').waitFor()
+  await shot('keys')
+  await page.goto('/theory/room/rehearsal')
+  await button(/^均分两下/).click()
+  await button('核对节奏').click()
+  await button('下一小节').click()
+  await button(/^均分两下/).click()
+  await button(/^先停再敲/).click()
+  await shot('rehearsal')
   await page.goto('/theory/room')
   const order = page.locator('.studio-order').filter({ hasText: '三和弦的构成' })
   await order.getByRole('link', { name: '去备课' }).click()
   await answer(['大三和弦', '小三度 + 大三度', '小三和弦', '大三度 + 大三度', 'E'])
   await link(/回琴房交付/).click()
   await order.getByRole('button', { name: /交付给/ }).click()
+  // 同一道谱例和学员回答便于在画册里比较手机与电脑布局。
+  await page.evaluate(() => { window.restoreRandom = Math.random; Math.random = () => 0.05 })
+  await order.getByRole('button', { name: /课后答疑/ }).click()
+  await page.getByRole('img', { name: '题目谱例' }).waitFor()
+  await page.evaluate(() => { Math.random = window.restoreRandom; delete window.restoreRandom })
+  await button('选对了').click()
+  await button('下一题').waitFor()
+  await shot('after-class')
+  await button('关闭').click()
   await button('课后小票').click()
   await button('生成今日纪念卡').waitFor()
   await shot('ledger')
@@ -116,6 +158,10 @@ async function capture(width, height) {
   await page.goto('/theory/report')
   await page.getByRole('heading', { name: '练得怎么样' }).waitFor()
   await shot('report')
+  await button('掌握度试算').click()
+  await page.getByRole('slider').press('ArrowLeft')
+  await shot('forecast')
+  await button('关闭试算').click()
   await page.goto('/theory/import')
   await button('填入示例').click()
   await button('校验并预览').click()
@@ -127,7 +173,7 @@ async function capture(width, height) {
 }
 try {
   await capture(390, 844)
-  await capture(1366, 768)
+  await capture(1366, github ? 850 : 768)
 } finally {
   await browser.close()
 }

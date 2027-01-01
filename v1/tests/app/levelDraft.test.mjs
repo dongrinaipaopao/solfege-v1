@@ -17,7 +17,7 @@ import {
 import { MOCK_DRAFT_KEY } from './.build/apps/web/src/theory/mock.js'
 import { TheoryPage } from './.build/apps/web/src/theory/TheoryPage.js'
 import { THEORY_STORAGE_KEY } from './.build/apps/web/src/theory/storage.js'
-import { mount } from '../challenge/support/react.mjs'
+import { mount } from './support/scoreDom.mjs'
 
 const LEVEL = INTERVAL_LEVEL
 const OTHER_LEVEL = THEORY_LEVELS.find(level => level.id !== LEVEL.id)

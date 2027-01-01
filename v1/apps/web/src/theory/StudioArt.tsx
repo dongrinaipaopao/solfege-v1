@@ -20,6 +20,7 @@ const shapes = {
   volume: 'M4 9h4l5-5v16l-5-5H4ZM16 8q4 4 0 8m3-11q7 7 0 14',
   mute: 'M4 9h4l5-5v16l-5-5H4ZM16 10l5 5m0-5-5 5',
   reset: 'M4 4v6h6m-6 0a8.5 8.5 0 1 1 0 6',
+  drum: 'M3 10a9 3 0 1 0 18 0a9 3 0 1 0-18 0m0 0v7a9 3 0 1 0 18 0v-7m-17 2 4 7 4-6 4 6 4-7M4 2l7 6m9-6-5 5',
   piano: 'M2 5h20v14H2ZM7 5v14m5-14v14m5-14v14M6 6v6h2V6m8 0v6h2V6',
   ticket: 'M3 5h18v5c-3 0-3 4 0 4v5H3v-5c3 0 3-4 0-4ZM15 6v2m0 3v2m0 3v2',
 }

@@ -76,7 +76,7 @@ export function TheoryBackup({ onChange }: { onChange: () => void }) {
   const [confirm, setConfirm] = useState(false)
   const [plan, setPlan] = useState<BackupPlan | null>(null)
   const [recovery, setRecovery] = useState(checkStorage)
-  const { hash } = useLocation()
+  const { hash, key } = useLocation()
   const title = useRef<HTMLHeadingElement>(null)
   const reset = useRef<HTMLButtonElement>(null)
   const cancel = useRef<HTMLButtonElement>(null)
@@ -90,7 +90,7 @@ export function TheoryBackup({ onChange }: { onChange: () => void }) {
       title.current?.scrollIntoView?.({ block: 'start' })
     }, 0)
     return () => window.clearTimeout(timer)
-  }, [hash])
+  }, [hash, key])
   useEffect(() => {
     function refresh(event: StorageEvent) {
       if (!isLearningKey(event.key)) return

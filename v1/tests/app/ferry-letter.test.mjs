@@ -8,7 +8,7 @@ import { loadProgress, recordAttempt, recordReview, saveProgress } from './.buil
 import { wrongEntries } from './.build/apps/web/src/theory/review.js'
 import { TheoryPage } from './.build/apps/web/src/theory/TheoryPage.js'
 import { TheoryReview } from './.build/apps/web/src/theory/TheoryReview.js'
-import { mount } from '../challenge/support/react.mjs'
+import { mount } from './support/scoreDom.mjs'
 
 Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: window.localStorage })
 test.beforeEach(() => {

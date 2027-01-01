@@ -33,11 +33,12 @@ export function PracticeWeek({ progress }: { progress: TheoryProgress }) {
         {days.map(({ weekday, label, answered, correct }, index) => (
           <button key={label} type="button" onClick={() => setActive(index)}
             aria-pressed={index === active}>
-            <span className="sr-only">{label}，答对 {correct} 题，共练习 </span>
-            <span className="week-bar">
-              <span style={{ height: `${100 * answered / most}%` }}>{answered > 0 && <b>{answered}</b>}</span>
+            <span className="sr-only">{label}，答对 {correct} 题，共练习 {answered} 题，{index === 6 ? '' : '星期'}</span>
+            <span className="week-bar" aria-hidden="true">
+              <span style={{ height: `${100 * answered / most}%` }}>
+                {answered > 0 && <b>{answered > 9999 ? Math.floor(answered / 10000) + '万+' : answered}</b>}
+              </span>
             </span>
-            <span className="sr-only">{answered ? '' : '0'} 题，{index === 6 ? '' : '星期'}</span>
             {weekday}
           </button>
         ))}

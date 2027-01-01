@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { LevelArt, Treasure } from './AtlasArt'
+import { ReadOnlyNotation } from './Notation'
+import { ScoreShelf } from './ScoreShelf'
+import { ScoreRepair } from './ScoreRepair'
 import { Glyph } from './TheoryLayout'
 import { CSV_TEMPLATE, previewImport, type ImportPreview } from './import'
 import { CUSTOM_LEVELS_KEY, loadCustomLevels, removeCustomLevel, restoreCustomLevel } from './customLevels'
@@ -19,6 +22,33 @@ const ACTION = { add: '新关卡', update: '更新', copy: '另存新关', same:
 const primary = 'mt-3 inline-flex min-h-11 w-full items-center justify-center rounded-control bg-primary px-4 text-body font-semibold text-white'
 const secondary = 'inline-flex min-h-11 items-center justify-center rounded-control border border-line bg-card px-4 text-body text-blue'
 
+function PreviewLevel({ item }: { item: ImportPlan['items'][number] }) {
+  const [expanded, setExpanded] = useState(false)
+  const { level, action, source } = item
+  return (
+    <li className="import-item">
+      <details onToggle={event => setExpanded(event.currentTarget.open)}>
+        <summary>
+          <span><b>{level.title}</b> · {level.questions.length} 题
+            <small>{source.id !== level.id && source.id.slice(7) + ' → '}{level.id.slice(7)}</small>
+          </span>
+          <em>{ACTION[action]}</em><Glyph name="next" size={15} />
+        </summary>
+        {expanded && <ol>
+          {level.questions.map(q => (
+            <li key={q.id}>
+              <b>{q.prompt}</b>
+              {q.image && <div className="import-figure"><ReadOnlyNotation image={q.image} /></div>}
+              <p>答案　{q.options[q.answer]}</p>
+              {q.explanation && <p>{q.explanation}</p>}
+            </li>
+          ))}
+        </ol>}
+      </details>
+    </li>
+  )
+}
+
 function Contents({ plan }: { plan: ImportPlan }) {
   const copies = plan.items.some(item => item.action === 'copy')
   return (
@@ -27,27 +57,7 @@ function Contents({ plan }: { plan: ImportPlan }) {
         同编号关卡已有练习或课表记录，原题不一致。另存新关会保留原来的进度。
       </p>}
       <ul>
-        {plan.items.map(({ level, action, source }) => (
-          <li key={level.id} className="import-item">
-            <details>
-              <summary>
-                <span><b>{level.title}</b> · {level.questions.length} 题
-                  <small>{source.id !== level.id && source.id.slice(7) + ' → '}{level.id.slice(7)}</small>
-                </span>
-                <em>{ACTION[action]}</em><Glyph name="next" size={15} />
-              </summary>
-              <ol>
-                {level.questions.map(q => (
-                  <li key={q.id}>
-                    <b>{q.prompt}</b>
-                    <p>答案　{q.options[q.answer]}</p>
-                    {q.explanation && <p>{q.explanation}</p>}
-                  </li>
-                ))}
-              </ol>
-            </details>
-          </li>
-        ))}
+        {plan.items.map(item => <PreviewLevel item={item} key={item.level.id} />)}
       </ul>
     </>
   )
@@ -155,6 +165,7 @@ export function TheoryImport() {
         <h1>题库导入</h1>
         <p className="import-info">把自己的练习题做成关卡。按模板另存为 CSV，题目和进度都留在本机。</p>
       </header>
+      <ScoreRepair levels={custom} onSaved={setCustom} getProgress={progressForImport} />
       <div className="import-tools">
         <a href={TEMPLATE_HREF} download="theory-questions-template.csv" className={secondary}>
           <Glyph name="paper" size={18} />下载 CSV 模板
@@ -168,6 +179,7 @@ export function TheoryImport() {
           }} />
         </label>
       </div>
+      <ScoreShelf />
       <div className="import-label">
         <label htmlFor="csv-text">或者直接粘贴</label>
         {!text.trim() && <button type="button" onClick={() => edit(CSV_TEMPLATE)}>填入示例</button>}

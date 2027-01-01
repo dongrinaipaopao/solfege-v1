@@ -2,23 +2,25 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Glyph } from './TheoryLayout'
 import { allLevels } from './levels'
+import { onDayChange } from './calendar'
 import { totalStars, type TheoryProgress } from './room'
 import { Mark } from './StudioArt'
 import { StudioStage, type StudioLine, type StudioPanel } from './StudioStage'
 import { LessonPlanner, RoomGuide, StudentAlbum, StudioJournal } from './StudioDesk'
 import { Panorama, StudioDecorator } from './StudioDecor'
-import { StudioOrders } from './StudioOrders'
+import { StudioOrders, SwapPanel } from './StudioOrders'
 import { StudioStore } from './StudioStore'
 import { ProgressNotice } from './ProgressNotice'
 import { StudioLedger } from './StudioLedger'
 import { CUSTOM_LEVELS_KEY } from './customLevels'
 import { StudioConcert } from './StudioConcert'
+import { AfterClass } from './AfterClassPanel'
 import {
   buyStudioFacility, deliverStudioOrder, visitStudio, purchaseUpgrade, saveStudioDecor,
-  scheduleStudioLesson, THEORY_STORAGE_KEY,
+  scheduleStudioLesson, swapStudioLesson, THEORY_STORAGE_KEY,
 } from './storage'
 import {
-  FACILITIES, JOURNAL, journalCount, SPECIAL_LESSONS, dayKey, reputation, studioOf, tierIndex,
+  FACILITIES, JOURNAL, journalCount, SPECIAL_LESSONS, reputation, studioOf, tierIndex,
   type LessonMode, type StudioDecor, type StudioOrder,
 } from './studio'
 
@@ -27,6 +29,7 @@ const REASON_TEXT: Record<string, string> = {
   'max-level': '已经满级。',
   'not-enough-points': '练习点不够，再去练一关。',
   'unknown-order': '今天的订单已更新，请重新选择学员。',
+  'swap-changed': '题库或课表有变化，请重新查看换课建议。',
   'lesson-locked': '学员已达标，不能再调整特别课了。',
   delivered: '这单已经交付过了。',
   'not-ready': '还没达标，整关正确率达到 80% 再来交付吧。',
@@ -39,6 +42,7 @@ interface Feedback {
   success: boolean
   celebrate?: boolean
   line?: StudioLine
+  focusOrder?: string
 }
 
 export function TheoryRoom({ sample = false }: { sample?: boolean }) {
@@ -48,8 +52,8 @@ export function TheoryRoom({ sample = false }: { sample?: boolean }) {
   const [panel, setPanel] = useState<StudioPanel | null>(null)
   const closed = !progress.studio
   const heading = useRef<HTMLHeadingElement>(null)
-  const wasClosed = useRef(closed)
   const studio = studioOf(progress)
+  const priorView = useRef({ closed, panel })
   const planning = panel && typeof panel === 'object' && 'lesson' in panel
     ? studio.orders.find(order => order.id === panel.lesson) : null
   const score = reputation(progress, levels)
@@ -57,16 +61,15 @@ export function TheoryRoom({ sample = false }: { sample?: boolean }) {
   const dismiss = () => setPanel(null)
 
   useEffect(() => {
-    if (closed !== wasClosed.current) heading.current?.focus()
-    wasClosed.current = closed
-  }, [closed])
+    const prev = priorView.current
+    const lost = prev.panel && !panel && document.activeElement === document.body
+    if (prev.closed !== closed || lost) heading.current?.focus()
+    priorView.current = { closed, panel }
+  }, [closed, panel])
 
   useEffect(() => {
-    const now = new Date()
-    const midnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
-    function refresh() {
-      if (closed || dayKey(new Date()) === studio.day) return
-      const next = visitStudio(allLevels(), new Date(), issue ? 'enter' : 'sync')
+    function refresh(now: Date) {
+      const next = visitStudio(allLevels(), now, issue ? 'enter' : 'sync')
       setVisit(next)
       setPanel(null)
       setNotice(next.progress.studio ? { text: '新的一天开始了，课表已经更新。', success: true } : null)
@@ -79,16 +82,12 @@ export function TheoryRoom({ sample = false }: { sample?: boolean }) {
       setNotice(null)
       setPanel(null)
     }
-    const timer = closed ? undefined : window.setTimeout(refresh, midnight.getTime() - now.getTime() + 50)
-    window.addEventListener('focus', refresh)
+    const cancelDayChange = closed ? undefined : onDayChange(studio.day, refresh)
     window.addEventListener('pageshow', sync)
-    document.addEventListener('visibilitychange', refresh)
     window.addEventListener('storage', sync)
     return () => {
-      window.clearTimeout(timer)
-      window.removeEventListener('focus', refresh)
+      cancelDayChange?.()
       window.removeEventListener('pageshow', sync)
-      document.removeEventListener('visibilitychange', refresh)
       window.removeEventListener('storage', sync)
     }
   }, [studio.day, closed, issue])
@@ -99,11 +98,12 @@ export function TheoryRoom({ sample = false }: { sample?: boolean }) {
     return () => window.clearTimeout(timeout)
   }, [notice])
 
-  function settle(result: { ok: boolean; reason?: string; progress: TheoryProgress }, text: string, line?: StudioLine, celebrate = false) {
+  function settle(result: { ok: boolean; reason?: string; progress: TheoryProgress }, text: string, line?: StudioLine,
+    celebrate = false, focusOrder?: string) {
     dismiss()
     if (result.reason === 'unknown-order') setVisit(visitStudio(levels))
     else if (result.progress.studio || result.ok) setVisit({ progress: result.progress, issue: result.ok ? null : issue })
-    setNotice(result.ok ? { success: true, text, line, celebrate } :
+    setNotice(result.ok ? { success: true, text, line, celebrate, focusOrder } :
       { success: false, text: REASON_TEXT[result.reason ?? ''] ?? '操作失败，请重试。' })
   }
 
@@ -164,6 +164,9 @@ export function TheoryRoom({ sample = false }: { sample?: boolean }) {
   )
 
   const objectPanel = typeof panel === 'object' ? panel : null
+  const swap = objectPanel && 'swap' in objectPanel ? objectPanel.swap : null
+  const teaching = objectPanel && 'teach' in objectPanel
+    ? studio.orders.find(o => o.id === objectPanel.teach && o.delivered) : null
   return (
     <main className="room-page">
       <header className="room-heading">
@@ -183,7 +186,7 @@ export function TheoryRoom({ sample = false }: { sample?: boolean }) {
       <div className="room-workspace">
         <StudioStage key={[studio.day, studio.delivered, progress.points, studio.special?.orderId, studio.special?.mode].join(':')}
           progress={progress} score={score} message={notice?.line} celebrate={notice?.celebrate ? 1 : 0} onOpen={setPanel} />
-        <StudioOrders progress={progress} levels={levels} onOpen={setPanel} onDeliver={deliver} />
+        <StudioOrders progress={progress} levels={levels} focusOrder={notice?.focusOrder} onOpen={setPanel} onDeliver={deliver} />
       </div>
       <StudioStore progress={progress} tier={tier} onOpen={setPanel} onBuy={buy} onToggle={toggle}
         onUpgrade={(id, name) => settle(purchaseUpgrade(id), name + '已升级！',
@@ -197,6 +200,7 @@ export function TheoryRoom({ sample = false }: { sample?: boolean }) {
       {panel === 'ledger' && <StudioLedger progress={progress} sample={sample} onDismiss={dismiss} />}
       {panel === 'panorama' && <Panorama progress={progress} tier={tier} onDismiss={dismiss} />}
       {panel === 'concert' && <StudioConcert progress={progress} tier={tier} onDismiss={dismiss} />}
+      {teaching && <AfterClass order={teaching} progress={progress} onDismiss={dismiss} />}
       {panel === 'journal' && <StudioJournal delivered={studio.delivered} onDismiss={dismiss} />}
       {(panel === 'letters' || (objectPanel && 'letter' in objectPanel)) && (
         <StudentAlbum album={studio.album} initial={objectPanel && 'letter' in objectPanel ? objectPanel.letter : undefined}
@@ -206,6 +210,11 @@ export function TheoryRoom({ sample = false }: { sample?: boolean }) {
         <StudioDecorator progress={progress} score={score} onDismiss={dismiss} onArrange={arrange} onBuy={buy}
           preview={objectPanel && 'preview' in objectPanel ? objectPanel.preview : undefined} />
       )}
+      {swap && <SwapPanel offer={swap} onDismiss={dismiss} onConfirm={() => {
+        settle(swapStudioLesson(swap), '已为' + swap.replacement.student + '换好课。', {
+          expression: 'smile', text: '新课已写在原来的位置。今天的学员，一个也没落下。'
+        }, false, swap.replacement.id)
+      }} />}
       {planning && <LessonPlanner studio={studio} order={planning} onDismiss={dismiss} onChoose={mode => plan(planning, mode)} />}
     </main>
   )

@@ -250,6 +250,23 @@ test('只访首页便断网，错题本可首次打开练习单，默认文件�
   await expect(page.getByRole('status').filter({ hasText: '正在准备离线' })).toHaveCount(0)
 })
 
+test('离线从未打开的节奏排练可直接进入，重载后读谱、对照试听并核对', async ({ page, context }) => {
+  await visitOffline(page, context)
+  await page.goto('/theory/room/rehearsal')
+  await expect(page.getByRole('heading', { name: '补上第二拍' })).toBeVisible()
+  await page.reload()
+  const before = await page.evaluate(() => JSON.stringify(localStorage))
+  await page.getByRole('button', { name: /^均分两下/ }).click()
+  const compare = page.getByRole('button', { name: '对照听' })
+  await compare.click()
+  await expect(page.locator('.rhythm-source')).toHaveText('我的排法')
+  await expect(compare).toHaveAttribute('aria-pressed', 'false')
+  await page.getByRole('button', { name: '核对节奏' }).click()
+  await expect(page.getByRole('button', { name: '下一小节' })).toBeVisible()
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).toBe(before)
+  await expect(page.getByRole('alert')).toHaveCount(0)
+})
+
 test('断网首次打开琴键小课，按键、确认和分解试听都能使用', async ({ page, context }) => {
   await visitOffline(page, context)
   await page.goto('/theory/room')
@@ -356,9 +373,15 @@ test('视唱页和浮光被错误回退到首页时不报就绪，补齐后断�
   }
   const pattern = /\/(legacy\/(?:index\.html)?|pelagia(?:\.html)?)$/
   await context.route(pattern, wrong)
-  await page.goto('/')
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto('/theory/import')
   const notice = page.locator('.offline-notice')
   await expect(notice).toContainText('离线尚未就绪', { timeout: 15_000 })
+  const link = page.getByRole('link', { name: '去知识点列表' })
+  await expect(link).toBeVisible()
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+  const footer = await link.boundingBox()
+  expect(footer!.y + footer!.height).toBeLessThanOrEqual((await notice.boundingBox())!.y)
   expect(await prepareAgain(page)).toBe(false)
   expect(await page.evaluate(async () => Boolean(await caches.match('/', { ignoreVary: true })))).toBe(false)
   await context.unroute(pattern, wrong)

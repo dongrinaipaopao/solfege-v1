@@ -37,6 +37,20 @@
     setStatus(reason, 'warn')
   }
 
+  function readInputFrame() {
+    if (!S.demoMode && S.audio.ctx?.state !== 'running') {
+      interruptInput('音频输入中断，请重新开始。')
+      return false
+    }
+    try {
+      S.audio.analyser.getFloatTimeDomainData(S.audio.buf)
+      return true
+    } catch {
+      interruptInput('无法读取音频输入，请检查设备后重试。')
+      return false
+    }
+  }
+
   function inputProblem(error) {
     if (error?.name === 'NotAllowedError' || error?.name === 'SecurityError') {
       return '未获麦克风权限。仍可试听和打节奏。'
@@ -82,31 +96,26 @@
         S.audio.source.connect(S.audio.analyser)
         S.audio.buf = new Float32Array(S.audio.analyser.fftSize)
         S.calib = { samples: [], done: false }
-        if (ctx.state !== 'running') {
-          setStatus('正在启动音频设备…')
-          const timer = setTimeout(() => interruptInput('音频设备响应超时，请重新开始。'), 4500)
-          signal.addEventListener('abort', () => clearTimeout(timer), { once: true })
-          try { await ctx.resume() }
-          finally { clearTimeout(timer) }
-          if (signal.aborted) return
-          if (ctx.state !== 'running') throw new Error('无法启动音频')
-        }
-        ctx.addEventListener('statechange', () => {
-          if (ctx.state !== 'running') interruptInput('音频输入中断，请重新开始。')
-        }, { signal })
+        setStatus('正在启动音频设备…')
+        await new Promise(resolve => {
+          signal.addEventListener('abort', resolve, { once: true })
+          window.startEarClock(ctx, signal, resolve, reason => {
+            if (reason === 'timeout') interruptInput('音频设备响应超时，请重新开始。')
+            else if (reason === 'interrupted') interruptInput('音频输入中断，请重新开始。')
+            else interruptInput('音频设备未能启动，请检查后重试。')
+          })
+        })
       }
       if (signal.aborted) return
       if (document.hidden) { interruptInput('页面已转到后台，请重新开始。'); return }
-      // 输出只能等待一次启动。取消授权期间尚未响起的单音，避免丢掉预备拍或节拍器。
-      if (S.mode === 'practice' && (S.sub === 'continuous' || S.metronome) && toneOutput.pending) {
-        stopReference(true)
-      }
       S.running = true
       start.textContent = '停止'
       if (S.mode === 'free') {
         setStatus('自由测音中。唱任意音，观察音高和偏差。')
       } else if (S.sub === 'continuous') {
-        start.textContent = '停止并分析'
+        start.textContent = '取消预备'
+        // 等待麦克风时点过标准音，此次预备拍不能被尚未唤醒的试听挡住。
+        if (toneOutput.pending) stopReference(true)
         withTone(beginContinuous)
       } else {
         resetSession()

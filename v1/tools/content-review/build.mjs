@@ -12,7 +12,7 @@ const root = resolve(here, '../../apps/web')
 const target = resolve(process.argv[2] ?? resolve(here, '../../../release/乐理闯关-内容复核.html'))
 const source = createHash('sha256')
 for (const file of ['theory/levels.ts', 'listen/examples.ts', 'listen/timeline.ts', 'listen/voice.ts',
-  'listen/useListening.ts', 'listen/ScoreView.tsx', 'listen/ListenPanel.tsx']) {
+  'playbackOutput.ts', 'listen/useListening.ts', 'listen/ScoreView.tsx', 'listen/ListenPanel.tsx']) {
   source.update(readFileSync(resolve(root, 'src', file)))
 }
 function image(path) {

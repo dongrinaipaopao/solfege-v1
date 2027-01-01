@@ -1,6 +1,6 @@
 .showcase { min-height: 100svh; }
 .showcase .sample-bar { max-width: 1020px; margin: auto; }
-.showcase :is(.listen-room,.sea-studio) { min-height: calc(100svh - 65px); }
+.showcase :is(.listen-room,.keys-room,.rhythm-room,.sea-studio) { min-height: calc(100svh - 65px); }
 .show-desk { max-width: 1020px; margin: auto; padding: 22px 16px 32px; }
 .show-cover {
   position: relative; display: flex; align-items: center; isolation: isolate; overflow: hidden;

@@ -3,11 +3,12 @@ import type { Stars, TheoryAttempt } from './types'
 import { correctsTriad, reviewPlan, wrongEntries, type RecallEntry, type WrongEntry } from './review'
 import {
   arrangeStudio, buyFacility, dayKey, deliverOrder, readAlbum, isDecor, isSpecialLesson, isStoredStudio, isStudioOrder,
-  refreshOrders, scheduleSpecial, type LessonMode, type StudioDecor, type StudioResult, type StudioState,
+  refreshOrders, scheduleSpecial, swapLesson, type SwapOffer, type LessonMode, type StudioDecor, type StudioResult, type StudioState,
 } from './studio'
 import type { TheoryLevel } from './types'
 import { integer, isRoundId, record } from './validate'
-import { loadCustomLevels, preservesQuestions } from './customLevels'
+import { loadCustomLevels, readEditableLevels, preservesQuestions } from './customLevels'
+import { THEORY_LEVELS } from './levels'
 
 const STORAGE_KEY = 'solfege.theory.v1'
 
@@ -262,6 +263,15 @@ function updateToday(change: (progress: TheoryProgress) => StudioResult): Studio
 
 export function scheduleStudioLesson(orderId: string, mode: LessonMode | null): StudioResult {
   return updateToday(progress => scheduleSpecial(progress, orderId, mode))
+}
+
+export function swapStudioLesson(offer: SwapOffer): StudioResult {
+  return updateToday(progress => {
+    let levels: TheoryLevel[]
+    try { levels = [...THEORY_LEVELS, ...readEditableLevels()] }
+    catch { return { ok: false, reason: 'storage', progress } }
+    return swapLesson(progress, offer, levels)
+  })
 }
 
 export function deliverStudioOrder(orderId: string): StudioResult {

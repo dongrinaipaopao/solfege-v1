@@ -1,4 +1,6 @@
 import { useRef, useState } from 'react'
+// 先载入公共主题，让各玩法的场景样式和软件版一样覆盖默认背景。
+import '../../apps/web/src/styles.css'
 import { createRoot } from 'react-dom/client'
 import { Link, MemoryRouter, Route, Routes, useNavigate } from 'react-router-dom'
 import { RouteFocus } from '../../apps/web/src/RouteFocus'
@@ -6,6 +8,7 @@ import { ChapterSession } from '../../apps/web/src/theory/ChapterSession'
 import Ferry from '../../apps/web/src/ferry/Ferry'
 import ListeningRoom from '../../apps/web/src/listen/ListeningRoom'
 import KeysRoom from '../../apps/web/src/keys/KeysRoom'
+import Rehearsal from '../../apps/web/src/rehearsal/Rehearsal'
 import { TheoryReview } from '../../apps/web/src/theory/TheoryReview'
 import WorksheetRoute from '../../apps/web/src/theory/WorksheetRoute'
 import { TheoryLevelRoute } from '../../apps/web/src/theory/TheoryRoutes'
@@ -20,7 +23,6 @@ import { reviewPlan } from '../../apps/web/src/theory/review'
 import { loadProgress, openStudio, recordAttempt } from '../../apps/web/src/theory/storage'
 import { Levels } from './Levels'
 import * as store from './memory'
-import '../../apps/web/src/styles.css'
 import '../../apps/web/src/theory/revisit.css'
 import '../../apps/web/src/theory/studio.css'
 import './preview.css'
@@ -139,10 +141,11 @@ function Showcase() {
           <Route path="/theory/room" element={<div className="sea sea-studio"><TheoryRoom sample /></div>} />
           <Route path="/theory/room/listen" element={<ListeningRoom />} />
           <Route path="/theory/room/keys" element={<KeysRoom />} />
+          <Route path="/theory/room/rehearsal" element={<Rehearsal />} />
           <Route path="/theory/room/ferry" element={<Ferry />} />
           <Route path="/theory/review" element={<TheoryReview />} />
           <Route path="/theory/review/sheet" element={<WorksheetRoute />} />
-          <Route path="/theory/report" element={<TheoryReportPage />} />
+          <Route path="/theory/report" element={<TheoryReportPage sample />} />
           <Route path="/theory/mock" element={<main className="mock-page mx-auto max-w-[1120px] px-4 py-6"><TheoryMock temporary /></main>} />
           <Route path="/theory/:levelId" element={
             <main className="lesson-page mx-auto max-w-[1120px] px-4 py-6"><TheoryLevelRoute /></main>

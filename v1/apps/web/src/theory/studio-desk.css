@@ -43,6 +43,23 @@ html:has(.desk-dialog[open]) { overflow: hidden; }
 .desk-student { gap: 17px; line-height: 1.7; padding: 12px 6px 6px; margin-bottom: 19px; }
 .desk-replace { color: #8f3927; font-size: 14px; }
 .desk-cancel { margin-top: 10px; min-height: 40px; color: #155761; font-weight: 600; }
+.desk-swap .desk-student { font-size: 15px; padding-top: 0; margin-bottom: 12px; }
+.desk-swap .desk-note { margin-top: 9px; }
+.desk-swap .student-actions { margin-top: 20px; }
+.swap-ticket {
+  padding: 15px 17px 12px;
+  border: 1px solid #b7cdbc;
+  background: linear-gradient(115deg, #f2fbf3, #deefe7);
+  border-radius: 13px;
+  color: #173d44;
+}
+.swap-ticket h3 { margin: 3px 0 6px; font: 750 20px/1.45 var(--display); }
+.swap-ticket small { color: #27625e; font-weight: 650; }
+.swap-ticket p { font-size: 14px; }
+.swap-ticket > div {
+  display: flex; align-items: center; justify-content: space-between; gap: 5px; flex-wrap: wrap;
+  border-top: 1px dashed #8aafa8; margin-top: 12px; padding-top: 10px; font-size: 15px;
+}
 .desk-toggle { background: #04172899; gap: 3px; padding: 4px; border-radius: 13px; }
 .desk-toggle button { flex: 1; justify-content: center; gap: 3px; color: #d0e4eb; min-height: 38px; border-radius: 10px; font-size: 14px; }
 .desk-toggle button[aria-pressed=true] { background: #fbe7b7; box-shadow: 0 2px 4px #30201029; color: #3f3425; font-weight: 700; }
@@ -65,7 +82,24 @@ html:has(.desk-dialog[open]) { overflow: hidden; }
 }
 .album-paper .letter-sign { text-align: right; margin-top: 0; }
 .album-paper .room-object { width: 56px; }
-.album-paper .desk-toggle { background: #e5dcc979; margin-top: 15px; }
+.album-paper .desk-swap .desk-student { font-size: 15px; padding-top: 0; margin-bottom: 12px; }
+.desk-swap .desk-note { margin-top: 9px; }
+.desk-swap .student-actions { margin-top: 20px; }
+.swap-ticket {
+  padding: 15px 17px 12px;
+  border: 1px solid #b7cdbc;
+  background: linear-gradient(115deg, #f2fbf3, #deefe7);
+  border-radius: 13px;
+  color: #173d44;
+}
+.swap-ticket h3 { margin: 3px 0 6px; font: 750 20px/1.45 var(--display); }
+.swap-ticket small { color: #27625e; font-weight: 650; }
+.swap-ticket p { font-size: 14px; }
+.swap-ticket > div {
+  display: flex; align-items: center; justify-content: space-between; gap: 5px; flex-wrap: wrap;
+  border-top: 1px dashed #8aafa8; margin-top: 12px; padding-top: 10px; font-size: 15px;
+}
+.desk-toggle { background: #e5dcc979; margin-top: 15px; }
 .album-paper .desk-toggle button { color: var(--ink-sub); font-size: 13px; }
 .album-paper .desk-toggle button[aria-pressed=true] { color: #145759; background: #fff; }
 .desk-view { width: min(96vw, 133dvh, 1536px); }
@@ -110,6 +144,7 @@ html:has(.desk-dialog[open]) { overflow: hidden; }
 .concert-control progress { flex: 1; min-width: 0; accent-color: var(--room-foam); height: 9px; }
 .concert-control time { font-size: 13px; }
 .concert-control .room-action { min-width: 114px; }
+.concert-alert { margin: -3px 0 12px; padding: 9px 12px; border-radius: 9px; background: #071c2e; color: #ffd69b; font-size: 14px; line-height: 1.5; }
 .concert-keys { display: flex; gap: 3px; padding: 7px 7px 11px; background: #07121f; border-radius: 14px; touch-action: none; user-select: none; }
 .room-page .concert-keys button {
   position: relative; flex: 1; min-width: 0; height: clamp(102px, 17dvh, 150px); display: flex; flex-direction: column;

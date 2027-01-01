@@ -14,7 +14,9 @@ export function DemoButton({ levelId, title, className, children, beforeOpen }: 
   const [open, setOpen] = useState(false)
   return (
     <>
-      <button type="button" className={className} aria-haspopup="dialog" onClick={() => {
+      <button type="button" className={className} aria-haspopup="dialog" onClick={event => {
+        // WebKit 轻点按钮不一定给它焦点。让原生 dialog 能恢复到正确的入口。
+        event.currentTarget.focus({ preventScroll: true })
         beforeOpen?.()
         setOpen(true)
       }}>{children}</button>

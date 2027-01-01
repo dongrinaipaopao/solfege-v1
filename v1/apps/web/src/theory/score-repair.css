@@ -1,0 +1,57 @@
+.score-issue > a {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  color: #075a63;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  min-height: 44px;
+}
+.score-paused, .score-repair, .repair-origin, .repaired, .repair-choice, .repair-actions {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+  overflow-wrap: anywhere; justify-content: space-between;
+}
+.score-paused, .score-repair {
+  margin-block: 16px;
+  padding: 12px clamp(16px, 4vw, 24px);
+  border: 1px solid #a4c7c569;
+  border-radius: 18px;
+  background: linear-gradient(120deg, #173947, #0c253c 80%);
+  color: #ecf6f9;
+  font-size: 15px;
+  line-height: 1.55;
+}
+.score-repair { display: block; padding-block: 20px; }
+.score-repair h2, .score-paused a, .repaired a, .repair-origin strong {
+  display: inline-flex; align-items: center; gap: 7px;
+  color: #a0eddd; min-height: 44px; font-weight: 700;
+}
+.score-repair h2 { color: #ffebb8; font: 720 21px/1.4 var(--display); min-height: 32px; }
+.score-repair > h3 { margin-block: 5px; font-size: 18px; }
+.score-repair > p, .score-repair h4 + p { margin-top: 7px; color: #ccdfeb; }
+.score-repair p[role="alert"] { color: #ffc7a7; }
+.score-repair > article, .repair-origin {
+  margin-top: 15px; border: 1px solid #80acbd77; border-radius: 14px; background: #0b2035a6; padding: 14px;
+}
+.repair-origin { width: 100%; text-align: left; color: #effcff; }
+.repair-origin > span, .score-copy code, .repair-choice code { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.score-shelf .score-expand { scroll-margin-top: 155px; }
+.score-copy code, .repair-choice code { font: 13px/1.5 ui-monospace, monospace; color: #d4edf4; }
+.score-repair article small, .repair-origin small { color: #a5d8e2; font-size: 13px; display: block; }
+.score-repair article h4 { margin-top: 8px; font-weight: 660; font-size: 17px; color: #fff; }
+.score-repair article > p { font-size: 14px; }
+.repair-choice, .score-repair .import-figure { margin-top: 12px; }
+.repair-actions { margin-top: 15px; gap: 8px; }
+.repair-actions button, .repair-choice button {
+  min-height: 44px; border-radius: 12px; padding-inline: 14px;
+  border: 1px solid #80cabe8a; color: #befaeb; font-weight: 650;
+}
+.repair-actions button:last-child { background: #a5f3dc; color: #083849; margin-left: auto; }
+.repair-origin:hover, .repair-actions button:hover, .repair-choice button:hover { border-color: #fff5cc; }
+.repair-actions button:disabled, .score-copy button:disabled { opacity: .55; }
+:is(.score-repair, .score-paused) :is(button, a):focus-visible { outline: 3px solid #ffde9d; outline-offset: 3px; }
+@media (max-width: 410px) {
+  .repair-actions button { padding-inline: 8px; font-size: 14px; }
+  .score-paused { gap: 0; }
+  .score-paused a { margin-left: auto; }
+}

@@ -1,0 +1,134 @@
+/* 学习报告的试算只读当前记录，纸面上的两支标尺共用一条掌握线。 */
+.report-mastery-head, .forecast-launch, .forecast-paper > header, .forecast-paper h2,
+.forecast-goal, .forecast-edit > div, .forecast-practice {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+.report-mastery-head { flex-wrap: wrap; margin-bottom: 6px; }
+.report-page .report-mastery-head h2 { margin: 0; }
+.forecast-launch {
+  min-height: 44px; padding-inline: 13px; font-size: 14px; font-weight: 600;
+  color: #aef5e7; background: linear-gradient(155deg, #175066, #103348); border: 1px solid #548e96;
+  border-radius: 14px; box-shadow: inset 0 1px #a4f3ed12;
+}
+body:has(.forecast-dialog[open]) { overflow: hidden; }
+.forecast-dialog {
+  margin: auto; padding: 0; width: min(464px, calc(100vw - 24px)); max-width: none;
+  max-height: calc(100dvh - 22px); overscroll-behavior: contain; color-scheme: dark;
+  color: #effcf8; background: #0e283e; border: 1px solid #67aeaf; border-radius: 24px;
+  box-shadow: 0 22px 80px #010b1ddb; font-variant-numeric: tabular-nums;
+}
+.forecast-dialog::backdrop { background: #020b19ba; backdrop-filter: blur(7px); }
+.forecast-paper {
+  --art-size: 32px; padding: 14px 24px 22px;
+  background: radial-gradient(100% 50% at 0 0, #22637395, transparent), linear-gradient(160deg,#123548,#0b2036);
+}
+.forecast-paper > header { margin: 0 0 14px; }
+.report-page .forecast-paper h2 { color: #fff9e9; margin: 0; justify-content: flex-start; }
+.forecast-paper button {
+  flex: 0 0 44px; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 50%;
+  color: #bdeee8; background: #0c263f; border: 1px solid #629995;
+}
+.forecast-paper button:disabled { opacity: .46; }
+.forecast-lesson { display: grid; align-items: center; --art-size: 28px; margin-bottom: 16px; min-width: 0; }
+.forecast-lesson > * { grid-area: 1/1; }
+.forecast-lesson > :not(select) { margin-inline: 12px; pointer-events: none; z-index: 1; }
+.forecast-lesson > svg { transform: rotate(180deg); justify-self: end; color: var(--aqua); }
+.forecast-lesson select {
+  min-width: 0; width: 100%; padding: 10px 38px 10px 48px; min-height: 50px; appearance: none; cursor: pointer;
+  font-size: 16px; font-weight: 600; text-overflow: ellipsis; border-radius: 13px; border: 1px solid #619da6;
+  background: #082336; color: #eefbfa;
+}
+.forecast-dialog :is(select, input):focus-visible { outline: 3px solid var(--aqua); outline-offset: 3px; }
+.forecast-chart {
+  padding: 14px 18px 21px; color: #14384c; font-size: 14px; border-radius: 15px; border: 1px solid #ffd091;
+  background: linear-gradient(153deg,#fffcf5,#fff2d6);
+  box-shadow: inset 0 0 0 4px #fffbf2, inset 0 0 0 5px #dca35f69, 0 5px 18px #08152736;
+}
+.forecast-goal { color: #754724; font-weight: 650; margin-bottom: 6px; }
+.forecast-goal span + span { border: 1px solid #d8b578; border-radius: 20px; padding: 3px 10px; font-size: 13px; }
+.forecast-goal span[data-pass=true] { color: #086158; border-color: #6cad96; background: #ddf4e6; }
+.forecast-comparison {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: baseline; gap: 5px 12px;
+  margin-top: 6px; font-weight: 600;
+}
+.forecast-comparison + .forecast-comparison { margin-top: 14px; }
+.forecast-comparison > span:nth-child(2) { font-size: 13px; color: #465763; font-weight: 450; }
+.forecast-comparison b { font: 700 23px/1.25 Georgia, serif; }
+.forecast-comparison:last-child b { color: #00645e; }
+.forecast-track {
+  position: relative; grid-column: 1/-1; height: 10px; border-radius: 20px;
+  background: #e0d9c6; box-shadow: inset 0 1px 2px #4a350e26;
+}
+.forecast-track span { display: block; height: 100%; background: linear-gradient(90deg,#7599ad,#315974); border-radius: inherit; }
+.forecast-comparison:last-child .forecast-track span { background: linear-gradient(90deg,#44b9a3,#097978); }
+.forecast-track i { position: absolute; width: 2px; top: -4px; bottom: -4px; margin-left: -1px; background: #914521; box-shadow: 0 0 0 1px #fff5d9; }
+.forecast-edit { text-align: center; margin-top: 14px; }
+.forecast-edit label { font-size: 16px; }
+.forecast-edit strong { display: inline-block; color: #ffdc93; font: 700 24px/1.3 Georgia,serif; }
+.forecast-edit > div { gap: 16px; margin: 8px 0; }
+.forecast-edit button { font: 500 24px/1 system-ui,sans-serif; padding-bottom: 3px; }
+.forecast-edit input {
+  appearance: none; width: 100%; min-width: 0; height: 44px; cursor: pointer; border-radius: 9px;
+  background: linear-gradient(to right,#f6d290 var(--position),#45677c var(--position)) center / 100% 6px no-repeat;
+}
+.forecast-edit input::-webkit-slider-thumb {
+  appearance: none; width: 26px; height: 26px; border: 4px solid #ffecb6; border-radius: 50%;
+  background: #117671; box-shadow: 0 2px 4px #0213269c;
+}
+.forecast-edit input::-moz-range-thumb { width: 18px; height: 18px; border: 4px solid #ffecb6; border-radius: 50%; background: #117671; }
+.forecast-edit p { color: #f5dcab; font-size: 14px; text-wrap: balance; }
+.forecast-note { color: #c2d7e6; font-size: 13px; text-wrap: pretty; padding-top: 12px; border-top: 1px solid #9ecee040; margin-top: 12px; }
+.forecast-practice {
+  margin-top: 15px; justify-content: center; color: #0a273a; background: linear-gradient(132deg,#ffebbb,#ffd281);
+  border-radius: 13px; border: 1px solid #ffda90; min-height: 46px; font-weight: 650;
+}
+@media (max-width: 395px) {
+  .forecast-launch { font-size: 13px; padding-inline: 9px; gap: 4px; }
+  .report-page .report-mastery-head h2 { font-size: 17px; }
+  .forecast-paper { padding: 10px 14px 16px; }
+  .forecast-chart { padding: 12px 14px 17px; }
+  .forecast-comparison { gap: 6px; font-size: 13px; }
+  .forecast-comparison b { font-size: 19px; }
+  .forecast-edit > div { gap: 11px; }
+}
+@media (max-height: 675px) {
+  .forecast-paper > header, .forecast-lesson { margin-bottom: 9px; }
+  .forecast-edit, .forecast-note, .forecast-practice { margin-top: 8px; }
+  .forecast-note { padding-top: 7px; }
+  .forecast-edit > div { margin-block: 2px; }
+}
+@media (min-width: 520px) and (max-height: 480px) {
+  .forecast-dialog { width: min(780px, calc(100vw - 24px)); max-height: calc(100dvh - 12px); border-radius: 18px; }
+  .forecast-paper {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center;
+    gap: 10px 16px; padding: 12px 16px;
+  }
+  .forecast-paper > header { display: contents; }
+  .report-page .forecast-paper h2 { font-size: 18px; gap: 5px; }
+  .forecast-paper header button { grid-area: 1/2; justify-self: end; }
+  .forecast-lesson { grid-area: 1/2; margin: 0 52px 0 0; --art-size: 23px; }
+  .forecast-lesson > :not(select) { margin-inline: 8px; }
+  .forecast-lesson select { min-height: 44px; padding: 8px 28px 8px 36px; }
+  .forecast-chart { margin: 0; padding: 11px 12px 16px; }
+  .forecast-goal { margin-bottom: 2px; font-size: 13px; }
+  .forecast-comparison { font-size: 13px; gap: 5px; }
+  .forecast-comparison b { font-size: 19px; }
+  .forecast-comparison + .forecast-comparison { margin-top: 12px; }
+  .forecast-edit { margin: 0; }
+  .forecast-edit > div { gap: 10px; margin: 5px 0; }
+  .forecast-edit p { font-size: 13px; }
+  .forecast-practice, .forecast-note { margin: 0; }
+  .forecast-note { border: 0; padding: 0; }
+}
+@media (min-width: 520px) and (max-width: 650px) and (max-height: 480px) {
+  .forecast-lesson > :first-child { display: none; }
+  .forecast-lesson select { padding-left: 9px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .forecast-track span { transition: width .18s ease; }
+}
+@media (forced-colors: active) {
+  .forecast-edit input { appearance: auto; }
+  .forecast-track { border: 1px solid; }
+  .forecast-track span { background: Highlight; forced-color-adjust: none; }
+}

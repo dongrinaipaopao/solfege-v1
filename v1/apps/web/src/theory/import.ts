@@ -1,4 +1,5 @@
 import type { TheoryLevel, TheoryQuestion } from './types'
+import { hasScore } from './scoreCatalog'
 
 export interface ImportError {
   row: number
@@ -204,7 +205,9 @@ export function previewImport(csv: string): ImportPreview {
       explanation: value('explanation'),
     }
     const image = value('image')
-    if (image) question.image = image
+    if (image && !hasScore(image)) {
+      errors.push({ row: lines[rowIndex], message: 'image 请填写内置谱例的文件名，或留空。' })
+    } else if (image) question.image = image
     entry.level.questions.push(question)
   }
 

@@ -140,7 +140,7 @@ header a{font-size:13px;gap:4px}.copy{padding-inline:5%}.lead{font-size:15px;let
     <div id="spread" data-view="mobile">
       <div>
         <div role="status" aria-atomic="true">
-          <p class="count"><b>01</b> / 13</p>
+          <p class="count"><b>01</b> / __TOTAL__</p>
           <h3>第一天开门</h3>
           <p id="desc">从窗边的小琴房起步。看看今天来的学员，挑一堂课，准备开课吧。</p>
         </div>
@@ -165,7 +165,7 @@ header a{font-size:13px;gap:4px}.copy{padding-inline:5%}.lead{font-size:15px;let
     <noscript>请在允许 JavaScript 的浏览器里打开，也可以直接打开「界面预览」文件夹。</noscript>
   </section>
 </main>
-<footer><span>组内试玩　·　需要保留作品时，请先下载纪念卡或 WAV。</span><a href="#top">回到页首 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></a></footer>
+<footer><span>离线试玩　·　需要保留作品时，请先下载纪念卡或 WAV。</span><a href="#top">回到页首 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6 6 6-6 6 6"/></svg></a></footer>
 <dialog aria-labelledby="light-title">
   <div><strong id="light-title"></strong><button aria-label="关闭大图" type="button" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14m0-14L5 19"/></svg></button></div>
   <img alt="">
@@ -174,16 +174,23 @@ header a{font-size:13px;gap:4px}.copy{padding-inline:5%}.lead{font-size:15px;let
 const pages = [
   ['room','我的琴房','第一天开门','从窗边的小琴房起步。看看今天来的学员，挑一堂课，准备开课吧。'],
   ['home','今日一练','今天从哪儿开始？','首页会推荐一关。先做今日一练，再到琴房看看，符合今天课表的成绩可以直接用来交付。'],
+  ['finder','查找知识点','想练哪一关？','输入“三和弦”或关卡编号，再按练习进度筛选。看过概念卡，可以回到刚刚找到的那一页。'],
   ['lesson','概念卡','先看谱，再做题','每关用一张卡讲清一个知识点。找出谱例里的线索，再试五道题。'],
+  ['reader','放大看谱','看清每一个音','在谱上放大一处，用下面的全图定位要看的小节。关掉大图，回到刚才那道题。'],
   ['demo','听示范','差别在哪个音？','连听两段，再点琴键下方的标签，把拿不准的地方单独听一遍。'],
+  ['after-class','课后答疑','这回你当老师','交付内置课后，学员会带来三道题。先判断学员选得对不对，再用本课的示范和解析讲给学员听。'],
   ['ledger','课后小票','今天收了多少练习点？','一关答对至少四题，回店交付学员订单。小票分开列出闯关和交付所得。'],
   ['card','纪念卡','留一张今天的纪念','把今天的练习和交付存成一张图。纪念卡只列汇总，不带姓名和逐题作答。'],
   ['listen','听辨选课','接着练耳朵','从五章里挑一章，或让琴房推荐三轮听辨。结束后可以回头听最难分辨的那一段。'],
   ['listen-round','听辨小课','闭上眼睛听','先听完整段，再选 A 或 B。拿不准时可以慢放。听辨不录音，也不改变关卡成绩。'],
+  ['keys','琴键小课','少了一个音','在键盘上补出三和弦的三音。可以反复听目标和自己的选择，再对着五线谱看看两个音之间隔了几步。'],
+  ['rehearsal','节奏排练','给休止留位置','和小满一起补全三拍子。试试先停半拍再敲，点「对照听」，比较示范和自己排的小节。'],
+  ['sheet','练习单','带一页谱子回家','在错题本勾选想练的题，打印或下载成独立文件。默认只带题目，需要时可另附答案和解析。'],
   ['revisit','隔天回顾','昨天会了，今天呢？','订正过的题，隔天先试着自己答。回想不起来，再去看解析或听示范。'],
   ['letter','小汐来信','有一封信等你拆','订正大小三和弦的特定错题后，小汐会请你给渡轮配乐。想继续练习也可以先跳过。'],
   ['ferry','配乐委托','为末班渡轮选个结尾','月亮升起来了。听两个结尾，挪动一个音再听听看，喜欢的话就下载自己的版本。'],
   ['report','学习报告','下一次练什么？','报告把近期练习和薄弱知识点放在一起，点下一步就能回到关卡。'],
+  ['forecast','掌握度试算','再练一轮会怎样？','试着拨动滑块，看看下次答对几题能到九成。试算使用这关的累计记录，结果不会写入成绩。'],
   ['import','题库导入','带上自己的题','在完整软件包中导入自己编写的 CSV，先查看预览和冲突，再决定怎么保存。'],
 ]
 const get = s => document.querySelector(s)

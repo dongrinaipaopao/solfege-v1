@@ -22,8 +22,37 @@
     withTone(() => {
       if (!S.metronome || !S.running) return
       playClick(0, true)
-      S.metroTimer = setInterval(() => playClick(0, false), 60000 / S.bpm)
+      S.metroTimer = setInterval(() => toneOutput.run(() => playClick(0, false)), 60000 / S.bpm)
     })
+  }
+
+  // 倒数以实际播放的四拍为准。系统计时器只负责唤醒检查，不直接开启录音。
+  function beginContinuous(ctx) {
+    S.rec = []
+    S.recOn = false
+    S.recStartT = 0
+    setRecStatus('预备…')
+    const beat = 60 / S.bpm
+    const end = ctx.currentTime + 4 * beat
+    for (let i = 0; i < 4; i++) playClick(i * beat, i === 0)
+    $('btnStart').textContent = '停止并分析'
+    setStatus('预备… 4 拍后开始')
+    function check() {
+      if (!S.running || S.toneCtx !== ctx) return
+      const left = end - ctx.currentTime
+      if (left > 0) {
+        S.countTimer = setTimeout(() => toneOutput.run(check), Math.max(12, left * 1000))
+        return
+      }
+      S.countTimer = 0
+      S.recStartT = performance.now()
+      S.recOn = true
+      if (S.metronome) startMetronome()
+      if (!S.running) return
+      setRecStatus('录音中 0.0 秒 · 唱完点停止')
+      setStatus('连唱中：唱完整条后点「停止并分析」')
+    }
+    check()
   }
 
   function stopReference(all = false) {
@@ -63,7 +92,7 @@
         index++
       }
       setStatus('正在试听整条。')
-      previewTimer = setInterval(advance,16)
+      previewTimer = setInterval(() => toneOutput.run(advance),16)
       advance()
     })
   }

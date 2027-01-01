@@ -56,9 +56,9 @@ export class StudioAudio {
   }
 
   private sound(source: AudioScheduledSourceNode, at: number, until: number) {
-    this.notes.add(source)
     source.onended = () => this.notes.delete(source)
     source.start(at)
+    this.notes.add(source)
     source.stop(until)
   }
 

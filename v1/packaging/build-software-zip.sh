@@ -35,6 +35,8 @@ ZIP="$WORK/$NAME.zip"
 mkdir -p "$STAGE"
 cp -R "$DIST" "$STAGE/app"
 cp -R "$V1/packaging/local/." "$STAGE/"
+cp "$ROOT/LICENSE" "$STAGE/LICENSE"
+test -s "$STAGE/app/THIRD-PARTY.md" || { echo "构建缺少依赖许可清单，请重新运行 npm run build"; exit 1; }
 find "$STAGE" \( -name "__pycache__" -o -name ".DS_Store" \) -prune -exec rm -rf {} +
 
 chmod 755 "$STAGE/serve.py" "$STAGE/serve.mjs" "$STAGE"/*.command "$STAGE"/*.sh

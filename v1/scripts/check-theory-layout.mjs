@@ -206,14 +206,17 @@ async function assertControlUsable(page, locator, stage, label) {
 }
 
 async function decodeFigures(page, stage) {
-  const images = page.getByRole('main').locator('figure img')
-  const count = await images.count()
+  // 闯关页在题图载入前禁用选项。失败提示会移除 img，按图框计数避免漏检。
+  const figures = page.getByRole('main').locator('figure')
+  const count = await figures.count()
   for (let index = 0; index < count; index += 1) {
-    const image = images.nth(index)
+    const figure = figures.nth(index)
+    if (await figure.getByRole('alert').count()) throw new Error(`${stage}谱例不可用`)
+    const image = figure.locator('img')
+    await waitVisible(image, `${stage}第 ${index + 1} 张图没有显示`)
     const src = await image.getAttribute('src')
     let info
     try {
-      await image.waitFor({ state: 'visible', timeout: ACTION_TIMEOUT })
       info = await image.evaluate(async node => {
         await node.decode()
         if (!node.complete || node.naturalWidth === 0) {
@@ -350,8 +353,8 @@ async function checkQuestionLayout(page, number, stage, { trialOptions }) {
   await waitVisible(heading, `${stage}没有显示题目`)
   await assertElementFits(heading, stage, '题目')
 
-  const options = await verifyOptions(page, number, { trialOptions })
   await decodeFigures(page, stage)
+  const options = await verifyOptions(page, number, { trialOptions })
   await assertNoHorizontalScroll(page, number === 1 ? '答题页' : stage)
   return options
 }

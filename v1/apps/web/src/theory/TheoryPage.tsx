@@ -5,6 +5,8 @@ import { LevelArt, Starlight, Treasure } from './AtlasArt'
 import { chapterFor } from './chapters'
 import { Glyph } from './TheoryLayout'
 import { FerryLetter } from './FerryLetter'
+import { Notation, ReadOnlyNotation, useNotation } from './Notation'
+import { hasLessonScores } from './scoreCatalog'
 import { useQuizKeys } from './useQuizKeys'
 import { Link, useLocation } from 'react-router-dom'
 import { Icon } from '@solfege/ui'
@@ -57,14 +59,11 @@ function scorePicks(level: TheoryLevel, picks: Record<string, number>, shieldAva
 }
 
 /** 谱例题面：手机保持原来的 200px 上限，PC 分栏后放大，看清符头与调号。 */
-function NotationFigure({ image }: { image: string }) {
+function NotationFigure({ image, load }: { image: string; load?: ReturnType<typeof useNotation> }) {
+  const className = 'mx-auto block h-auto max-h-[200px] w-auto max-w-full object-contain lg:w-full lg:max-h-[340px]'
   return (
     <figure className="overflow-hidden rounded-control border border-line bg-white p-2 lg:p-3">
-      <img
-        src={`/theory/${image}`}
-        alt="谱例"
-        className="mx-auto block h-auto max-h-[200px] w-auto max-w-full object-contain lg:w-full lg:max-h-[340px]"
-      />
+      {load ? <Notation load={load} className={className} /> : <ReadOnlyNotation image={image} className={className} />}
     </figure>
   )
 }
@@ -126,6 +125,7 @@ export function TheoryPage({ level, withStudio = true }: { level: TheoryLevel; w
   const hintsLeft = hintBudget - hints.length
 
   const question = level.questions[index]
+  const notation = useNotation(phase === 'quiz' ? question.image : undefined)
   const hidden = hiddenOptions(question, hints)
   const order = orders?.[index] ?? question.options.map((_, i) => i)
   const answered = Object.hasOwn(picks, question.id)
@@ -163,7 +163,7 @@ export function TheoryPage({ level, withStudio = true }: { level: TheoryLevel; w
   }
 
   function choose(option: number) {
-    if (answered || hidden.includes(option)) return
+    if (!notation.ready || answered || hidden.includes(option)) return
     const nextPicks = { ...picks, [question.id]: option }
     const score = scorePicks(level, nextPicks, shieldAvailable)
     setScore(score)
@@ -171,7 +171,7 @@ export function TheoryPage({ level, withStudio = true }: { level: TheoryLevel; w
   }
 
   function useHint() {
-    if (answered || hintsLeft <= 0 || hidden.length >= question.options.length - 1) return
+    if (!notation.ready || answered || hintsLeft <= 0 || hidden.length >= question.options.length - 1) return
     const used = [...hints, question.id]
     setHints(used)
     saveDraft(index, picks, shieldedId, used)
@@ -225,6 +225,7 @@ export function TheoryPage({ level, withStudio = true }: { level: TheoryLevel; w
 
   if (phase === 'concept') {
     const { definition, image, points, example, pitfalls } = level.concept
+    const playable = builtin || hasLessonScores(level)
     return (
       <section className="lesson-concept" data-chapter={chapter.id}>
         <header className="lesson-head">
@@ -240,10 +241,14 @@ export function TheoryPage({ level, withStudio = true }: { level: TheoryLevel; w
             )}
           </div>
           <div className="lesson-actions">
-            <button ref={begin} type="button" onClick={() => pending ? setSwitching(true) : start()}
-              aria-expanded={pending ? switching : undefined} className={PRIMARY}>
-              <Glyph name="play" size={16} />开始 {total} 题
-            </button>
+            {playable ? (
+              <button ref={begin} type="button" onClick={() => pending ? setSwitching(true) : start()}
+                aria-expanded={pending ? switching : undefined} className={PRIMARY}>
+                <Glyph name="play" size={16} />开始 {total} 题
+              </button>
+            ) : (
+              <Link to="/theory/import" className={PRIMARY + ' mt-4'}><Glyph name="book" size={16} />去修订谱例</Link>
+            )}
             {builtin && (
               <DemoButton levelId={level.id} title={level.title} className="lesson-demo">
                 <Glyph name="listen" size={18} />听示范
@@ -251,7 +256,10 @@ export function TheoryPage({ level, withStudio = true }: { level: TheoryLevel; w
             )}
           </div>
         </header>
-        {switching && pending && (
+        {!playable && <p className="score-issue mt-4" role="alert">
+          这关有题图不在内置谱例中。请选图修订，或修正 CSV 后重新导入。
+        </p>}
+        {playable && switching && pending && (
           <section className="lesson-switch" aria-labelledby="draft-title" onKeyDown={event => {
             if (event.key === 'Escape') stay()
           }}>
@@ -357,13 +365,14 @@ export function TheoryPage({ level, withStudio = true }: { level: TheoryLevel; w
             <h1 ref={phaseTitle} tabIndex={-1} className="text-heading font-semibold leading-snug lg:text-[24px]">
               {question.prompt}
             </h1>
-            {question.image ? <NotationFigure image={question.image} /> : <div className="prompt-illustration" aria-hidden="true" />}
+            {question.image ? <NotationFigure image={question.image} load={notation} /> : <div className="prompt-illustration" aria-hidden="true" />}
           </div>
 
           <div className="grid content-start gap-3">
             {!answered && hintsLeft > 0 ? (
               <button
                 type="button"
+                disabled={!notation.ready}
                 onClick={useHint}
                 className="inline-flex min-h-11 w-full items-center justify-center rounded-control border border-blue/40 bg-primary/10 px-4 text-caption text-blue"
               >
@@ -387,7 +396,7 @@ export function TheoryPage({ level, withStudio = true }: { level: TheoryLevel; w
                   <button
                     key={option}
                     type="button"
-                    disabled={answered}
+                    disabled={answered || !notation.ready}
                     onClick={() => choose(optionIndex)}
                     aria-keyshortcuts={OPTION_KEYS[displayIndex]}
                     data-outcome={correctOption ? 'right' : wrongChosen ? 'wrong' : undefined}
