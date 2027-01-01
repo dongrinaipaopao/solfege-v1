@@ -33,6 +33,33 @@ export const groups = levels.map(items)
 export const all = groups.flat()
 export type Item = typeof all[number]
 export const byKey = new Map(all.map((item, i) => [item.key, i]))
+// 2026-12-24 历史审计优先项（12 张概念卡、9 道题）。只决定浏览顺序，不代表当前题目有误或教师已签核。
+export const priorityKeys = new Set([
+  'theory-ledger-01/concept',
+  'theory-ornament-01/concept',
+  'theory-dotted-01/concept',
+  'theory-tuplet-01/concept',
+  'theory-anacrusis-01/concept',
+  'theory-natural-interval-01/concept',
+  'theory-secondary-chord-01/concept',
+  'theory-nonchord-tone-01/concept',
+  'theory-harmonic-minor-01/concept',
+  'theory-church-mode-01/concept',
+  'theory-pentatonic-modulation-01/concept',
+  'theory-tonal-analysis-01/concept',
+  'theory-ornament-01/q5',
+  'theory-tuplet-01/q3',
+  'theory-natural-interval-01/q5',
+  'theory-secondary-chord-01/q2',
+  'theory-nonchord-tone-01/q3',
+  'theory-harmonic-minor-01/q4',
+  'theory-church-mode-01/q1',
+  'theory-pentatonic-modulation-01/q3',
+  'theory-tonal-analysis-01/q5',
+])
+if (priorityKeys.size !== 21 || [...priorityKeys].some(key => !byKey.has(key))) {
+  throw Error('重点复核清单与题库稳定编号不一致。')
+}
 const kind = 'solfege.content-review'
 
 export function progressFile(notes: Notes, item: Item) {

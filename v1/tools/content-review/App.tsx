@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { ListenPanel } from '../../apps/web/src/listen/ListenPanel'
 import { CompareNotes } from './CompareNotes'
 import { CHAPTERS } from '../../apps/web/src/theory/chapters'
-import { all, blank, byKey, choices, csvFile, download, groups, maxText, progressFile, readProgress, revision } from './records'
+import { all, blank, byKey, choices, csvFile, download, groups, maxText, progressFile, readProgress, revision, priorityKeys } from './records'
 import type { Item, Notes, Note } from './records'
 import '../../apps/web/src/listen/listen.css'
 import './review.css'
@@ -72,6 +72,7 @@ function Review() {
   const note = notes[item.key] ?? blank
   const remaining = all.filter(q => pending(notes, q)).length
   const problems = all.filter(q => flagged(notes, q)).length
+  const priorityRemaining = all.filter(q => priorityKeys.has(q.key) && pending(notes, q)).length
   const reviewed = all.length - remaining
   const groupsInChapter = groups.filter(g => g[0].prefix.startsWith(chapter))
 
@@ -181,6 +182,12 @@ function Review() {
             <button type="button" disabled={!remaining} onClick={() => move(pending)}>待核 {remaining}</button>
             <button type="button" disabled={!problems} onClick={() => move(flagged)}>需讨论 {problems}</button>
           </div>
+          <div className="priority-review">
+            <button type="button" disabled={!priorityRemaining} onClick={() => move((n, q) => priorityKeys.has(q.key) && pending(n, q))}>
+              重点待核 {priorityRemaining} / {priorityKeys.size}
+            </button>
+            <p>先复核历史审计项，未核条目仍保留待核。</p>
+          </div>
           <label className="picker">章节
             <select value={chapter} onChange={event => samePart(groups.findIndex(g => g[0].prefix[0] === event.target.value))}>
               {CHAPTERS.map(c => <option key={c.id} value={c.prefix}>{c.prefix}　{c.name}</option>)}
@@ -217,7 +224,8 @@ function Review() {
         </section>
         <section className="memo" aria-labelledby="memo-title">
           <h2 id="memo-title">本项意见</h2>
-          <p className="line-id">{item.prefix}　/　{item.category}</p>
+          <p className="line-id" data-item-key={item.key}>{item.prefix}　/　{item.category}</p>
+          {priorityKeys.has(item.key) && <p className="priority-badge">历史审计优先项 · 不是预设结论</p>}
           <p>{hint(part)}</p>
           <div className="status-grid" role="group" aria-label="复核结论">
             {choices.map(status => <button key={status} type="button" aria-pressed={status === note.status}

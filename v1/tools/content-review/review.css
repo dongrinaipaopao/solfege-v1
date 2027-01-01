@@ -60,6 +60,10 @@ progress::-moz-progress-bar { background: var(--mint); }
 .filters button { flex: 1; white-space: nowrap; font-size: 13px; padding: 5px; }
 .filters button:disabled { opacity: .82; }
 .filters button:last-child { color: var(--warm); }
+.priority-review { grid-column: 1/-1; margin: 6px 0 10px; }
+.priority-review button { width: 100%; min-height: 40px; background: #163549; border: 1px solid #aacaad; border-radius: 10px; color: #d6ffe7; font-size: 14px; font-weight: 650; }
+.priority-review p { color: var(--quiet); font-size: 12px; margin: 4px 6px 0; }
+.memo .priority-badge { font-size: 13px; color: #7b421a; font-weight: 650; }
 .picker { padding: 4px 6px 8px; color: var(--quiet); font-size: 14px; white-space: nowrap; }
 .picker select { flex: 1; padding: 4px 8px; background: #0c2437; border: 1px solid #82bbcc66; border-radius: 10px; color: #fff5de; }
 .small-choose { display: none; }
