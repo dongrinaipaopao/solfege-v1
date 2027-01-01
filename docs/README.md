@@ -1,6 +1,6 @@
 # 资料总览（全仓库唯一索引）
 
-> 2026-12-29 更新。海边琴房、隔天回顾与听辨小课在本地 `feat/sea-ui` 工作区，版本状态见[项目快照](ai/STATUS.md)。
+> 2027-01-01 更新。本轮新增节奏排练，修复校时后的课表与回顾刷新。见[更新日志](../CHANGELOG.md)、[双端画册](screens/README.md)和[项目快照](ai/STATUS.md)。
 > 规则：新资料先在这里登记，再写正文；所有产品数字以代码和实测命令为准，不抄旧文档。
 
 ---
@@ -9,7 +9,7 @@
 
 | 你是 | 按这个顺序读 |
 |---|---|
-| 第一次接触产品 | 本页 §1 → [`v1/docs/competition/one-pager.md`](../v1/docs/competition/one-pager.md) → [`demo-script.md`](../v1/docs/competition/demo-script.md) |
+| 第一次接触产品 | [下载与入门](../README.md) → [双端画册](screens/README.md) → 本页 §1 → [`v1/docs/competition/one-pager.md`](../v1/docs/competition/one-pager.md) → [`demo-script.md`](../v1/docs/competition/demo-script.md) |
 | 接手代码的 AI / 工程师 | [`AGENTS.md`](../AGENTS.md) → [`HANDOFF.md`](../HANDOFF.md) → [`docs/ai/STATUS.md`](ai/STATUS.md) → [`ARCHITECTURE.md`](ai/ARCHITECTURE.md) |
 | 主控 / 排期 | [`docs/ai/TASKS.md`](ai/TASKS.md) → [`v1/docs/ai/SPRINT-19D.md`](../v1/docs/ai/SPRINT-19D.md) → [`DECISIONS.md`](ai/DECISIONS.md) |
 | 做抖音 / 市场 | 本页 §5 → [`docs/marketing/douyin-plan.md`](marketing/douyin-plan.md)（先看 §4 的题库审核风险） |
@@ -25,9 +25,9 @@
 | 形态 | 纯前端 PWA，无后端、无登录依赖；进度存本机，断网可演示 |
 | 内容 | 5 章 / 40 个知识点 / 200 题（每关 5 题）/ 40 题模拟卷 / 12 张乐理谱例 |
 | 端 | 电脑 1366 宽、手机 390 宽，内置题库相同。进度按浏览器和访问地址分别保存，可导出并导入 JSON 合并 |
-| 测试 | 341 项单测/集成（23 + 94 + 91 + 133）+ 106 项 Playwright，生产构建和离线检查通过 |
+| 测试 | 387 项单测/集成（23 + 94 + 91 + 179）+ 178 项 Playwright，生产构建和离线检查通过 |
 | 代码 | `v1/`（Vite + React 19 + TS + Tailwind 4）；根目录 `index.html` / `src/` 是 v0.7 旧版，只读保留 |
-| 版本管理 | 本地 `feat/sea-ui`，本轮未发布 |
+| 版本管理 | [GitHub 主分支](https://github.com/dongrinaipaopao/solfege-v1) · [本地版本下载](https://github.com/dongrinaipaopao/solfege-v1/releases/tag/preview-2027-01-01) · 网站部署另行处理 |
 | 商业化 | 未开始；试玩免费，无支付入口 |
 | 真实试用数据 | **零**。比赛/宣传材料里的数字均为占位或示例 |
 
@@ -98,7 +98,7 @@
 | [`v1/apps/web/src/data/README.md`](../v1/apps/web/src/data/README.md) | DataProvider 抽象 |
 | [`v1/tests/challenge/README.md`](../v1/tests/challenge/README.md) · [`v1/tests/data/VERIFICATION.md`](../v1/tests/data/VERIFICATION.md) | 测试支撑与数据校验 |
 | [教研组离线校对稿](../v1/tools/content-review/README.md) | 40 组声音对照、40 张概念卡与 200 题。可写批注、保存进度和汇总多份意见。含答案，单独使用 |
-| [海边琴房与小汐来信单文件试玩](../v1/tools/ferry-preview/README.md) | 两份离线 HTML 及组内画册的生成、存档隔离、全关检查。[来信](../v1/tests/screenshots/ferry-letter-390.png) · [换题](../v1/tests/screenshots/ferry-transfer-390.png) |
+| [海边琴房与小汐来信单文件试玩](../v1/tools/ferry-preview/README.md) | 两份离线 HTML 及手机与电脑画册的生成、存档隔离、全关检查。[来信](../v1/tests/screenshots/ferry-letter-390.png) · [换题](../v1/tests/screenshots/ferry-transfer-390.png) |
 | [`v1/tools/theory-scores/README.md`](../v1/tools/theory-scores/README.md) | MuseScore 谱面流水线（仅改谱时用） |
 | [`v1/supabase/README.md`](../v1/supabase/README.md) | 旧版云端 schema（当前未启用） |
 
@@ -141,9 +141,9 @@
 | 星级 | 100%→3 星，≥80%→2，≥60%→1 | `scoring.ts` |
 | 谱例 | 12 张 SVG | `public/theory/` |
 | 声音示范 | 40 组 A / B，共 80 段短示范，不另算题量 | [离线试玩](../v1/tools/ferry-preview/README.md) |
-| 单测/集成 | 341（契约 23 + 数据 94 + 闯关 91 + 应用 133） | `npm test`，2026-12-29 复跑通过 |
-| E2E | 106（业务 12、琴房 10、小票 2、配乐 4、来信 3、听辨 5、回顾 3、导入 3、续答 2、备份 2、视唱练耳 10、浮光 2、双端 8、无障碍 8、窄屏 20、离线与手机模式 11、视唱地图 1） | `npm run test:e2e`，2026-12-29 复跑通过 |
-| 首屏 JS | 129.59 kB gzip（2026-12-29，Vite 输出） | `npm run build` |
+| 单测/集成 | 387（契约 23 + 数据 94 + 闯关 91 + 应用 179） | `npm test`，2027-01-01 复跑通过 |
+| E2E | 178（业务 12、查找 3、琴房 10、换课 2、答疑 4、小票 2、配乐 4、来信 3、听辨 5、琴键 3、排练 4、回顾 4、练习单 2、掌握度 3、导入 3、谱例 7、修订 5、续答 2、结算 2、备份 5、视唱练耳 10、输入 10、输出 8、播放 8、浮光 2、双端 8、无障碍 8、窄屏 20、离线与手机模式 18、视唱地图 1） | `npm run test:e2e`，2027-01-01 复跑通过 |
+| 首屏 JS | 131.63 kB gzip（含预加载，2027-01-01，checkEntry） | `npm run build` |
 | 本地存储键 | `solfege.theory.v1` / `.custom.v1` / `.mock.v1` / `.mock.draft.v1` / `.level.draft.v1`；演示身份 `.demo.identity.v1` | `ARCHITECTURE.md` §4 |
 
 > 数字变了，按 [`VERIFY.md`](ai/VERIFY.md) 的「数字自检」一次改全：`README.md`、本页、`STATUS.md`、`TASKS.md`、比赛材料。
@@ -181,7 +181,7 @@
 | 海洋主题双端预览 | [手机首页](../v1/docs/reviews/sea-ui/home-390.png) · [手机答题](../v1/docs/reviews/sea-ui/quiz-390.png) · [电脑首页](../v1/docs/reviews/sea-ui/home-1366.png) · [电脑答题](../v1/docs/reviews/sea-ui/quiz-1366.png) | 2026-12-14 生产包，Chromium 模拟 390×844 和 1366×768 |
 | 历史双端截图 | [`v1/tests/screenshots/`](../v1/tests/screenshots/) | 60 个文件；重点 `home-1366/390`、`quiz-1366`、`mock-1366`、`report-1366`、`rhythm-*`、`pelagia-*` |
 | 比赛用截图 | [`v1/docs/competition/screenshots/`](../v1/docs/competition/screenshots/) | 9 张副本 |
-| 演示视频 | [`v1/tests/videos/theory-demo.mp4`](../v1/tests/videos/theory-demo.mp4) | 约 40 秒，旧版流程；重录 `node scripts/record-demo.mjs` |
+| 产品画面 | [本版双端画册](screens/README.md) · [演示录制脚本](../v1/scripts/record-demo.mjs) | 视频在本地生成。在 `v1/` 运行 `node scripts/record-demo.mjs` |
 | 节奏录屏 | [`v1/docs/competition/rhythm-demo.mp4`](../v1/docs/competition/rhythm-demo.mp4) | 约 9 秒，含鼓声 |
 | 乐理谱例 | [`v1/apps/web/public/theory/`](../v1/apps/web/public/theory/) | 12 张 SVG，随 PWA 预缓存 |
 | 海洋主题素材 | [`v1/apps/web/public/ocean/`](../v1/apps/web/public/ocean/) | 3 个 WebP 文件，已随 U1 提交 |

@@ -6,8 +6,9 @@
 
 ```bash
 cd v1
-npm install
+npm ci
 npm run setup:tests
+npx playwright install chromium webkit
 ```
 
 前置：Node ≥ 22（当前 26.14.0）。数据、闯关和应用测试各有独立依赖，由 `npm run setup:tests` 安装。
@@ -25,14 +26,14 @@ npm test
 ℹ tests 23   ℹ pass 23   ℹ fail 0     # 契约
 ℹ tests 94   ℹ pass 94   ℹ fail 0     # 数据
 ℹ tests 91   ℹ pass 91   ℹ fail 0     # 闯关
-ℹ tests 133  ℹ pass 133   ℹ fail 0     # 应用（乐理）
+ℹ tests 179  ℹ pass 179   ℹ fail 0     # 应用（乐理）
 ```
 
 ```bash
 npx playwright test
 ```
 
-期望：`106 passed`（业务 12、琴房 10、小票 2、配乐 4、来信 3、听辨 5、回顾 3、导入 3、续答 2、备份 2、视唱练耳 10、浮光 2、双端 8、无障碍 8、窄屏 20、离线与手机模式 11、视唱地图 1）。首次会自动起 dev server（127.0.0.1:5174）。
+期望：`178 passed`（业务 12、查找 3、琴房 10、换课 2、答疑 4、小票 2、配乐 4、来信 3、听辨 5、琴键 3、排练 4、回顾 4、练习单 2、掌握度 3、导入 3、谱例 7、修订 5、续答 2、结算 2、备份 5、视唱练耳 10、输入 10、输出 8、播放 8、浮光 2、双端 8、无障碍 8、窄屏 20、离线与手机模式 18、视唱地图 1）。首次会自动起 dev server（127.0.0.1:5174）。
 
 ```bash
 npm run build
@@ -44,7 +45,7 @@ npm run build
 
 ## 3. 离线/PWA 验证
 
-在 `v1/` 运行 `npx playwright test e2e/offline.spec.ts` 可单独复跑 11 条离线与手机模式用例。它们自动构建生产包并在本机空闲端口启动预览，等 SW 接管、激活且首屏资源写入缓存后断网重载，检查首页、知识点树、音程题谱例、订正后的来信和配乐、浮光与 `/ear` 的 Verovio 引擎。另测分包清单、缺资源重试、更新中断、隔天回顾、听辨、纪念卡与普通 HTTP 备份恢复。
+在 `v1/` 运行 `npx playwright test e2e/offline.spec.ts` 可单独复跑 18 条离线与手机模式用例。它们自动构建生产包并在本机空闲端口启动预览，等 SW 接管、激活且首屏资源写入缓存后断网重载，检查首页、知识点树、音程题谱例、订正后的来信和配乐、浮光与 `/ear` 的 Verovio 引擎。另测分包清单、缺资源重试、更新中断、隔天回顾、听辨、纪念卡与普通 HTTP 备份恢复。
 
 ```bash
 node v1/scripts/check-offline.mjs
@@ -68,9 +69,21 @@ offline theory pages: 4/4
 排查失败时可以按下列顺序检查。
 
 - `sw: none` → 用了 dev server 或没重新 build；SW 只在生产注册
-- 首页空白但 HTML 返回 200 → 静态资源没进缓存，检查 SW 的 `cache-urls` 消息与 `ignoreVary`
+- 首页空白但 HTML 返回 200 → 静态资源没进缓存，检查 SW 的 `verify-offline`、`cache-urls` 消息与 `ignoreVary`
 - 琴房离线回归包括 18 张 WebP 解码、海港音乐厅预览、特别课排课和刷新。
 - 某张谱例无法离线解码时，核对 `sw.js` 里的文件名和发布目录中的 SVG。
+
+### 看谱、修订与换课
+
+- 在 `v1/` 执行 `npm run test:e2e -- e2e/notation.spec.ts e2e/score-repair.spec.ts e2e/reschedule.spec.ts`。手动断网前先完成生产缓存，检查闯关、复习、模拟卷和答疑的大图。方向键、Home、End 移动画面，0 还原，Esc 返回原题。
+- 用单独的临时浏览器测试旧自编题。题图未加载时字母键不作答。已失效的文件名不发起网络请求，按题选图、预览和另存。关卡有两道错题且只有一道缺图时，另一道可以订正。
+- 先排特别课，再从另一标签页移除对应自编关卡。换课前撤销删除应恢复原课。确认换课后再恢复原关，不改当天已确认的新课。原单达标时仍能交付，交付后回执金额固定。
+
+### 进度、答疑与声音中断
+
+- 在 `v1/` 执行 `npx playwright test e2e/settlement.spec.ts e2e/recovery.spec.ts e2e/mastery.spec.ts`。核对复制标签页结算、模考重存、预览合并、跨页清空，以及 26/29 与 27/30 的掌握边界。
+- 执行 `npx playwright test e2e/finder.spec.ts e2e/worksheet.spec.ts e2e/keys.spec.ts e2e/after-class.spec.ts`。检查查找与返回、下载题面不带答案、缺谱禁用输出、琴键补三音和交付后答疑。课堂中按 Escape 先退出声音示范，再按一次回到学员卡。
+- 执行 `npx playwright test e2e/input.spec.ts e2e/output.spec.ts e2e/playback.spec.ts`。模拟输入与受控时钟用于检查迟到授权、中断释放、设备无响应和重试。需要实机复核首次发声、麦克风授权与节奏手感。测试不取用真实录音。
 
 ### 备课和配乐回归
 
@@ -99,10 +112,12 @@ offline theory pages: 4/4
 ```bash
 node v1/scripts/check-installed.mjs http://127.0.0.1:5374
 node v1/scripts/capture-study.mjs http://127.0.0.1:5374 "release/本地预览/界面预览"
+node v1/scripts/capture-study.mjs http://127.0.0.1:5374 docs/screens --github
 ```
 
-- 两种浏览器使用临时上下文，只访问首页后等离线准备完成，再模拟断网。依次检查视唱地图、练习重载、练耳、浮光、听辨、纪念卡、模考续答及备份合并。脚本只接受本机地址。截图脚本模拟两天练习，传目录时生成 13 个场景的两套截图，不传目录时更新 `v1/tests/screenshots/` 中 8 张重点图。
-- 单独按[试玩构建与验收](../../v1/tools/ferry-preview/README.md)检查两个单文件、组内压缩包与画册，按[内容复核](../../v1/tools/content-review/README.md)检查校对页。这些检查不计入常规 E2E 数。
+- 两种浏览器使用临时上下文，只访问首页后等离线准备完成，再模拟断网。依次检查视唱地图、练习重载、练耳、浮光、听辨、节奏排练、纪念卡、模考续答及备份合并。脚本只接受本机地址。截图脚本模拟两天练习，传目录时生成 20 个场景的两套截图，不传目录时更新 `v1/tests/screenshots/` 中 8 张重点图。
+- `--github` 把 390 × 844 和 1366 × 850 视口的截图直接写成 JPEG，仅放在 [GitHub 画册](../screens/README.md)。试玩包使用 390 × 844 和 1366 × 768 的 PNG。画册、首页和更新日志中的进度均为临时样例。
+- 单独按[试玩构建与验收](../../v1/tools/ferry-preview/README.md)检查两个单文件、解压后的试玩包与画册，按[内容复核](../../v1/tools/content-review/README.md)检查校对页。这些检查不计入常规 E2E 数。
 - 真机仍需相同 Wi-Fi 下扫码，用系统浏览器试听首次发声、慢放、耳机延迟、锁屏与切后台停声，并测试 PNG、WAV、备份下载和重新导入。手机访问局域网 HTTP 时保持电脑运行。
 
 ## 4. 截图刷新
@@ -138,8 +153,8 @@ node scripts/check-theory-layout.mjs http://127.0.0.1:4173 webkit --all
 
 ## 6. 提交前检查单
 
-- [ ] `npm test` 341 项全过
-- [ ] 动过页面/路由：`npx playwright test` 106 项全过
+- [ ] `npm test` 387 项全过
+- [ ] 动过页面/路由：`npx playwright test` 178 项全过
 - [ ] `npm run build` 通过
 - [ ] 数字与文档一致（知识点数、题量、测试数、`MOCK_TOTAL`）
 - [ ] 截图已更新（若视觉变化）

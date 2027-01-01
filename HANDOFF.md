@@ -4,10 +4,10 @@
 > 人类负责人：用户。产品范围、收费、比赛取舍由他拍板。
 > 这份文件既是给 Codex 的交接，也是可以原样转给任何 AI 的项目说明；仓库内更细的规则见 `AGENTS.md` 和 `docs/ai/`。
 >
-> **状态提示（2026-12-29 整理）**：本文是 2026-12-12 的交接快照。任务与验收状态以
+> **状态提示（2027-01-01 整理）**：本文是 2026-12-12 的交接快照。任务与验收状态以
 > [`docs/ai/TASKS.md`](docs/ai/TASKS.md) 和 [`docs/ai/STATUS.md`](docs/ai/STATUS.md) 为准；
-> **本地新进展**　听辨小课、隔天回顾、课后小票、导入和草稿保护、手机备份已接入。[离线试玩的两种构建](v1/tools/ferry-preview/README.md) 均与用户存档分离。尚需实体手机体验与教师复核。
-> 当前内容为 40 个知识点 / 200 题。`feat/sea-ui` 现有海边琴房和全站新版，尚未合并到 `main`。[电脑首页](v1/tests/screenshots/home-1366.png) · [手机琴房](v1/tests/screenshots/studio-390.png) · [人物约稿](docs/art/README.md)。
+> **本次更新**　节奏排练与听写、课后答疑、换课、谱例修订与校时后的跨日刷新已接入。[两份单文件试玩](v1/tools/ferry-preview/README.md) 均与用户存档分离。尚需实体手机体验与教师复核。
+> 当前内容为 40 个知识点 / 200 题。GitHub 公开分支为 `main`，网站部署另行处理。[更新日志](CHANGELOG.md) · [手机和电脑画册](docs/screens/README.md) · [人物规范](docs/art/studio-art.md)。
 
 ---
 
@@ -43,7 +43,7 @@
 | 模拟卷 | ✅ | 40 题（每知识点 1 题）、支持答题卡跳题、改答和**同一标签页续答**、结果含错题解析与重练入口 |
 | 题库导入 | ✅ | CSV 模板下载、粘贴/选文件、校验预览、导入后进对应章节、可删除 |
 | PWA/离线 | ✅ | 生产注册 SW，12 张谱例均随应用预缓存，断网可练 |
-| 测试 | ✅ | 341 项单测/集成（23 + 94 + 91 + 133），106 项 E2E（含 8 页 axe 无障碍） |
+| 测试 | ✅ | 387 项单测/集成（23 + 94 + 91 + 179），178 项 E2E（含 8 页 axe 无障碍） |
 
 提交（都在 `codex-lead`）：
 
@@ -74,12 +74,11 @@ b875872 feat(theory): ten knowledge points across the A–E syllabus tree
 - Node `v26.14.0`、npm `11.21.3`；Playwright 已装（`v1/node_modules`）
 - 测试：`node --test` + jsdom（应用层会先 `tsc` 编译到 `tests/app/.build`）
 - 谱面：`v1/tools/theory-scores/`（需要 MuseScore 4 + `rsvg-convert` + Pillow，仅改谱时用）
-- Codex 网络：本机直连 OpenAI 不通，需 `HTTPS_PROXY=http://127.0.0.1:7891`（沿用上一轮配置；失效就问用户）
-- 没有 git remote：全靠本地分支/worktree。合并用 `git merge --no-ff`，别 rebase 别人的分支
+- 公开仓库为 [dongrinaipaopao/solfege-v1](https://github.com/dongrinaipaopao/solfege-v1)，默认分支为 `main`。旧开发分支与公开仓库起点不同，发布前在公开分支上核对差异，保留已有历史。
 
 ## 6. 第一天建议这么做
 
-1. 首次接手先在 `v1/` 运行 `npm install && npm run setup:tests`，再运行 `npm test && npm run test:e2e`，确认 341 项单测/集成、106 项 E2E 全绿。
+1. 首次接手先在 `v1/` 运行 `npm install && npm run setup:tests`，再运行 `npm test && npm run test:e2e`，确认 387 项单测/集成、178 项 E2E 全绿。
 2. 读 `AGENTS.md` 第 4/6 节，打开 `levels.ts` 和 `TheoryHome.tsx` 熟悉数据形状
 3. 跑 `node v1/scripts/check-offline.mjs`（会自己起 preview）确认离线可演
 4. 按 `docs/ai/TASKS.md` 核对放行状态。T1、T4 已完成，T5 和 T2 已提交待独立验收
@@ -107,4 +106,4 @@ b875872 feat(theory): ten knowledge points across the A–E syllabus tree
 - 错题本能单独练习刚答错的题，报告能看到掌握度与建议
 - 模拟卷 40 题答完能交卷看分数，中途刷新能续答
 - 断网后仍能进入上面任一流程（谱例题面正常显示）
-- `npm test` 341 项、`npm run test:e2e` 106 项、`npm run build` 全部通过
+- `npm test` 387 项、`npm run test:e2e` 178 项、`npm run build` 全部通过
