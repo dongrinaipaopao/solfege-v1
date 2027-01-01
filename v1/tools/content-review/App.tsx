@@ -58,6 +58,7 @@ function Review() {
   const [notes, setNotes] = useState<Notes>({})
   const [message, setMessage] = useState('')
   const [changed, setChanged] = useState(false)
+  const [awaitingDownload, setAwaitingDownload] = useState(false)
   const [loading, setLoading] = useState(false)
   const [incoming, setIncoming] = useState<Awaited<ReturnType<typeof readProgress>>>()
   const dialog = useRef<HTMLDialogElement>(null)
@@ -119,6 +120,7 @@ function Review() {
     setNotes(next)
     setMessage('')
     setChanged(true)
+    setAwaitingDownload(false)
   }
   function save(csv: boolean) {
     try {
@@ -127,10 +129,17 @@ function Review() {
         setMessage('已生成 CSV 汇总。下次要接着复核，请另存 JSON。')
       } else {
         download('乐理闯关-复核进度.json', progressFile(notes, item), 'application/json')
-        setMessage('已生成 JSON。请确认下载完成后再关闭。')
-        setChanged(false)
+        // 浏览器的 click 只发起下载，不能证明文件已经保存到设备。
+        setAwaitingDownload(changed)
+        setMessage(changed ? '已发起 JSON 下载。文件到手后请确认。' : '已发起 JSON 下载，请检查下载文件。')
       }
     } catch { setMessage('无法生成文件，请检查浏览器下载权限。') }
+  }
+  function confirmDownload() {
+    if (!awaitingDownload) return
+    setAwaitingDownload(false)
+    setChanged(false)
+    setMessage('已确认当前批注的 JSON 文件保存完成。')
   }
   async function open(source: File) {
     setLoading(true)
@@ -146,6 +155,7 @@ function Review() {
     if (!incoming) return
     setNotes(incoming.notes)
     setChanged(false)
+    setAwaitingDownload(false)
     dialog.current?.close()
     go(incoming.index)
     setMessage('已载入复核进度。')
@@ -170,6 +180,10 @@ function Review() {
             <button className="gold" type="button" onClick={() => save(false)}>保存 JSON</button>
           </div>
         </div>
+        {awaitingDownload && <div className="save-confirmation">
+          <p>请检查刚下载的复核进度 JSON。若下载被拦截或取消，本页仍保留待保存提醒。</p>
+          <button type="button" onClick={confirmDownload}>确认下载完成</button>
+        </div>}
       </header>
       <main className="proof">
         <aside className="library" aria-label="复核目录">
@@ -239,7 +253,7 @@ function Review() {
             <button type="button" className="go" disabled={index === all.length - 1} onClick={() => go(index + 1)}>下一项</button>
             <button type="button" disabled={groupIndex === groups.length - 1} onClick={() => samePart(groupIndex + 1)}>下一关同类</button>
           </div>
-          <p className="memory">{changed ? '有改动待保存。请先下载 JSON 再离开。' : '批注仅在本页。刷新后请载入已保存的 JSON。'}</p>
+          <p className="memory">{changed ? awaitingDownload ? '待确认下载完成；本页仍受未保存保护。' : '有改动待保存。请先下载 JSON 再离开。' : '批注仅在本页。刷新后请载入已保存的 JSON。'}</p>
           <button type="button" className="back-to-tools" onClick={() => {
             tools.current?.focus({ preventScroll: true })
             window.scrollTo(0, 0)
@@ -254,7 +268,7 @@ function Review() {
       <dialog ref={dialog} className="import-notes" onClose={() => setIncoming(undefined)} aria-labelledby="load-notes">
         <h2 id="load-notes">载入复核进度？</h2>
         <p>文件里有 {Object.keys(incoming?.notes ?? {}).length} 条标记或批注。载入后会替换本页记录。</p>
-        {changed && <p>当前改动还没保存。可取消并先保存 JSON。</p>}
+        {changed && <p>当前改动尚未确认保存。可取消，先下载并确认 JSON。</p>}
         <div>
           <button type="button" onClick={() => dialog.current?.close()}>取消</button>
           <button type="button" className="gold" onClick={load}>确认载入</button>
