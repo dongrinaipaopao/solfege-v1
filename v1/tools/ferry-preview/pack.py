@@ -9,8 +9,9 @@ from zipfile import ZIP_DEFLATED, ZipFile
 
 HERE = Path(__file__).resolve().parent
 PUBLIC = HERE.parent.parent / "apps/web/public"
-SCENES = ("room", "home", "finder", "lesson", "reader", "demo", "after-class", "ledger", "card",
-          "listen", "listen-round", "keys", "rehearsal", "sheet", "revisit", "letter", "ferry", "report", "forecast", "import")
+SCENES = ("room", "home", "offline-pack", "finder", "lesson", "reader", "demo", "after-class", "ledger", "card",
+          "listen", "listen-round", "keys", "rehearsal", "relay", "relay-invite", "relay-check",
+          "mock-study", "mock-retry", "sheet", "revisit", "letter", "ferry", "report", "forecast", "import")
 PLAY = ("01 海边琴房-打开即玩.html", "02 小汐来信-打开即玩.html")
 START = "00 从这里开始.html"
 GUIDE = "先读我.txt"
@@ -22,7 +23,9 @@ def image(name, mime):
 
 
 def pack(folder, output):
-    shots = [f"界面预览/{name}-{width}.png" for name in SCENES for width in (390, 1366)]
+    # 同一画册只取一套。可直接用浏览器导出的 JPEG 减少手机传输量。
+    ext = "jpg" if (folder / "界面预览" / "room-390.jpg").is_file() else "png"
+    shots = [f"界面预览/{name}-{width}.{ext}" for name in SCENES for width in (390, 1366)]
     for name in [*PLAY, *shots]:
         path = folder / name
         if not path.is_file() or path.is_symlink() or path.stat().st_size == 0:
@@ -32,6 +35,7 @@ def pack(folder, output):
         raise ValueError("画册目录与截图清单不一致")
     (folder / START).write_text(page.replace("__ICON__", image("icon.svg", "svg+xml"))
                               .replace("__TOTAL__", str(len(SCENES)))
+                              .replace("__SHOT_EXT__", ext)
                               .replace("__COVER__", image("studio/xiaoxi-revisit.webp", "webp")), encoding="utf-8")
     (folder / GUIDE).write_bytes((HERE / "guide.txt").read_text(encoding="utf-8").encode("utf-8-sig"))
     files = [GUIDE, START, *PLAY, *shots]

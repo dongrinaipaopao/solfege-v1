@@ -147,7 +147,7 @@ export function StudioStage({ progress, score, message, celebrate, onOpen }: {
         </Link>
         <Link to="/theory/room/rehearsal" className="score-letter rehearsal-letter">
           <Mark name="drum" size={22} />
-          <span>补全鼓点<b>节奏排练</b></span>
+          <span>听鼓接力<b>节奏排练</b></span>
           <Glyph name="next" size={17} />
         </Link>
       </div>

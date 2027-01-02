@@ -4,6 +4,7 @@ import { Link } from 'react-router-dom'
 import { Icon } from '@solfege/ui'
 import { PracticeWeek } from './PracticeWeek'
 import { MasteryForecast } from './MasteryForecast'
+import { OfflinePack } from './OfflinePack'
 import { TheoryBackup } from './TheoryBackup'
 import { LevelArt, Starlight, Treasure } from './AtlasArt'
 import { Glyph } from './TheoryLayout'
@@ -11,7 +12,7 @@ import { groupByChapter } from './chapters'
 import { pickDaily } from './daily'
 import { pendingLevel } from './levelDraft'
 import { allLevels } from './levels'
-import { lastMockScore, MOCK_TOTAL } from './mock'
+import { mockEntry, MOCK_TOTAL } from './mock'
 import { hasMastered, MASTERED_PERCENT, reviewPlan } from './review'
 import { buildReport } from './report'
 import { readProgressSource, openStudio } from './storage'
@@ -40,7 +41,7 @@ export function TheoryReportPage({ sample = false }: { sample?: boolean }) {
   const report = buildReport(progress, levels)
   const groups = groupByChapter(levels)
   const byId = new Map(report.levels.map(item => [item.level.id, item]))
-  const mockScore = lastMockScore()
+  const mock = mockEntry()
   const pending = pendingLevel(progress)
   const daily = pending ?? pickDaily(levels, progress, report)
   const { weakest, suggestion } = report
@@ -54,6 +55,7 @@ export function TheoryReportPage({ sample = false }: { sample?: boolean }) {
         <div className="report-shortcuts">
           <Link to="/theory">返回知识点<Glyph name="next" size={17} /></Link>
           {!sample && <Link to="#learning-backup-title"><Glyph name="upload" size={16} />备份与恢复</Link>}
+          {!sample && <OfflinePack shortcut />}
         </div>
       </header>
       {issue ? (
@@ -202,8 +204,8 @@ export function TheoryReportPage({ sample = false }: { sample?: boolean }) {
       <Link to="/theory/mock" className="report-mock">
         <Treasure name="prize" />
         <span>模拟考</span>
-        <strong>{mockScore === null ? `还没考过 · 做一套 ${MOCK_TOTAL} 题` : `上次 ${mockScore}/${MOCK_TOTAL}`}</strong>
-        <span>去模拟 <Icon name="arrow" size={16} /></span>
+        <strong>{mock.summary || `还没考过 · 做一套 ${MOCK_TOTAL} 题`}</strong>
+        <span>{mock.action} <Icon name="arrow" size={16} /></span>
       </Link>
       {!sample && <TheoryBackup onChange={refresh} />}
     </main>

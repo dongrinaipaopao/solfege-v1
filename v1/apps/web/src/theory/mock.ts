@@ -21,6 +21,8 @@ export interface MockResult {
   total: number
   topics: { knowledgePoint: string; correct: number; total: number }[]
   wrong: MockQuestion[]
+  /** 旧卷仅有错题。新卷按错题顺序记录题号（从 1 起）和原始选项下标。 */
+  wrongMarks?: { no: number; choice: number }[]
 }
 
 function shuffled<T>(items: readonly T[], random: () => number): T[] {
@@ -56,23 +58,44 @@ export function drawMock(random = Math.random): MockQuestion[] {
 }
 
 export function gradeMock(paper: MockQuestion[], answers: (number | null)[]): MockResult | null {
-  if (paper.length !== answers.length || answers.includes(null)) return null
-  const wrong = paper.filter(({ question }, index) => answers[index] !== question.answer)
+  if (paper.length !== answers.length) return null
+  const wrong: MockQuestion[] = []
+  const wrongMarks: NonNullable<MockResult['wrongMarks']> = []
+  for (const [index, item] of paper.entries()) {
+    const choice = answers[index]
+    if (!integer(choice, item.question.options.length - 1)) return null
+    if (choice !== item.question.answer) {
+      wrong.push(item)
+      wrongMarks.push({ no: index + 1, choice })
+    }
+  }
   const topics = THEORY_LEVELS.map(level => {
     const total = paper.filter(item => item.levelId === level.id).length
     const missed = wrong.filter(item => item.levelId === level.id).length
     return { knowledgePoint: level.knowledgePoint, correct: total - missed, total }
   })
-  return { correct: paper.length - wrong.length, total: paper.length, topics, wrong }
+  return { correct: paper.length - wrong.length, total: paper.length, topics, wrong, wrongMarks }
 }
 
 /** 未交卷的作答或暂时未能保存的成绩，仅留在当前标签页。 */
 export interface MockDraft {
   pendingSave?: true
+  /** 恢复时发现有作答来自旧版题面；仅供页面提示，不写入存储。 */
+  recheck?: number
   orders?: number[][]
   paper: MockQuestion[]
   answers: (number | null)[]
   index: number
+}
+
+/** 指纹用于识别题库修订，而非安全校验。题号、判分及题面仍以当前内置题库为准。 */
+function questionRevision(q: TheoryQuestion): string {
+  const source = JSON.stringify([q.prompt, q.options, q.answer, q.image ?? null])
+  let hash = 0xcbf29ce484222325n
+  for (let i = 0; i < source.length; i++) {
+    hash = BigInt.asUintN(64, (hash ^ BigInt(source.charCodeAt(i))) * 0x100000001b3n)
+  }
+  return hash.toString(16)
 }
 
 function draftStorage(): Storage | null {
@@ -95,7 +118,7 @@ function parseDraft(raw: string): MockDraft | null {
     return null
   }
   if (typeof parsed !== 'object' || parsed === null) return null
-  const candidate = parsed as Partial<MockDraft>
+  const candidate = parsed as Partial<MockDraft> & { revisions?: unknown }
   if (!Array.isArray(candidate.paper) || candidate.paper.length !== MOCK_TOTAL) return null
   if (!Array.isArray(candidate.answers) || candidate.answers.length !== candidate.paper.length) {
     return null
@@ -122,8 +145,18 @@ function parseDraft(raw: string): MockDraft | null {
   }
 
   const answers: (number | null)[] = []
+  const revisions = candidate.revisions
+  // 早期草稿没有指纹，无法判断历史题面是否更新；保留原有兼容逻辑。
+  const hasRevisions = revisions !== undefined
+  const checked = Array.isArray(revisions) && revisions.length === paper.length
+  const changed: number[] = []
   for (const [index, answer] of candidate.answers.entries()) {
     if (answer === null) {
+      answers.push(null)
+      continue
+    }
+    if (hasRevisions && (!checked || revisions[index] !== questionRevision(paper[index].question))) {
+      changed.push(index)
       answers.push(null)
       continue
     }
@@ -135,7 +168,8 @@ function parseDraft(raw: string): MockDraft | null {
   }
 
   const orders = readOrders(candidate.orders, paper.map(item => item.question))
-  const draft: MockDraft = { paper, answers, index: candidate.index, orders }
+  const draft: MockDraft = { paper, answers, index: changed[0] ?? candidate.index, orders }
+  if (changed.length) draft.recheck = changed.length
   if (candidate.pendingSave === true && !answers.includes(null)) draft.pendingSave = true
   return draft
 }
@@ -147,6 +181,7 @@ export function saveMockDraft(draft: MockDraft): boolean {
     const payload = {
       pendingSave: draft.pendingSave,
       paper: draft.paper.map(({ levelId, question }) => ({ levelId, question: { id: question.id } })),
+      revisions: draft.paper.map(({ question }) => questionRevision(question)),
       answers: [...draft.answers],
       index: draft.index,
       orders: draft.orders,
@@ -186,8 +221,17 @@ export function validateMock(m: unknown): asserts m is MockResult | null {
     Array.isArray(m.wrong) && m.wrong.length === m.total - m.correct && Array.isArray(m.topics), '模考成绩')
   const missed = new Set<string>()
   const counts = new Map<string, number>()
-  for (const item of m.wrong) {
+  const marks = m.wrongMarks
+  check(marks === undefined || (Array.isArray(marks) && marks.length === m.wrong.length), '模考作答数')
+  let lastNo = 0
+  for (const [index, item] of m.wrong.entries()) {
     check(record(item) && label(item.levelId) && question(item.question), '模考错题')
+    if (marks) {
+      const mark = marks[index]
+      check(record(mark) && integer(mark.no, m.total) && mark.no > lastNo &&
+        integer(mark.choice, item.question.options.length - 1) && mark.choice !== item.question.answer, '模考作答')
+      lastNo = mark.no
+    }
     const point = THEORY_LEVELS.find(l => l.id === item.levelId)
     const questionId = item.question.id
     const key = item.levelId + ':' + questionId
@@ -210,6 +254,7 @@ export function validateMock(m: unknown): asserts m is MockResult | null {
 
 export function saveMockResult(result: MockResult): boolean {
   try {
+    validateMock(result)
     const store = globalThis.localStorage
     if (!store) return false
     const raw = store.getItem(MOCK_RESULT_KEY)
@@ -229,15 +274,23 @@ export function lastMockScore(): number | null {
   try {
     const raw = globalThis.localStorage?.getItem(MOCK_RESULT_KEY)
     if (!raw) return null
-    const result = JSON.parse(raw)
-    if (
-      result?.total === MOCK_TOTAL &&
-      Number.isInteger(result.correct) &&
-      result.correct >= 0 &&
-      result.correct <= MOCK_TOTAL
-    ) return result.correct
+    const result: unknown = JSON.parse(raw)
+    validateMock(result)
+    if (result?.total === MOCK_TOTAL) return result.correct
   } catch {
     // 跳过不可读的历史成绩。
   }
   return null
+}
+
+/** 当前标签页内的草稿比上次已交成绩更优先。 */
+export function mockEntry() {
+  const draft = loadMockDraft()
+  if (draft?.pendingSave) return { summary: '成绩待保存', action: '查看成绩' }
+  if (draft) {
+    const taken = draft.answers.filter(answer => answer !== null).length
+    return { summary: `已答 ${taken}/${draft.paper.length}`, action: `继续第 ${draft.index + 1} 题` }
+  }
+  const score = lastMockScore()
+  return { summary: score === null ? '' : `上次模拟考 ${score}/${MOCK_TOTAL}`, action: '去模拟' }
 }

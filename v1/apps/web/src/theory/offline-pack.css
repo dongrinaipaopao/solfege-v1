@@ -1,0 +1,61 @@
+.sea-identity, .pack-badge, .pack-badge span, .pack-shortcut { display: inline-flex; align-items: center; }
+.sea-identity { gap: 10px; }
+.pack-badge, .pack-shortcut {
+  --signal: var(--gold); min-height: 44px; border-radius: 10px; font-size: 12px;
+  color: var(--signal); white-space: nowrap; font-weight: 600;
+}
+.pack-badge[data-state="ready"], .pack-shortcut[data-state="ready"] { --signal: var(--aqua); }
+.pack-badge span { gap: 6px; padding: 4px 8px; border-radius: 14px; border: 1px solid #b8dfe459; background: #05192d80; }
+.pack-badge:hover span { border-color: currentColor; }
+.pack-badge span::before, .pack-shortcut::before {
+  content: ""; height: 6px; width: 6px; border-radius: 50%; background: var(--signal);
+  box-shadow: 0 0 9px var(--signal);
+}
+.pack-shortcut { color: var(--aqua); font: 550 15px/1.4 var(--font-sans); gap: 7px; }
+.pack-shortcut:hover { color: var(--gold); }
+.pack-dialog {
+  position: fixed; inset: 0; margin: auto; width: min(420px, calc(100vw - 24px));
+  max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain;
+  border: 1px solid #96c6ce80; border-radius: 22px; padding: 0; color: #fff6de;
+  background: #0e2b3f; box-shadow: 0 20px 64px #020c1ebd; text-shadow: none; text-align: left;
+}
+.pack-dialog::backdrop { background: #021020c9; backdrop-filter: blur(6px); }
+html:has(.pack-dialog[open]) { overflow: hidden; }
+.pack-body {
+  padding: 16px 22px 22px; background:
+    linear-gradient(#0d31452b, #0e2b3f 148px), linear-gradient(90deg,#081d34f2 0%,#05243d91 76%,transparent) top center/100% 148px no-repeat,
+    url(/atlas/voyage.webp) 62% 0 / auto 148px no-repeat;
+}
+.pack-body :is(.pack-head, dl > div, dt) { display: flex; gap: 10px; align-items: center; }
+.pack-body .pack-head, .pack-body dl > div { justify-content: space-between; }
+.pack-body .pack-head h2 { margin: 0; font: 700 15px/1.5 var(--font-sans); color: #ffdc94; letter-spacing: .08em; }
+.pack-body .pack-head button {
+  width: 44px; height: 44px; color: #fff8e9; font-size: 26px; line-height: 1;
+  border-radius: 50%; border: 1px solid #ffffff57; background: #0a1e35cb;
+}
+.pack-body .pack-head button:hover { color: var(--gold); border-color: currentColor; }
+.pack-message { margin: 14px 0; }
+.pack-message h3 { font: 800 clamp(21px,5vw,26px)/1.4 var(--display); letter-spacing: .035em; }
+.pack-dialog .pack-message p { margin-top: 5px; color: #d2e4eb; font-size: 14px; line-height: 1.65; }
+.pack-body dl {
+  border-block: 1px solid #82bcc74d; padding-block: 7px; margin-block: 16px 12px;
+  --art-size: 32px; font-size: 14px; letter-spacing: .02em;
+}
+.pack-body dl > div { min-height: 46px; }
+.pack-body dd { color: var(--aqua); font-size: 13px; font-weight: 560; }
+.pack-body [data-missing="true"] dd { color: var(--gold); }
+.pack-body .pack-note { color: #b7cdd8; font-size: 13px; line-height: 1.65; }
+.pack-check {
+  color: #103447; background: linear-gradient(105deg,#fff0bb,#ffd688);
+  margin-top: 16px; border-radius: 12px; font-size: 16px; font-weight: 700; width: 100%; min-height: 46px;
+}
+.pack-check[aria-disabled="true"] { background: #33566a; color: #fff8e4; cursor: progress; }
+@media (max-width: 1170px) {
+  .sea-identity:has(.pack-badge) .edition { display: none; }
+}
+@media (max-width: 359px) {
+  .sea-identity { gap: 6px; }
+  .pack-badge span { padding-inline: 6px; }
+  .pack-body { padding: 12px 16px 16px; }
+  .pack-body dl { font-size: 13px; --art-size: 26px; }
+}

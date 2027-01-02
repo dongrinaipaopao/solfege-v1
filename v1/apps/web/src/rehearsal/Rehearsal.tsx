@@ -2,101 +2,35 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { useListening } from '../listen/useListening'
 import { Glyph } from '../theory/TheoryLayout'
-import { Mark, Musician } from '../theory/StudioArt'
+import { Mark } from '../theory/StudioArt'
 import { loadProgress } from '../theory/storage'
 import { dayKey } from '../theory/calendar'
 import {
-  CARDS, SETS, checkBar, choose, clearBeat, clip, complete, description, duet, feedback,
-  place, position, result, showClue, slotFor, startBar, tiles, width,
-  type Bar, type Card, type Draft,
+  SETS, checkBar, choose, clearBeat, clip, complete, description, duet, feedback,
+  place, position, result, showClue, slotFor, startBar, width,
+  type Bar, type Draft,
 } from './score'
-import { RhythmInk } from './RhythmInk'
+import { BarLine, PlayIcon, Teacher, Tray } from './RehearsalParts'
+import { RhythmRelay } from './RhythmRelay'
 import './rehearsal.css'
 
 type RecordBar = { task: Bar; answer: Draft }
 type Source = 'a' | 'b' | 'both'
 
-function Teacher({ partner, title, instructions }: { partner?: string; title: string; instructions: string }) {
-  return (
-    <header className="rhythm-coach">
-      <div className="rhythm-portrait"><Musician index={1} /></div>
-      <div>
-        <p className="rhythm-overline">小满的节奏排练{partner && <span>搭档 · {partner}</span>}</p>
-        <h1 tabIndex={-1}>{title}</h1>
-        <p className="rhythm-request">{instructions}</p>
-      </div>
-    </header>
-  )
+function useStageAudio(paused: boolean) {
+  const player = useListening()
+  const stop = player.stop
+  useEffect(() => { if (paused) stop() }, [paused, stop])
+  return player
 }
 
-function BarLine({ task, draft, select, playing }: {
-  task: Bar; draft: Draft; select: (place: number) => void; playing: number
-}) {
-  const length = width(task)
-  const [top, bottom] = task.meter.split('/')
-  const refs = useRef<(HTMLButtonElement | null)[]>([])
-  const mistake = draft.difference
-  useEffect(() => {
-    if (mistake) refs.current[mistake.index]?.focus()
-  }, [mistake])
-  return (
-    <div className="rhythm-bar" role="group" aria-label={task.meter + ' 拍节奏谱'}>
-      <div className="rhythm-meter" aria-hidden="true"><b>{top}</b><b>{bottom}</b></div>
-      {draft.line.map((id, i) => {
-        const here = i === draft.index && !draft.done
-        const selected = draft.difference?.index === i
-        const editable = task.blanks.includes(i) && !draft.done
-        const label = position(task, i)
-        const active = Math.floor(playing / length) === i
-        const ink = (
-          <>
-            <span className="rhythm-division">
-              {id ? <RhythmInk id={id} /> : <span className="rhythm-blank" aria-hidden="true">＋</span>}
-            </span>
-            <span className="rhythm-pips" aria-hidden="true">
-              {Array.from({ length }, (_, j) => <i key={j} data-active={playing === i * length + j} />)}
-            </span>
-            <span className="rhythm-location">{label}{selected && <Glyph name="alert" size={13} />}</span>
-          </>
-        )
-        return editable ? (
-          <button key={i} type="button" className="rhythm-cell" ref={el => { refs.current[i] = el }}
-            aria-label={label + (id ? '，' + description(id) : '，待补') + (selected ? '，这里要调整' : '')}
-            aria-pressed={here} data-wrong={selected} data-playing={active}
-            onClick={() => select(i)} onKeyDown={event => {
-              const direction = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
-              if (!direction) return
-              event.preventDefault()
-              const list = task.blanks
-              const next = list[(list.indexOf(i) + list.length + direction) % list.length]
-              select(next)
-              refs.current[next]?.focus()
-            }}>
-            {ink}
-          </button>
-        ) : (
-          <span key={i} className="rhythm-cell" data-playing={active} role="img"
-            aria-label={label + '，' + description(id!) + (draft.done ? '' : '，已写好')}>
-            {ink}
-          </span>
-        )
-      })}
-      <i className="rhythm-end" aria-hidden="true" />
-    </div>
-  )
-}
-
-function PlayIcon({ active }: { active: boolean }) {
-  return active ? <i className="rhythm-stop" aria-hidden="true" /> : <Glyph name="play" size={13} />
-}
-
-function Rehearse({ task, partner, byEar, last, onNext }: {
-  task: Bar; partner?: string; byEar: boolean; last: boolean; onNext: (answer: Draft) => void
+function Rehearse({ task, partner, byEar, last, onNext, paused }: {
+  paused: boolean; task: Bar; partner?: string; byEar: boolean; last: boolean; onNext: (answer: Draft) => void
 }) {
   const [draft, setDraft] = useState(() => startBar(task))
   const [slow, setSlow] = useState(false)
   const [tick, setTick] = useState(byEar)
-  const { play, stop, playing, error } = useListening()
+  const { play, stop, playing, error } = useStageAudio(paused)
   const { line, done, difference, index, clue } = draft
   const model = clip(task, task.score, tick)
   const mine = complete(line) ? clip(task, line, tick) : null
@@ -127,17 +61,6 @@ function Rehearse({ task, partner, byEar, last, onNext }: {
     stop()
     if (done) onNext(draft)
     else setDraft(checkBar(task, draft))
-  }
-
-  function card(id: Card) {
-    const chosen = id === line[index]
-    return (
-      <button type="button" key={id} aria-pressed={chosen} onClick={() => edit(place(task, draft, id))}
-        aria-label={CARDS[id].name + '，' + description(id)}>
-        <RhythmInk id={id} />
-        <span>{CARDS[id].name}</span>
-      </button>
-    )
   }
 
   return (
@@ -184,9 +107,7 @@ function Rehearse({ task, partner, byEar, last, onNext }: {
           </button>}
         </div>
         {!done && (
-          <div className="rhythm-tray" role="group" aria-label={'为' + position(task, index) + '选择节奏卡'}>
-            {tiles(task).map(card)}
-          </div>
+          <Tray task={task} draft={draft} pick={id => edit(place(task, draft, id))} />
         )}
         <button type="button" className="rhythm-submit" disabled={!mine || Boolean(difference)} onClick={submit}>
           {done ? last ? '排练回顾' : '下一小节' : '核对节奏'} <Glyph name={done ? 'next' : 'check'} size={19} />
@@ -196,10 +117,10 @@ function Rehearse({ task, partner, byEar, last, onNext }: {
   )
 }
 
-function Recap({ records, partner, byEar, repeat }: {
-  records: RecordBar[]; partner?: string; byEar: boolean; repeat: (alternate: boolean) => void
+function Recap({ records, partner, byEar, repeat, paused }: {
+  paused: boolean; records: RecordBar[]; partner?: string; byEar: boolean; repeat: (alternate: boolean) => void
 }) {
-  const { play, stop, playing, error } = useListening()
+  const { play, stop, playing, error } = useStageAudio(paused)
   const [active, setActive] = useState(-1)
   const current = playing ? active < 0 ? playing.frame?.clip : active : undefined
   function replay(index: number) {
@@ -246,32 +167,44 @@ export default function Rehearsal() {
   const group = SETS[byEar ? 1 : 0]
   const index = records.length
   const task = group[index]
+  const [relay, setRelay] = useState(false)
+  const trigger = useRef<HTMLButtonElement>(null)
   const shell = useRef<HTMLDivElement>(null)
   useEffect(() => {
     shell.current?.querySelector('h1')?.focus({ preventScroll: true })
     window.scrollTo(0, 0)
   }, [index])
+  function leaveRelay() {
+    setRelay(false)
+    requestAnimationFrame(() => trigger.current?.focus())
+  }
   return (
     <main className="sea atlas rhythm-room">
       <div className="rhythm-shell" ref={shell}>
-        <nav aria-label="节奏排练导航">
-          <Link to={fromListen ? '/theory/room/listen' : '/theory/room'}>
-            <Mark name="back" size={18} />{fromListen ? '返回听辨' : '返回琴房'}
-          </Link>
-          <span>
-            {group.map((_, i) => <i key={i} data-phase={i < index ? 'done' : i === index ? 'here' : undefined} />)}
-            {task ? '第 ' + (index + 1) + ' / 3 小节' : '排练完成'}
-          </span>
-        </nav>
-        {task ? (
-          <Rehearse key={index} task={task} partner={partner} byEar={byEar} last={index === group.length - 1}
-            onNext={answer => setRecords([...records, { task, answer }])} />
-        ) : (
-          <Recap records={records} partner={partner} byEar={byEar} repeat={alternate => {
-            if (alternate) setByEar(!byEar)
-            setRecords([])
-          }} />
-        )}
+        <div hidden={relay}>
+          <nav aria-label="节奏排练导航">
+            <Link to={fromListen ? '/theory/room/listen' : '/theory/room'}>
+              <Mark name="back" size={18} />{fromListen ? '返回听辨' : '返回琴房'}
+            </Link>
+            <button type="button" ref={trigger} className="relay-entry" onClick={() => setRelay(true)}>
+              <Mark name="drum" size={16} />听鼓接力
+            </button>
+            <span>
+              {group.map((_, i) => <i key={i} data-phase={i < index ? 'done' : i === index ? 'here' : undefined} />)}
+              {task ? '第 ' + (index + 1) + ' / 3 小节' : '排练完成'}
+            </span>
+          </nav>
+          {task ? (
+            <Rehearse key={index} paused={relay} task={task} partner={partner} byEar={byEar} last={index === group.length - 1}
+              onNext={answer => setRecords([...records, { task, answer }])} />
+          ) : (
+            <Recap paused={relay} records={records} partner={partner} byEar={byEar} repeat={alternate => {
+              if (alternate) setByEar(!byEar)
+              setRecords([])
+            }} />
+          )}
+        </div>
+        {relay && <RhythmRelay onExit={leaveRelay} />}
         <p className="rhythm-foot">不录音 · 不计入成绩或琴房交付</p>
       </div>
     </main>

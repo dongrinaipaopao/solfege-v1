@@ -87,6 +87,26 @@ async function checkStudio(page, button, link) {
   await button('核对节奏').click()
   await button('下一小节').click()
   await check('听准最后两拍')
+  await button('听鼓接力').click()
+  await check('拼两小节')
+  const pattern = [/^先停再敲/, /^敲一下/, /^均分两下/, /^均分两下/]
+  for (const label of pattern) await button(label).click()
+  await button('分享题码').click()
+  await button('生成题卡').click()
+  await link('保存题卡').waitFor()
+  await check('给同学的题卡')
+  const [invite] = await Promise.all([page.waitForEvent('download'), link('保存题卡').click()])
+  assert.equal(invite.suggestedFilename(), '听鼓接力-2-058-1.png')
+  await button('回到出题').click()
+  await button('传给同学').click()
+  await check('先听，再还原')
+  await button('听题').click()
+  await check('拼回原来的鼓点')
+  for (const label of pattern) await button(label).click()
+  await button('核对鼓点').click()
+  await check('接住啦！')
+  await button('回到排练').click()
+  await check('听准最后两拍')
   await link('返回听辨').click()
   await check('听辨小课')
   await link(/琴键小课/).click()
@@ -195,8 +215,37 @@ async function checkStudio(page, button, link) {
   await home()
   await link(/模拟卷/).click()
   await check('乐理模拟卷')
+  // 固定示例卷的随机源，按真实按钮提交，确保第一道和弦题为带谱的 D-01。
+  await page.evaluate(() => { window.examRandom = Math.random; Math.random = () => 0.99999 })
   await button('开始模拟考').click()
+  await page.evaluate(() => { Math.random = window.examRandom; delete window.examRandom })
   await fits(page)
+  if (allLevels) {
+    for (let i = 0; i < 40; i++) {
+      await page.locator('.answer-option').nth(1).click()
+      if (i < 39) await button('下一题').click()
+    }
+    await button('交卷').click()
+    await check('模拟考成绩')
+    const original = await page.locator('.exam-score').textContent()
+    await button(/^和弦/).click()
+    await button('错题再练').click()
+    await page.getByText('大三和弦', { exact: true }).click()
+    await page.getByText(/原卷选择了「小三和弦」/).waitFor()
+    await fits(page)
+    await button('返回成绩').click()
+    await button('制作练习单').click()
+    await check('模考错题练习单')
+    const ready = page.waitForEvent('download')
+    await button('下载练习单').click()
+    const file = await ready
+    const contents = await readFile(await file.path(), 'utf8')
+    assert.match(contents, /谱例中的三和弦是什么/)
+    assert.match(contents, /data:image\/svg\+xml;base64,/)
+    assert.doesNotMatch(contents, /原卷选择|答案与解析|<script|wrongMarks/)
+    await button('返回模考成绩').click()
+    assert.equal(await page.locator('.exam-score').textContent(), original)
+  }
   assert.deepEqual(await page.evaluate(() => window.storageTouches), [])
   await button('重置试玩').click()
   await button('取消').click()
@@ -279,7 +328,7 @@ async function check(engine, width, height) {
     const result = allLevels ? await checkLevels(page) : '选关页'
     assert.deepEqual(await page.evaluate(() => window.storageTouches), [])
     assert.deepEqual(errors, [])
-    const flow = studio ? '听辨、节奏听写、琴键、隔天回顾、来信、换题、交付、答疑、纪念卡下载、报告、模考' : '订正、改编、WAV、换题'
+    const flow = studio ? '听辨、节奏听写、听鼓接力与题卡、琴键、隔天回顾、来信、换题、交付、答疑、纪念卡下载、报告、模考' : '订正、改编、WAV、换题'
     console.log('✓ ' + engine.name() + ' ' + width + 'px · 离线、' + flow + '、刷新重置、存储隔离、' + result)
   } finally {
     await browser.close()

@@ -1,30 +1,25 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Treasure } from './AtlasArt'
-import { THEORY_LEVELS } from './levels'
-import type { MockQuestion, MockResult } from './mock'
-import { MockNotation, mockPrimary, mockSecondary } from './MockParts'
+import type { MockResult } from './mock'
+import { mockPrimary, mockSecondary } from './MockParts'
+import { ChapterScores, MockCorrections, TopicScores } from './MockBreakdown'
+import { MockRound } from './MockRound'
+import { mockChapters, mockMistakes } from './mockStudy'
+import { Glyph } from './TheoryLayout'
 
-const LEVEL_TITLES = new Map(THEORY_LEVELS.map(level => [level.id, level.title]))
+const MockWorksheet = lazy(async () => ({ default: (await import('./WorksheetRoute')).MockWorksheet }))
 
-/**
- * 交卷后的成绩页：先给分数与错题（带重练入口），再看各知识点的详细统计。
- * 判分与统计口径全部来自 gradeMock 的结果，这里只做展示。
- */
 export function MockReview({
   saved,
   canResume,
   result,
-  paper,
-  answers,
   onRetry,
   onSave,
 }: {
   saved: boolean
   canResume: boolean
   result: MockResult
-  paper: MockQuestion[]
-  answers: (number | null)[]
   onRetry: () => void
   onSave: () => void
 }) {
@@ -32,7 +27,29 @@ export function MockReview({
   const retry = useRef<HTMLButtonElement>(null)
   const keep = useRef<HTMLButtonElement>(null)
   const [discard, setDiscard] = useState(false)
-  useEffect(() => { heading.current?.focus() }, [])
+  const [scope, setScope] = useState<string>()
+  const [view, setView] = useState<'result' | 'practice' | 'sheet'>('result')
+  const retake = useRef<HTMLButtonElement>(null)
+  const sheet = useRef<HTMLButtonElement>(null)
+  const returnTarget = useRef<'practice' | 'sheet' | null>(null)
+  const chapters = mockChapters(result)
+  const selected = chapters.find(chapter => chapter.id === scope)
+  const mistakes = mockMistakes(result, selected?.id)
+  function back() {
+    if (view !== 'result') returnTarget.current = view
+    setView('result')
+  }
+  useLayoutEffect(() => {
+    if (view !== 'result') return
+    if (!returnTarget.current) {
+      heading.current?.focus()
+      return
+    }
+    const control = returnTarget.current === 'practice' ? retake.current : sheet.current
+    control?.focus({ preventScroll: true })
+    control?.scrollIntoView?.({ block: 'center' })
+    returnTarget.current = null
+  }, [view])
   useEffect(() => {
     if (discard) keep.current?.focus()
   }, [discard])
@@ -42,7 +59,12 @@ export function MockReview({
   }
   const percent = result.total === 0 ? 0 : Math.round((result.correct / result.total) * 100)
   const missed = result.total - result.correct
-  const positionOf = new Map(paper.map((item, position) => [`${item.levelId}:${item.question.id}`, position]))
+  if (view === 'practice') return <MockRound source={mistakes} onBack={back} />
+  if (view === 'sheet') return (
+    <Suspense fallback={<p role="status">正在准备练习单…</p>}>
+      <MockWorksheet questions={mistakes} chapter={selected?.id} onBack={back} saved={saved} />
+    </Suspense>
+  )
 
   return (
     <div className="exam-result grid gap-4">
@@ -70,9 +92,30 @@ export function MockReview({
         </div>
       </section>
 
+      <section className="exam-board" aria-labelledby="chapter-scores">
+        <ChapterScores chapters={chapters} selected={scope} select={setScope} />
+        <div className="exam-scope">
+          <p aria-live="polite">
+            <strong>{selected?.name ?? '全卷'} · {mistakes.length ? `错 ${mistakes.length} 题` : '全部答对'}</strong>
+            <span>{mistakes.length ? '点选章节，只练本章错题。再练不改原卷成绩。' :
+              selected && missed ? '可以选其他章节，或返回全部章节。' : '这份卷子没有错题。'}</span>
+          </p>
+          {mistakes.length > 0 && (
+            <div>
+              <button ref={retake} type="button" className={mockPrimary} onClick={() => setView('practice')}>
+                <Glyph name="play" size={15} />错题再练
+              </button>
+              <button ref={sheet} type="button" className={mockSecondary} onClick={() => setView('sheet')}>
+                <Glyph name="paper" size={16} />制作练习单
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
+
       <div className="grid grid-cols-2 gap-2">
         <button type="button" ref={retry} onClick={() => saved ? onRetry() : setDiscard(true)}
-          aria-expanded={saved ? undefined : discard} className={mockPrimary}>
+          aria-expanded={saved ? undefined : discard} className={missed ? mockSecondary : mockPrimary}>
           再考一次
         </button>
         <Link to="/" className={mockSecondary}>
@@ -94,69 +137,8 @@ export function MockReview({
         </section>
       )}
 
-      <section aria-labelledby="mock-wrong-title">
-        <h2 id="mock-wrong-title" className="text-heading font-semibold">
-          错题清单
-        </h2>
-        {result.wrong.length === 0 ? (
-          <p className="mt-2 rounded-card border border-blue/40 bg-primary/10 p-4 text-body text-blue">
-            全部答对了！可以直接再考一次，看看能不能稳住。
-          </p>
-        ) : (
-          <>
-            <p className="mt-1 text-caption text-muted">共 {result.wrong.length} 道，先看错在哪里，再回对应知识点重练。</p>
-            <ol className="mt-3 grid gap-3 md:grid-cols-2">
-              {result.wrong.map(({ levelId, question }) => {
-                const position = positionOf.get(`${levelId}:${question.id}`)
-                const chosen = position === undefined ? null : answers[position]
-                return (
-                  <li key={`${levelId}:${question.id}`} className="correction">
-                    <p className="text-caption text-muted">{LEVEL_TITLES.get(levelId) ?? levelId}</p>
-                    <h3 className="mt-1 text-body font-semibold leading-relaxed">{question.prompt}</h3>
-                    {question.image ? <MockNotation image={question.image} /> : null}
-                    <p className="mt-2 text-body text-blue">正确答案：{question.options[question.answer]}</p>
-                    {chosen != null && (
-                      <p className="mt-1 text-body text-muted">你的答案：{question.options[chosen]}</p>
-                    )}
-                    <p className="mt-1 text-body leading-relaxed text-muted">{question.explanation}</p>
-                    <Link
-                      to={`/theory/${levelId}`}
-                      className="mt-2 inline-flex min-h-11 items-center text-body text-blue hover:underline"
-                    >
-                      去练这个知识点
-                    </Link>
-                  </li>
-                )
-              })}
-            </ol>
-          </>
-        )}
-      </section>
-
-      <section aria-labelledby="mock-topics-title">
-        <h2 id="mock-topics-title" className="text-heading font-semibold">
-          各知识点答对题数
-        </h2>
-        <p className="mt-1 text-caption text-muted">
-          标有「待复习」的知识点有错题。
-        </p>
-        <dl className="mt-3 grid gap-x-6 sm:grid-cols-2">
-          {result.topics.map(topic => {
-            const missedHere = topic.correct < topic.total
-            return (
-              <div
-                key={topic.knowledgePoint}
-                className="flex items-center justify-between gap-3 border-b border-line py-2 text-body"
-              >
-                <dt className={missedHere ? 'text-ink' : 'text-muted'}>{topic.knowledgePoint}</dt>
-                <dd className={`shrink-0 font-semibold ${missedHere ? 'text-blue' : 'text-muted'}`}>
-                  {missedHere && <span className="topic-revisit">待复习</span>}{topic.correct}/{topic.total}
-                </dd>
-              </div>
-            )
-          })}
-        </dl>
-      </section>
+      <MockCorrections mistakes={mistakes} chapter={selected?.name} />
+      <TopicScores topics={selected?.topics ?? result.topics} />
     </div>
   )
 }

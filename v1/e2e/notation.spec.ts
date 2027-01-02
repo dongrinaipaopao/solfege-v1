@@ -144,6 +144,7 @@ test('模拟卷断图可跳过和重试，键盘不会在看不到图时修改�
     const draft = JSON.parse(sessionStorage.getItem(key)!)
     draft.index = draft.paper.findIndex((item: any) => item.levelId === 'theory-interval-01')
     draft.paper[draft.index].question.id = 'q1'
+    draft.revisions[draft.index] = 'fixture-old-revision'
     delete draft.orders
     sessionStorage.setItem(key, JSON.stringify(draft))
   }, exam)
@@ -161,7 +162,19 @@ test('模拟卷断图可跳过和重试，键盘不会在看不到图时修改�
   await btn(page, forward ? '上一题' : '下一题').click()
   await expect.poll(index).toBe(here)
   await expect(btn(page, '重载谱例')).toBeVisible()
-  expect(await saved(page)).toEqual(before)
+  // 造题夹具替换了题号：一次真实翻题会同步该空白题的版本指纹。
+  // 除这一个预期变化外，原始存档（包括其他答案、题号及指纹）必须完全相同。
+  const after = await saved(page)
+  const beforeSession = JSON.parse(before[1])
+  const afterSession = JSON.parse(after[1])
+  const beforeDraft = JSON.parse(beforeSession[exam])
+  const afterDraft = JSON.parse(afterSession[exam])
+  expect(afterDraft.revisions[here]).not.toBe('fixture-old-revision')
+  expect(afterDraft.revisions[here]).toMatch(/^[0-9a-f]+$/)
+  beforeDraft.revisions[here] = afterDraft.revisions[here]
+  beforeSession[exam] = JSON.stringify(beforeDraft)
+  expect(afterSession).toEqual(beforeSession)
+  expect(after[0]).toBe(before[0])
   await page.unroute('**/theory/' + file)
   await btn(page, '重载谱例').click()
   await expect(picks(page).first()).toBeEnabled()

@@ -86,9 +86,9 @@ export default defineConfig({
       if (!dir) return
       const files = {}
       for (const file of readdirSync(dir, { recursive: true }).sort()) {
-        if (file === 'index.html' || file === 'sw.js') continue
+        if (file === 'sw.js') continue
         if (!/\.(html|js|css|png|webp|svg|webmanifest)$/.test(file)) continue
-        const path = '/' + file.replaceAll('\\', '/')
+        const path = file === 'index.html' ? '/' : '/' + file.replaceAll('\\', '/')
         files[path] = createHash('sha256').update(readFileSync(resolve(dir, file))).digest('base64')
       }
       const source = readFileSync(new URL('./public/sw.js', import.meta.url), 'utf8')

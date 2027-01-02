@@ -2,17 +2,17 @@
 const CACHE = 'solfege-v1'
 const FILES = /* build-files */ {}
 const CHUNKS = new Set(Object.keys(FILES).filter(path => /^\/assets\/[\w.-]+\.(js|css)$/.test(path)))
-const STATIC = Object.keys(FILES).filter(path => !CHUNKS.has(path))
+const STATIC = Object.keys(FILES).filter(path => path !== '/' && !CHUNKS.has(path))
 const VERSION = 'X-Solfege-Revision'
 const matchOptions = { ignoreVary: true, ignoreSearch: true }
 
 function usable(path, response) {
   if (response?.status !== 200) return false
   const html = response.headers.get('content-type')?.toLowerCase().includes('text/html')
-  return path.endsWith('.html') ? html : !html
+  return path === '/' || path.endsWith('.html') ? html : !html
 }
 
-// 只在首次入库或从旧缓存迁移时读取正文。验证失败不能覆盖上一份可用文件。
+// 首次入库、从旧缓存迁移或学习者主动核对时读正文。先验证再替换。
 async function checked(path, response) {
   if (!usable(path, response)) return
   const expected = FILES[path]
@@ -30,23 +30,31 @@ async function checked(path, response) {
   return new Response(bytes, { headers })
 }
 
-async function available(cache, path) {
+async function available(cache, path, audit = false) {
   const stored = await cache.match(path, matchOptions)
   if (!usable(path, stored)) return
   const version = stored.headers.get(VERSION)
   // 老标签页仍可能需要上次构建的带哈希分包。
-  if (!FILES[path] || version === FILES[path]) return stored
+  if (!FILES[path]) return stored
+  if (version === FILES[path]) {
+    if (!audit) return stored
+    const verified = await checked(path, stored)
+    // 错误正文即使沿用了版本标记也不能继续作为有效缓存。
+    if (!verified && path !== '/') await cache.delete(path, matchOptions)
+    return verified
+  }
   if (version) return
   const migrated = await checked(path, stored)
   if (migrated) await cache.put(path, migrated.clone())
   return migrated
 }
 
-async function fill(cache, path) {
-  if (await available(cache, path)) return
+async function fill(cache, path, audit = false) {
+  if (await available(cache, path, audit)) return false
   const response = await checked(path, await fetch(path, { cache: 'no-cache' }))
   if (!response) throw new Error('资源不可用 ' + path)
   await cache.put(path, response)
+  return true
 }
 
 self.addEventListener('install', event => {
@@ -63,39 +71,68 @@ self.addEventListener('activate', event => {
   event.waitUntil(self.clients.claim())
 })
 
+function group(path) {
+  if (path.startsWith('/theory/')) return 'scores'
+  if (path.startsWith('/legacy/') || path === '/pelagia.html') return 'music'
+  if (/^\/(atlas|ocean|studio)\//.test(path)) return 'art'
+  return 'app'
+}
+
+// 手动检查会重读独立页面和大图，限制同时解码的文件数。
+async function inspect(cache, paths, audit) {
+  let cursor = 0
+  let repaired = 0
+  const files = {}
+  async function next() {
+    while (cursor < paths.length) {
+      const path = paths[cursor++]
+      const counts = files[group(path)] ??= { ready: 0, total: 0 }
+      counts.total++
+      try {
+        if (await fill(cache, path, audit)) repaired++
+        counts.ready++
+      } catch { /* 单个资源失败仍核对其他文件 */ }
+    }
+  }
+  await Promise.all(Array.from({ length: audit ? 6 : 16 }, next))
+  return { files, repaired }
+}
+
 /** 先备齐所有分包，再切换断网入口。更新中断时仍能打开上次完整的版本。 */
-async function prepare(urls) {
+async function prepare(urls, audit) {
+  const different = { cached: false, reason: 'edition' }
   const chunks = urls.map(url => new URL(url))
   if (!chunks.length || chunks.length !== CHUNKS.size || !chunks.every(url => url.origin === self.location.origin &&
-    CHUNKS.has(url.pathname) && !url.search && !url.hash)) return false
+    CHUNKS.has(url.pathname) && !url.search && !url.hash)) return different
   const paths = chunks.map(url => url.pathname)
-  if (new Set(paths).size !== CHUNKS.size) return false
+  if (new Set(paths).size !== CHUNKS.size) return different
   const cache = await caches.open(CACHE)
-  const matches = async page => {
-    if (!page?.ok) return false
-    const manifest = (await page.text()).match(/<meta\s+name=["']offline-chunks["']\s+content=["']([^"']+)["']/i)
-    return manifest?.[1].trim().split(/\s+/).join(' ') === paths.join(' ')
+  // 入口很小，始终核对正文，避免只剩清单却没有可执行脚本的残页。
+  let page = await available(cache, '/', true)
+  const current = Boolean(page)
+  if (!page) {
+    try { page = await checked('/', await fetch('/', { cache: 'no-cache' })) }
+    catch { /* 入口缺失也要逐项报告其余文件 */ }
   }
-  const current = await matches(await cache.match('/', matchOptions))
-  let page
-  if (!current) {
-    page = await fetch('/', { cache: 'no-cache' })
-    if (!await matches(page.clone())) return false
+  if (page) {
+    const manifest = (await page.clone().text()).match(/<meta\s+name=["']offline-chunks["']\s+content=["']([^"']+)["']/i)
+    if (manifest?.[1].trim().split(/\s+/).join(' ') !== paths.join(' ')) return different
   }
-  const results = await Promise.allSettled([...STATIC, ...paths].map(path => fill(cache, path)))
-  if (results.some(result => result.status === 'rejected')) return false
-  if (page) await cache.put('/', page)
-  return true
+  const { files, repaired } = await inspect(cache, [...STATIC, ...paths], audit)
+  const cached = Boolean(page) && Object.values(files).every(counts => counts.ready === counts.total)
+  if (cached && !current) await cache.put('/', page)
+  files.app.total++
+  if (current || cached) files.app.ready++
+  return { cached, files, repaired: repaired + Number(cached && !current) }
 }
 
 self.addEventListener('message', event => {
   const data = event.data
-  // 老标签页仍可发 cache-urls。新页面不能让尚未换下的旧 SW 提前改写离线入口。
+  // 兼容老标签页的 cache-urls 和只读取 cached 的调用方。
   if (!data || !['cache-urls', 'verify-offline'].includes(data.type) || !Array.isArray(data.urls)) return
-  const reply = event.ports[0]
-  event.waitUntil(prepare(data.urls)
-    .then(cached => reply?.postMessage({ cached }))
-    .catch(() => reply?.postMessage({ cached: false })))
+  const reply = result => event.ports[0]?.postMessage({ protocol: 2, ...result })
+  event.waitUntil(prepare(data.urls, data.audit === true)
+    .then(reply, () => reply({ cached: false })))
 })
 
 async function offlinePage() {
@@ -139,7 +176,7 @@ self.addEventListener('fetch', event => {
   // Pages 会把静态 HTML 跳转到短地址。两种网址都要打开同一份独立页面。
   const path = url.pathname === '/legacy/' ? '/legacy/index.html'
     : url.pathname === '/pelagia' ? '/pelagia.html' : url.pathname
-  if (FILES[path] || path.startsWith('/assets/')) {
+  if (path !== '/' && (FILES[path] || path.startsWith('/assets/'))) {
     event.respondWith(resource(path, request))
   } else if (request.mode === 'navigate') {
     event.respondWith(fetch(request).then(response =>

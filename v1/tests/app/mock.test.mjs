@@ -90,6 +90,35 @@ test('草稿：写进去能读回来，并保留当前题号', () => {
   )
 })
 
+test('模考题库修订：仅清除改变题面的旧作答，待保存成绩不能按新题重算', () => {
+  const paper = drawMock(() => 0)
+  const answers = paper.map(item => item.question.answer)
+  const old = paper.map(({ levelId, question }, i) => ({
+    levelId, question: i === 3 ? { ...question, prompt: '旧版题干' }
+      : i === 12 ? { ...question, options: [...question.options].reverse() }
+      : i === 22 ? { ...question, answer: (question.answer + 1) % question.options.length }
+      : i === 30 ? { ...question, image: 'old-score.svg' } : question,
+  }))
+  assert.equal(saveMockDraft({ paper: old, answers, index: 39, pendingSave: true }), true)
+  const before = sessionStorage.getItem(MOCK_DRAFT_KEY)
+  const draft = loadMockDraft()
+  const changed = [3, 12, 22, 30]
+  assert.equal(draft.recheck, changed.length)
+  assert.equal(draft.index, changed[0])
+  assert.equal(draft.pendingSave, undefined)
+  assert.deepEqual(draft.answers, answers.map((answer, i) => changed.includes(i) ? null : answer))
+  assert.deepEqual(draft.paper, paper, '只使用当前可信题库')
+  assert.equal(sessionStorage.getItem(MOCK_DRAFT_KEY), before, '只读恢复不覆盖原始草稿')
+  assert.equal(gradeMock(draft.paper, draft.answers), null, '未重答不得交卷')
+  assert.equal(saveMockDraft({ ...draft, answers, index: 39, pendingSave: true }), true)
+  assert.equal(loadMockDraft().pendingSave, true)
+  assert.equal(loadMockDraft().recheck, undefined)
+  const legacy = JSON.parse(sessionStorage.getItem(MOCK_DRAFT_KEY))
+  delete legacy.revisions
+  sessionStorage.setItem(MOCK_DRAFT_KEY, JSON.stringify(legacy))
+  assert.deepEqual(loadMockDraft().answers, answers, '旧草稿继续兼容')
+})
+
 test('草稿：残缺、越界、无来源的题一律丢弃', () => {
   const paper = drawMock(() => 0)
   const answers = paper.map(() => null)

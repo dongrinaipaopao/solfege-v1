@@ -151,8 +151,8 @@ header a{font-size:13px;gap:4px}.copy{padding-inline:5%}.lead{font-size:15px;let
         </div>
       </div>
       <figure class="screens" aria-label="点击画面放大">
-        <button type="button" class="pc" aria-haspopup="dialog"><img src="界面预览/room-1366.png" alt="放大我的琴房电脑画面"></button>
-        <button type="button" class="mobile" aria-haspopup="dialog"><img src="界面预览/room-390.png" alt="放大我的琴房手机画面"></button>
+        <button type="button" class="pc" aria-haspopup="dialog"><img src="界面预览/room-1366.__SHOT_EXT__" alt="放大我的琴房电脑画面"></button>
+        <button type="button" class="mobile" aria-haspopup="dialog"><img src="界面预览/room-390.__SHOT_EXT__" alt="放大我的琴房手机画面"></button>
       </figure>
       <div class="bottom">
         <div class="modes" role="group" aria-label="画面尺寸">
@@ -174,6 +174,7 @@ header a{font-size:13px;gap:4px}.copy{padding-inline:5%}.lead{font-size:15px;let
 const pages = [
   ['room','我的琴房','第一天开门','从窗边的小琴房起步。看看今天来的学员，挑一堂课，准备开课吧。'],
   ['home','今日一练','今天从哪儿开始？','首页会推荐一关。先做今日一练，再到琴房看看，符合今天课表的成绩可以直接用来交付。'],
+  ['offline-pack','离线练习包','出门前检查一次','在完整本地版点首页的离线状态，逐项核对入口、谱例、视唱练耳和插图。缺文件时保持联网，点「检查并补齐」。'],
   ['finder','查找知识点','想练哪一关？','输入“三和弦”或关卡编号，再按练习进度筛选。看过概念卡，可以回到刚刚找到的那一页。'],
   ['lesson','概念卡','先看谱，再做题','每关用一张卡讲清一个知识点。找出谱例里的线索，再试五道题。'],
   ['reader','放大看谱','看清每一个音','在谱上放大一处，用下面的全图定位要看的小节。关掉大图，回到刚才那道题。'],
@@ -185,6 +186,11 @@ const pages = [
   ['listen-round','听辨小课','闭上眼睛听','先听完整段，再选 A 或 B。拿不准时可以慢放。听辨不录音，也不改变关卡成绩。'],
   ['keys','琴键小课','少了一个音','在键盘上补出三和弦的三音。可以反复听目标和自己的选择，再对着五线谱看看两个音之间隔了几步。'],
   ['rehearsal','节奏排练','给休止留位置','和小满一起补全三拍子。试试先停半拍再敲，点「对照听」，比较示范和自己排的小节。'],
+  ['relay','听鼓接力','我出题，你来听','选一个拍号，给两小节填上鼓点。可以把手机交给同学，自己一个人也能请小满出题。'],
+  ['relay-invite','分享题码','给同学的题卡','下载带有五位题码和玩法的图片。对方打开同一版的「听鼓接力」，输入数字就能听题。'],
+  ['relay-check','对照听','差在哪一拍？','先听原题，再听自己排的小节。改对以后还可以听第一稿，找出漏掉的那一下。'],
+  ['mock-study','模考复盘','哪一章最值得再练？','交卷后看每章的答对题数。选中和弦，就能只练这章的错题，或选题下载练习单。画面使用示例答卷。'],
+  ['mock-retry','错题再练','换一道题再试试','先按原题核对自己的想法，再听知识点示范。全部答对后可以换一道题检验，原卷分数不变。'],
   ['sheet','练习单','带一页谱子回家','在错题本勾选想练的题，打印或下载成独立文件。默认只带题目，需要时可另附答案和解析。'],
   ['revisit','隔天回顾','昨天会了，今天呢？','订正过的题，隔天先试着自己答。回想不起来，再去看解析或听示范。'],
   ['letter','小汐来信','有一封信等你拆','订正大小三和弦的特定错题后，小汐会请你给渡轮配乐。想继续练习也可以先跳过。'],
@@ -210,7 +216,7 @@ function move(target) {
   get('#desc').textContent = text
   for (const [key, width] of [['pc',1366],['mobile',390]]) {
     const img = get('.'+key+' img')
-    img.src = '界面预览/'+file+'-'+width+'.png'
+    img.src = '界面预览/'+file+'-'+width+'.__SHOT_EXT__'
     img.alt = '放大'+section+sizes[key]+'画面'
   }
 }

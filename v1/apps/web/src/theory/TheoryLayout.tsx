@@ -1,6 +1,8 @@
 import { Link, Outlet, useLocation } from 'react-router-dom'
+import { OfflinePack } from './OfflinePack'
 import { ChapterSession } from './ChapterSession'
-import { lastMockScore, MOCK_TOTAL } from './mock'
+import { useSyncExternalStore } from 'react'
+import { mockEntry } from './mock'
 
 const shapes = {
   search: 'M18 10.5a7.5 7.5 0 1 1-15 0 7.5 7.5 0 1 1 15 0ZM16 16l5.5 5.5',
@@ -43,11 +45,19 @@ const links = [
   ['/theory/report', 'chart', '学习报告', '报告'],
 ] as const
 
+function onScore(notify: () => void) {
+  window.addEventListener('storage', notify)
+  window.addEventListener('pageshow', notify)
+  return () => {
+    window.removeEventListener('storage', notify)
+    window.removeEventListener('pageshow', notify)
+  }
+}
+
 export function TheoryLayout() {
   const { pathname } = useLocation()
   const home = pathname === '/' || pathname === '/theory'
-  const score = home ? lastMockScore() : null
-  const mockResult = score === null ? '' : `上次模拟考 ${score}/${MOCK_TOTAL}`
+  const mockResult = useSyncExternalStore(onScore, () => home ? mockEntry().summary : '')
 
   if (pathname.replace(/\/$/, '') === '/theory/room') {
     return <div className="sea sea-studio"><Outlet /></div>
@@ -57,11 +67,14 @@ export function TheoryLayout() {
     <div className="sea atlas">
       <header className="sea-header">
         <div className="sea-bar sea-width">
-          <Link to="/" className="sea-brand">
-            <span className="sea-mark" aria-hidden="true" />
-            乐理闯关
-            <span className="edition">艺考版</span>
-          </Link>
+          <div className="sea-identity">
+            <Link to="/" className="sea-brand">
+              <span className="sea-mark" aria-hidden="true" />
+              乐理闯关
+              <span className="edition">艺考版</span>
+            </Link>
+            {home && <OfflinePack />}
+          </div>
           <nav aria-label="学习导航" className="sea-nav">
             {links.map(([to, icon, name, short]) => (
               <Link key={to} to={to} aria-current={(to === '/' ? home : pathname === to) ? 'page' : undefined}

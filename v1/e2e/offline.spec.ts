@@ -1,6 +1,8 @@
+import AxeBuilder from '@axe-core/playwright'
 import { expect, test as base, type BrowserContext, type Page, type Route } from '@playwright/test'
 import { readFile } from 'node:fs/promises'
 import { build, preview } from 'vite'
+import { THEORY_LEVELS } from '../apps/web/src/theory/levels'
 import { correctTriad, missTriad } from './triads'
 
 // 默认的 5174 开发服务不注册 SW。仅本组使用生产包和独立的本机端口。
@@ -18,6 +20,15 @@ const test = base.extend<{}, { productionURL: string }>({
         name: 'pages-html-redirects',
         configurePreviewServer(server) {
           server.middlewares.use((req, res, next) => {
+            if (req.url === '/previous-worker.js') {
+              // 上一版只回传 cached，新页面的分包清单会被它拒绝。
+              res.writeHead(200, { 'content-type': 'text/javascript' }).end(`
+                self.addEventListener('install', e => e.waitUntil(self.skipWaiting()))
+                self.addEventListener('activate', e => e.waitUntil(self.clients.claim()))
+                self.addEventListener('message', e => e.ports[0]?.postMessage({ cached: false }))
+              `)
+              return
+            }
             const target = redirects.get(req.url ?? '')
             if (target) {
               res.writeHead(308, { Location: target }).end()
@@ -95,6 +106,8 @@ async function visitOffline(page: Page, context: BrowserContext) {
   await context.setOffline(true)
   const response = await page.reload()
   expect(response?.fromServiceWorker()).toBe(true)
+  // 重载后也会核对一遍。等这一轮完成再模拟资源损坏，避免初始补包抢在故障注入前修好文件。
+  await expect(page.getByRole('button', { name: '离线练习包，可离线' })).toBeVisible({ timeout: 15_000 })
 }
 
 test('离线重载首页后可进入知识点树并显示音程题谱例', async ({ page, context }) => {
@@ -267,6 +280,30 @@ test('离线从未打开的节奏排练可直接进入，重载后读谱、对�
   await expect(page.getByRole('alert')).toHaveCount(0)
 })
 
+test('断网首次听鼓接力，可生成题卡、重新打开题码听题，保留原来的排练和存档', async ({ page, context }) => {
+  await visitOffline(page, context)
+  await page.goto('/theory/room/rehearsal')
+  const before = await page.evaluate(() => [JSON.stringify(localStorage), JSON.stringify(sessionStorage)])
+  const tap = async (...labels: (string | RegExp)[]) => {
+    for (const name of labels) await page.getByRole('button', { name, exact: typeof name === 'string' }).tap()
+  }
+  await tap('听鼓接力', /^先停再敲/, /^敲一下/, /^均分两下/, /^均分两下/, '分享题码')
+  const code = await page.getByRole('textbox', { name: '本题题码' }).inputValue()
+  await tap('生成题卡')
+  await expect(page.getByRole('link', { name: '保存题卡' })).toBeVisible()
+  await page.reload()
+  await tap('听鼓接力', '输入题码')
+  await page.getByRole('textbox', { name: '五位题码' }).fill(code)
+  await tap('打开题目', '听题')
+  await expect(page.getByRole('heading', { name: '拼回原来的鼓点' })).toBeVisible({ timeout: 7500 })
+  await tap(/^先停再敲/, /^敲一下/, /^均分两下/, /^均分两下/, '核对鼓点')
+  await expect(page.getByRole('status')).toContainText('一次排对')
+  await tap('回到出题', '回到排练')
+  await expect(page.getByRole('heading', { name: '补上第二拍' })).toBeVisible()
+  expect(await page.evaluate(() => [JSON.stringify(localStorage), JSON.stringify(sessionStorage)])).toEqual(before)
+  await expect(page.getByRole('alert')).toHaveCount(0)
+})
+
 test('断网首次打开琴键小课，按键、确认和分解试听都能使用', async ({ page, context }) => {
   await visitOffline(page, context)
   await page.goto('/theory/room')
@@ -323,6 +360,11 @@ test('模拟手机经普通 HTTP 打开电脑端软件包，重复恢复同一�
   })
   await page.goto(origin + '/theory/report')
   expect(await page.evaluate(() => [isSecureContext, typeof crypto.subtle])).toEqual([false, 'undefined'])
+  await page.getByRole('button', { name: '离线练习包' }).click()
+  const pack = page.getByRole('dialog', { name: '离线练习包' })
+  await expect(pack).toContainText('两台设备连入同一网络')
+  await expect(pack.getByRole('button', { name: '重新检查' })).toHaveCount(0)
+  await pack.getByRole('button', { name: '关闭离线练习包' }).click()
   const file = {
     name: 'backup.json', mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify({
@@ -469,4 +511,117 @@ test('前一版没有校验标记，升级中断仍能进原视唱页，不影�
   await page.goto('/legacy/')
   await expect(page).not.toHaveTitle(/保留旧版/)
   await expect(page.locator('.tabs.ready')).toBeVisible()
+})
+
+test('离线练习包重读有标记的正文，指出错谱并在报告中原地补齐', async ({ page, context }) => {
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto('/')
+  const button = page.getByRole('button', { name: '离线练习包，可离线' })
+  await button.click()
+  const dialog = page.getByRole('dialog', { name: '离线练习包' })
+  await expect(dialog.getByRole('definition')).toHaveCount(4)
+  await expect(dialog).toContainText('可以断网练习了')
+  const scan = await new AxeBuilder({ page }).analyze()
+  expect(scan.violations.map(item => item.id)).toEqual([])
+  await context.setOffline(true)
+  await page.evaluate(async () => {
+    const cache = await caches.open('solfege-v1')
+    const path = '/theory/interval-third.svg'
+    const original = await cache.match(path, { ignoreVary: true })
+    if (!original?.headers.has('X-Solfege-Revision')) throw Error('测试谱例未缓存')
+    await cache.put(path, new Response('旧文件内容', { headers: original.headers }))
+  })
+  await dialog.getByRole('button', { name: '重新检查' }).click()
+  await expect(dialog.locator('dl > div', { hasText: '乐理谱例' })).toContainText('还缺 1 份')
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('button', { name: '离线练习包，待补齐' })).toBeFocused()
+  await page.getByRole('button', { name: '关闭离线提示' }).click()
+  await page.getByRole('link', { name: '查看学习报告' }).click()
+  await page.getByRole('button', { name: '离线练习包' }).click()
+  await context.setOffline(false)
+  await dialog.getByRole('button', { name: '检查并补齐' }).click()
+  await expect(dialog).toContainText('已补齐 1 份文件')
+  await dialog.getByRole('button', { name: '关闭离线练习包' }).click()
+  await context.setOffline(true)
+  await page.goto('/theory/theory-interval-01')
+  await page.getByRole('button', { name: /开始 5 题/ }).click()
+  await page.getByRole('img', { name: '谱例' }).evaluate((img: HTMLImageElement) => img.decode())
+})
+
+test('从上一版离线服务切换时不闪失败提示，不刷新正在练习的页面', async ({ page, context }) => {
+  await page.route('**/before-update', route => route.fulfill({ contentType: 'text/html', body: '<title>旧版</title>' }))
+  await page.goto('/before-update')
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.register('/previous-worker.js')
+    await navigator.serviceWorker.ready
+  })
+  await page.waitForFunction(() => navigator.serviceWorker.controller?.scriptURL.endsWith('/previous-worker.js'))
+  await page.addInitScript(() => {
+    sessionStorage.navigations = String(Number(sessionStorage.navigations ?? 0) + 1)
+    new MutationObserver(() => {
+      if (document.querySelector('.offline-notice button')) sessionStorage.flashedFailure = 'yes'
+    }).observe(document, { childList: true, subtree: true })
+  })
+  await page.goto('/')
+  await expect(page.getByRole('button', { name: '离线练习包，可离线' })).toBeVisible({ timeout: 15_000 })
+  expect(await page.evaluate(() => [
+    navigator.serviceWorker.controller?.scriptURL.endsWith('/sw.js'),
+    sessionStorage.navigations, sessionStorage.getItem('flashedFailure'),
+  ])).toEqual([true, '1', null])
+  await context.setOffline(true)
+  await page.goto('/theory/mock')
+  await expect(page.getByRole('button', { name: '开始模拟考' })).toBeVisible()
+})
+
+test('离线入口即使仍带完整清单，正文缺少脚本也需要补齐', async ({ page, context }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: '离线练习包，可离线' }).click()
+  const dialog = page.getByRole('dialog', { name: '离线练习包' })
+  await page.evaluate(async () => {
+    const cache = await caches.open('solfege-v1')
+    const entry = await cache.match('/', { ignoreVary: true })
+    const html = (await entry!.text()).replace(/<script [^>]*><\/script>/g, '')
+    if (html.includes('<script ') || !html.includes('offline-chunks')) throw Error('入口模拟失败')
+    await cache.put('/', new Response(html, { headers: entry!.headers }))
+  })
+  await context.setOffline(true)
+  await dialog.getByRole('button', { name: '重新检查' }).click()
+  await expect(dialog.locator('dl > div', { hasText: '首页与练习功能' })).toContainText('还缺 1 份')
+  await context.setOffline(false)
+  await dialog.getByRole('button', { name: '检查并补齐' }).click()
+  await expect(dialog).toContainText('已补齐 1 份文件')
+  await context.setOffline(true)
+  await page.reload()
+  await expect(page.getByRole('link', { name: /开始今日一练/ })).toBeVisible()
+})
+
+test('只在首页联网，离线交卷后可练错题、换题、重载回看并下载带谱练习单', async ({ page, context }) => {
+  await visitOffline(page, context)
+  const draft = {
+    paper: THEORY_LEVELS.map(l => ({ levelId: l.id, question: { id: l.questions[0].id } })),
+    answers: THEORY_LEVELS.map(l => l.id === 'theory-chord-01' ? 1 : l.questions[0].answer),
+    index: 0,
+  }
+  await page.evaluate(paper => sessionStorage.setItem('solfege.theory.mock.draft.v1', JSON.stringify(paper)), draft)
+  await page.goto('/theory/mock')
+  const button = (name: string | RegExp) => page.getByRole('button', { name, exact: typeof name === 'string' })
+  await button('交卷').click()
+  await button('错题再练').click()
+  await page.getByText('大三和弦', { exact: true }).click()
+  await button('看本轮小结').click()
+  await button('换题巩固').click()
+  await expect(page.getByRole('heading', { level: 1 })).not.toHaveText('谱例中的三和弦是什么？')
+  await page.reload()
+  await button(/回顾上次模考/).click()
+  await page.getByText('查看解析', { exact: true }).click()
+  await expect(page.getByText('你的答案：小三和弦')).toBeVisible()
+  await button('制作练习单').click()
+  const task = page.waitForEvent('download')
+  await button('下载练习单').click()
+  const file = await task
+  const html = await readFile(await file.path(), 'utf8')
+  expect(html).toContain('data:image/svg+xml;base64,')
+  expect(html).not.toMatch(/<script|正确答案|答案与解析|你的答案|wrongMarks/)
+  await button('返回模考成绩').click()
+  await expect(page.getByText('得分 39/40')).toBeVisible()
 })

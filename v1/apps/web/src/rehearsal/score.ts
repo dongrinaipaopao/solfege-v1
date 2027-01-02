@@ -150,15 +150,15 @@ export function checkBar(task: Bar, state: Draft): Draft {
   return { ...state, done: true }
 }
 
-export function feedback(task: Bar, state: Draft) {
+export function feedback(task: Bar, state: Draft, label = position) {
   if (state.done) return task.takeaway
   if (state.difference) {
     const { index, slot, extra } = state.difference
     const when = width(task) === 3 ? '第 ' + (slot + 1) + ' 格' : slot ? '后半拍' : '前半拍'
-    return position(task, index) + '的' + when + (extra ? '多敲了一下。' : '漏敲了一下。')
+    return label(task, index) + '的' + when + (extra ? '多敲了一下。' : '漏敲了一下。')
   }
   if (complete(state.line)) return '排满了。试听或核对吧。'
-  return '选一张节奏卡，放进' + position(task, state.index) + '。'
+  return '选一张节奏卡，放进' + label(task, state.index) + '。'
 }
 
 export function result(state: Draft) {
