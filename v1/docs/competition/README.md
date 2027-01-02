@@ -53,6 +53,7 @@ cd v1 && npm run build && npm run preview -- --host 127.0.0.1 --port 4173 --stri
 
 - 从[手机主菜单](screenshots/home-390.png)查看[全部 40 关](screenshots/theory-home.png)，进入[音程概念卡](../../tests/screenshots/theory-score-concept.png)和[谱例题](screenshots/theory-score-question.png)。演示[自编题导入后按章归类](../../tests/screenshots/theory-list-imported.png)。
 - 展示[电脑琴房](../../tests/screenshots/studio-1366.png)或[手机琴房](../../tests/screenshots/studio-390.png)，从学员订单进入备课。答对 4/5 后可[回店交付](../../../docs/art/ref/s3-delivery.png)，也可[预览其他房型](../../../docs/art/ref/s3-preview.png)。
+- 两人演示可以从「我的琴房 → 节奏排练 → 听鼓接力」进入。[排两小节](../../../docs/screens/relay-1366.jpg)，点「传给同学」，让另一位同学听完再填。异地可[分享题卡](../../../docs/screens/relay-invite-390.jpg)。不联网、不记分。
 - 在[错题本](../../tests/screenshots/theory-review.png)订正，再到[手机报告](screenshots/theory-report.png)查看七天练习情况。模拟卷可以展示[开考](../../tests/screenshots/theory-mock-intro.png)、[选答](screenshots/theory-mock-quiz.png)和[交卷复盘](../../../docs/screens/mock-study-1366.jpg)与[按章重练](../../../docs/screens/mock-retry-390.jpg)。
 - [手机视唱](../../tests/screenshots/ear-practice-390.png)可以先听整条。跟随符头上的蓝色光圈和唱名练习，试听无需麦克风。
 

@@ -162,6 +162,23 @@ async function capture(width, height) {
   await button(/^均分两下/).click()
   await button(/^先停再敲/).click()
   await shot('rehearsal')
+  if (gallery) {
+    await button('听鼓接力').click()
+    const one = /^敲一下/, pair = /^均分两下/, late = /^先停再敲/
+    for (const name of ['3/4', one, pair, late, pair, one, one]) await button(name).click()
+    await shot('relay')
+    await button('分享题码').click()
+    await button('生成题卡').click()
+    await link('保存题卡').waitFor()
+    await shot('relay-invite')
+    await button('回到出题').click()
+    await button('传给同学').click()
+    await button('听题').click()
+    await button(pair).waitFor()
+    for (const name of [one, pair, late, one, one, one, '核对鼓点']) await button(name).click()
+    await page.getByRole('status').filter({ hasText: /第 2 小节第 1 拍/ }).waitFor()
+    await shot('relay-check')
+  }
   await page.goto('/theory/room')
   const order = page.locator('.studio-order').filter({ hasText: '三和弦的构成' })
   await order.getByRole('link', { name: '去备课' }).click()

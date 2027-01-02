@@ -6,7 +6,7 @@
 >
 > **状态提示（2027-01-02 整理）**：本文是 2026-12-12 的交接快照。任务与验收状态以
 > [`docs/ai/TASKS.md`](docs/ai/TASKS.md) 和 [`docs/ai/STATUS.md`](docs/ai/STATUS.md) 为准；
-> **本次更新**　模拟卷支持按章再练、同知识点换题和练习单。首页可检查离线练习包、查看本页未完成的模拟卷。[两份单文件试玩](v1/tools/ferry-preview/README.md) 均与用户存档分离。尚需实体手机体验与教师复核。
+> **本次更新**　节奏排练新增「听鼓接力」，可用五位题码互出两小节、保存题卡和回听首稿。模拟卷支持按章再练、同知识点换题和练习单。首页可检查离线练习包、查看本页未完成的模拟卷。[两份单文件试玩](v1/tools/ferry-preview/README.md) 均与用户存档分离。尚需实体手机体验与教师复核。
 > 当前内容为 40 个知识点 / 200 题。GitHub 公开分支为 `main`，网站部署另行处理。[更新日志](CHANGELOG.md) · [手机和电脑画册](docs/screens/README.md) · [人物规范](docs/art/studio-art.md)。
 
 ---
@@ -43,7 +43,7 @@
 | 模拟卷 | ✅ | 40 题（每知识点 1 题）、支持答题卡跳题、改答和**同一标签页续答**、按章复盘、重做与换题、下载练习单。重练保持原成绩 |
 | 题库导入 | ✅ | CSV 模板下载、粘贴/选文件、校验预览、导入后进对应章节、可删除 |
 | PWA/离线 | ✅ | 首页和报告可手动核对练习包，含 12 张谱例。备齐后同浏览器同地址可断网练习 |
-| 测试 | ✅ | 397 项单测/集成（23 + 94 + 91 + 189），187 项 E2E（含 8 页 axe 无障碍） |
+| 测试 | ✅ | 403 项单测/集成（23 + 94 + 91 + 195），192 项 E2E（含 8 页 axe 无障碍） |
 
 提交（都在 `codex-lead`）：
 
@@ -78,7 +78,7 @@ b875872 feat(theory): ten knowledge points across the A–E syllabus tree
 
 ## 6. 第一天建议这么做
 
-1. 首次接手先在 `v1/` 运行 `npm install && npm run setup:tests`，再运行 `npm test && npm run test:e2e`，确认 397 项单测/集成、187 项 E2E 全绿。
+1. 首次接手先在 `v1/` 运行 `npm install && npm run setup:tests`，再运行 `npm test && npm run test:e2e`，确认 403 项单测/集成、192 项 E2E 全绿。
 2. 读 `AGENTS.md` 第 4/6 节，打开 `levels.ts` 和 `TheoryHome.tsx` 熟悉数据形状
 3. 跑 `node v1/scripts/check-offline.mjs`（会自己起 preview）确认离线可演
 4. 按 `docs/ai/TASKS.md` 核对放行状态。T1、T4 已完成，T5 和 T2 已提交待独立验收
@@ -106,4 +106,4 @@ b875872 feat(theory): ten knowledge points across the A–E syllabus tree
 - 错题本能单独练习刚答错的题，报告能看到掌握度与建议
 - 模拟卷 40 题答完能交卷看分数，中途刷新能续答
 - 断网后仍能进入上面任一流程（谱例题面正常显示）
-- `npm test` 397 项、`npm run test:e2e` 187 项、`npm run build` 全部通过
+- `npm test` 403 项、`npm run test:e2e` 192 项、`npm run build` 全部通过

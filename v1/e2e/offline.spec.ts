@@ -280,6 +280,30 @@ test('离线从未打开的节奏排练可直接进入，重载后读谱、对�
   await expect(page.getByRole('alert')).toHaveCount(0)
 })
 
+test('断网首次听鼓接力，可生成题卡、重新打开题码听题，保留原来的排练和存档', async ({ page, context }) => {
+  await visitOffline(page, context)
+  await page.goto('/theory/room/rehearsal')
+  const before = await page.evaluate(() => [JSON.stringify(localStorage), JSON.stringify(sessionStorage)])
+  const tap = async (...labels: (string | RegExp)[]) => {
+    for (const name of labels) await page.getByRole('button', { name, exact: typeof name === 'string' }).tap()
+  }
+  await tap('听鼓接力', /^先停再敲/, /^敲一下/, /^均分两下/, /^均分两下/, '分享题码')
+  const code = await page.getByRole('textbox', { name: '本题题码' }).inputValue()
+  await tap('生成题卡')
+  await expect(page.getByRole('link', { name: '保存题卡' })).toBeVisible()
+  await page.reload()
+  await tap('听鼓接力', '输入题码')
+  await page.getByRole('textbox', { name: '五位题码' }).fill(code)
+  await tap('打开题目', '听题')
+  await expect(page.getByRole('heading', { name: '拼回原来的鼓点' })).toBeVisible({ timeout: 7500 })
+  await tap(/^先停再敲/, /^敲一下/, /^均分两下/, /^均分两下/, '核对鼓点')
+  await expect(page.getByRole('status')).toContainText('一次排对')
+  await tap('回到出题', '回到排练')
+  await expect(page.getByRole('heading', { name: '补上第二拍' })).toBeVisible()
+  expect(await page.evaluate(() => [JSON.stringify(localStorage), JSON.stringify(sessionStorage)])).toEqual(before)
+  await expect(page.getByRole('alert')).toHaveCount(0)
+})
+
 test('断网首次打开琴键小课，按键、确认和分解试听都能使用', async ({ page, context }) => {
   await visitOffline(page, context)
   await page.goto('/theory/room')

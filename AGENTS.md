@@ -22,8 +22,8 @@ cd v1
 npm install          # 首次
 npm run setup:tests  # 安装独立测试依赖
 npm run dev          # http://localhost:5173/ ，根路径直接进乐理
-npm test             # 单测/集成：23 + 94 + 91 + 189 = 397 项
-npm run test:e2e     # Playwright 187 项（自动起 5174）
+npm test             # 单测/集成：23 + 94 + 91 + 195 = 403 项
+npm run test:e2e     # Playwright 192 项（自动起 5174）
 npm run build        # tsc --noEmit + 生产构建
 ```
 
@@ -34,7 +34,7 @@ npm run build        # tsc --noEmit + 生产构建
 | 什么时候 | 命令 | 期望 |
 |---|---|---|
 | 任何改动 | `cd v1 && npm test` | 4 组全 pass，`fail 0` |
-| 动过页面/路由 | `cd v1 && npm run test:e2e` | 187 passed（业务 12、模考复盘 5、查找 3、琴房 10、换课 2、答疑 4、小票 2、配乐 4、来信 3、听辨 5、琴键 3、排练 4、回顾 4、练习单 2、掌握度 3、导入 3、谱例 7、修订 5、续答 2、结算 2、备份 5、视唱练耳 10、输入 10、输出 8、播放 8、浮光 2、双端 8、无障碍 8、窄屏 20、离线与手机模式 22、视唱地图 1） |
+| 动过页面/路由 | `cd v1 && npm run test:e2e` | 192 passed（业务 12、模考复盘 5、查找 3、琴房 10、换课 2、答疑 4、小票 2、配乐 4、来信 3、听辨 5、琴键 3、排练 4、听鼓接力 4、回顾 4、练习单 2、掌握度 3、导入 3、谱例 7、修订 5、续答 2、结算 2、备份 5、视唱练耳 10、输入 10、输出 8、播放 8、浮光 2、双端 8、无障碍 8、窄屏 20、离线与手机模式 23、视唱地图 1） |
 | 动过类型/构建配置 | `cd v1 && npm run build` | 构建成功 |
 | 动过 PWA/SW/首屏 | `node v1/scripts/check-offline.mjs` | 断网后首页可渲染、关卡可进、琴房可排课 |
 
@@ -58,7 +58,7 @@ npm run build        # tsc --noEmit + 生产构建
 | `v1/apps/web/src/theory/worksheet.ts` | 独立练习单，`paperFigures.ts` 校验内嵌谱例，见 ADR-042 |
 | `v1/apps/web/src/theory/review.ts` | 错题本推导（最近一次答错才收录，答对移出）+ 掌握度 |
 | `v1/apps/web/src/keys/` | 琴键小课，三轮补三音与回看，见 ADR-043 |
-| `v1/apps/web/src/rehearsal/` | 小满的节奏排练与听写，谱面和鼓声共用卡片时值，见 ADR-055 |
+| `v1/apps/web/src/rehearsal/` | 小满的节奏排练、听写与听鼓接力，谱面和鼓声共用卡片时值，见 ADR-055、060 |
 | `v1/apps/web/src/theory/calendar.ts` | 当地日期和跨日订阅，见 ADR-056 |
 | `v1/apps/web/src/playbackOutput.ts` | 听辨、琴键、配乐、合奏的播放设备状态。视唱练耳的独立输入和输出在 `v1/apps/web/ear/` |
 | `v1/apps/web/src/listen/` | 40 组声音示范、三轮听辨小课、音画同步与主动播放，见 ADR-035 |
@@ -117,8 +117,9 @@ npm run build        # tsc --noEmit + 生产构建
 - 选关可搜索、错题本可制作练习单。琴房可练三轮琴键、交付后可给学员答疑。报告支持掌握度试算和备份合并预览。设备中断、跨页重置和离线更新机制见 ADR-040–050。
 - 视唱按音频设备时钟走完预备拍。题图未就绪时不可盲答。失效的旧题可另存修订版，同关其他错题可继续订正。无法继续的自编课可由店长确认换课，见 ADR-051–054。
 - 琴房可跟小满排练 2/4、3/4 和 6/8，从听辨进入另一组节奏听写。校时后重新检查琴房课表与回顾日期，见 ADR-055–056。
+- 排练顶部可进听鼓接力。两小节互相出题，支持传手机、五位题码、下载 PNG 题卡和单人练习。听完或主动看文字提示后还原，错处可对照听。仅保留当次第一稿，不记成绩，见 ADR-060。
 - 给同学的[综合与短版试玩](v1/tools/ferry-preview/README.md)和[教研组校对稿](v1/tools/content-review/README.md)在正式路由之外，后者含答案。
-- 397 单测/集成 + 187 E2E 全绿；`build` 通过
+- 403 单测/集成 + 192 E2E 全绿；`build` 通过
 - 未做：教师端/机构版；视唱练耳原生化（v1.1）；支付与小程序
 
 详细状态、决策、风险见 `docs/ai/STATUS.md`、`docs/ai/DECISIONS.md`。

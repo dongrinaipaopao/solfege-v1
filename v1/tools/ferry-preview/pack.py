@@ -10,7 +10,8 @@ from zipfile import ZIP_DEFLATED, ZipFile
 HERE = Path(__file__).resolve().parent
 PUBLIC = HERE.parent.parent / "apps/web/public"
 SCENES = ("room", "home", "offline-pack", "finder", "lesson", "reader", "demo", "after-class", "ledger", "card",
-          "listen", "listen-round", "keys", "rehearsal", "mock-study", "mock-retry", "sheet", "revisit", "letter", "ferry", "report", "forecast", "import")
+          "listen", "listen-round", "keys", "rehearsal", "relay", "relay-invite", "relay-check",
+          "mock-study", "mock-retry", "sheet", "revisit", "letter", "ferry", "report", "forecast", "import")
 PLAY = ("01 海边琴房-打开即玩.html", "02 小汐来信-打开即玩.html")
 START = "00 从这里开始.html"
 GUIDE = "先读我.txt"
