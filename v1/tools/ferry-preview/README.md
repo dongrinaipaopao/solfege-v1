@@ -57,9 +57,11 @@ node v1/tools/ferry-preview/check.mjs --studio --all-levels
 OUT="release/本地预览"
 node v1/tools/ferry-preview/build.mjs --studio "$OUT/01 海边琴房-打开即玩.html"
 node v1/tools/ferry-preview/build.mjs "$OUT/02 小汐来信-打开即玩.html"
-node v1/scripts/capture-study.mjs http://127.0.0.1:5374 "$OUT/界面预览"
+node v1/scripts/capture-study.mjs http://127.0.0.1:5374 "$OUT/界面预览" --github
 python3 v1/tools/ferry-preview/pack.py "$OUT" "release/海边琴房试玩.zip"
 node v1/tools/ferry-preview/check-gallery.mjs "$OUT"
 ```
 
-`pack.py` 把封面和图标内嵌进「00 从这里开始.html」，只打包入口、说明、两份试玩和 40 张截图。内部复核页含答案，排除在试玩包之外。解压后也请将 `check-gallery.mjs` 的参数改为解压得到的「海边琴房」目录再检查一次。画册有 20 个主题，可左右翻页、按主题跳转、点图放大，在小屏幕切换手机和电脑图。不要单独移动 00 文件，01 和 02 可以各自独立使用。
+`--github` 让浏览器直接保存 JPEG，减小传输体积。省去这个参数则输出 PNG。打包时请使用只含一种格式的新目录。
+
+`pack.py` 把封面和图标内嵌进「00 从这里开始.html」，只打包入口、说明、两份试玩和 46 张截图。内部复核页含答案，排除在试玩包之外。解压后也请将 `check-gallery.mjs` 的参数改为解压得到的「海边琴房」目录再检查一次。画册有 23 个主题，可左右翻页、按主题跳转、点图放大，在小屏幕切换手机和电脑图。不要单独移动 00 文件，01 和 02 可以各自独立使用。

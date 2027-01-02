@@ -22,8 +22,8 @@ cd v1
 npm install          # 首次
 npm run setup:tests  # 安装独立测试依赖
 npm run dev          # http://localhost:5173/ ，根路径直接进乐理
-npm test             # 单测/集成：23 + 94 + 91 + 179 = 387 项
-npm run test:e2e     # Playwright 178 项（自动起 5174）
+npm test             # 单测/集成：23 + 94 + 91 + 189 = 397 项
+npm run test:e2e     # Playwright 187 项（自动起 5174）
 npm run build        # tsc --noEmit + 生产构建
 ```
 
@@ -34,7 +34,7 @@ npm run build        # tsc --noEmit + 生产构建
 | 什么时候 | 命令 | 期望 |
 |---|---|---|
 | 任何改动 | `cd v1 && npm test` | 4 组全 pass，`fail 0` |
-| 动过页面/路由 | `cd v1 && npm run test:e2e` | 178 passed（业务 12、查找 3、琴房 10、换课 2、答疑 4、小票 2、配乐 4、来信 3、听辨 5、琴键 3、排练 4、回顾 4、练习单 2、掌握度 3、导入 3、谱例 7、修订 5、续答 2、结算 2、备份 5、视唱练耳 10、输入 10、输出 8、播放 8、浮光 2、双端 8、无障碍 8、窄屏 20、离线与手机模式 18、视唱地图 1） |
+| 动过页面/路由 | `cd v1 && npm run test:e2e` | 187 passed（业务 12、模考复盘 5、查找 3、琴房 10、换课 2、答疑 4、小票 2、配乐 4、来信 3、听辨 5、琴键 3、排练 4、回顾 4、练习单 2、掌握度 3、导入 3、谱例 7、修订 5、续答 2、结算 2、备份 5、视唱练耳 10、输入 10、输出 8、播放 8、浮光 2、双端 8、无障碍 8、窄屏 20、离线与手机模式 22、视唱地图 1） |
 | 动过类型/构建配置 | `cd v1 && npm run build` | 构建成功 |
 | 动过 PWA/SW/首屏 | `node v1/scripts/check-offline.mjs` | 断网后首页可渲染、关卡可进、琴房可排课 |
 
@@ -65,6 +65,7 @@ npm run build        # tsc --noEmit + 生产构建
 | `v1/apps/web/src/theory/ledger.ts` | 当日小票汇总。纪念卡用本机画布导出，不写存档 |
 | `v1/apps/web/src/theory/report.ts` | 学习报告聚合（答题数、正确率、天数、最弱、下一步） |
 | `v1/apps/web/src/theory/mock.ts` | 模拟卷抽题、判分、最近成绩、**草稿存取**（sessionStorage） |
+| `v1/apps/web/src/theory/mockStudy.ts` | 按章复盘、错题再练和换题。原卷选择随成绩校验，见 ADR-058、059 |
 | `v1/apps/web/src/theory/import.ts` | CSV 解析与校验，`importPlan.ts` 处理编号冲突和另存 |
 | `v1/apps/web/src/theory/customLevels.ts` | 导入关卡持久化（`solfege.theory.custom.v1`） |
 | `v1/apps/web/src/theory/TheoryImport.tsx` | 导入页：模板下载、粘贴/选文件、预览、删除 |
@@ -92,7 +93,7 @@ npm run build        # tsc --noEmit + 生产构建
 |---|---|---|
 | `solfege.theory.v1` | localStorage | `{ points, upgrades, bestStars, attempts(≤50), archive?, members, studio? }` |
 | `solfege.theory.custom.v1` | localStorage | 导入的关卡数组 |
-| `solfege.theory.mock.v1` | localStorage | 最近一次模拟考结果 |
+| `solfege.theory.mock.v1` | localStorage | 最近一次模拟考结果，含可选的错题题号和原选择 `wrongMarks` |
 | `solfege.theory.mock.draft.v1` | **sessionStorage** | 未交卷草稿 `{ paper, answers, index, orders?, pendingSave? }`，只认同题库题号 |
 | `solfege.theory.level.draft.v1` | **sessionStorage** | 当前内置关卡草稿 `{ version, levelId, answers, index, orders?, shieldUsed?, hints?, roundId? }`，见 ADR-016、038 |
 
@@ -105,10 +106,11 @@ npm run build        # tsc --noEmit + 生产构建
 - 近期最多 50 条，更早记录进入 `archive`。错题专项记录标记 `kind: "review"`，计入掌握度，不发星或练习点
 - 导入关卡 id 统一 `custom-` 前缀，章节归属看知识点编号前缀，其次章节名，否则进「我的题库」
 
-## 7. 当前进度（2027-01-01）
+## 7. 当前进度（2027-01-02）
 
 - 40 个知识点 / 200 题、**40 题模拟卷（可断点续答）**、错题本、掌握度、学习报告、琴行经营（口碑五级、每日学员订单从薄弱知识点生成、练到 80% 交付、5 件设施、每日特别课、手记、学员来信、自由布置与窗边合奏）、CSV 导入
-- PWA 可安装、离线可练（含谱例题面）
+- 首页和报告可打开离线练习包，手动检查会重读文件并补缺，见 ADR-057。普通 HTTP 手机模式仍需电脑保持在线。
+- 模考可看五章得分，重做错题、换题巩固、打印练习单。换新卷后首次作答前可撤销，离开页面后不能撤销，见 ADR-058、059。
 - 今日一练和琴房共用当天课表。可选配乐委托《末班渡轮》在 `/theory/room/ferry`，代码位于 `v1/apps/web/src/ferry/`，见 ADR-030、031。
 - 订正 D-01 大小三和弦题后可从小汐来信进入配乐，见 ADR-032。小汐来信只在本轮结算展示，独立离线样例与主应用存档隔离，见 [试玩构建说明](v1/tools/ferry-preview/README.md)。
 - 内置关卡可听 A / B 示范，琴房有三轮听辨和当日小票。错题订正后安排三次回顾。题库冲突可另存，概念预览保留原草稿。损坏的进度先下载副本，见 ADR-033–039。
@@ -116,7 +118,7 @@ npm run build        # tsc --noEmit + 生产构建
 - 视唱按音频设备时钟走完预备拍。题图未就绪时不可盲答。失效的旧题可另存修订版，同关其他错题可继续订正。无法继续的自编课可由店长确认换课，见 ADR-051–054。
 - 琴房可跟小满排练 2/4、3/4 和 6/8，从听辨进入另一组节奏听写。校时后重新检查琴房课表与回顾日期，见 ADR-055–056。
 - 给同学的[综合与短版试玩](v1/tools/ferry-preview/README.md)和[教研组校对稿](v1/tools/content-review/README.md)在正式路由之外，后者含答案。
-- 387 单测/集成 + 178 E2E 全绿；`build` 通过
+- 397 单测/集成 + 187 E2E 全绿；`build` 通过
 - 未做：教师端/机构版；视唱练耳原生化（v1.1）；支付与小程序
 
 详细状态、决策、风险见 `docs/ai/STATUS.md`、`docs/ai/DECISIONS.md`。

@@ -6,6 +6,7 @@ import { MockAnswerCard } from './MockAnswerCard'
 import { MockNotation, mockGhost, mockPrimary, mockSecondary } from './MockParts'
 import { MockReview } from './MockReview'
 import { lastMockReview } from './backup'
+import { useStudyRefresh } from './useStudyRefresh'
 import { shuffleOptions } from './optionOrder'
 import { useNotation } from './Notation'
 import { useQuizKeys } from './useQuizKeys'
@@ -18,6 +19,7 @@ import {
   MOCK_TOTAL,
   saveMockDraft,
   saveMockResult,
+  type MockDraft,
   type MockQuestion,
   type MockResult,
 } from './mock'
@@ -28,11 +30,22 @@ const HIGHLIGHTS = [
   { icon: 'sail', title: '同一标签页续答', detail: '刷新或返回首页后仍可继续。关闭标签页会丢失草稿。' },
 ] as const
 
+function LastExam({ review }: { review: (result: MockResult) => void }) {
+  useStudyRefresh()
+  const previous = lastMockReview()
+  if (!previous) return null
+  return (
+    <button type="button" onClick={() => review(previous)} className={`mt-4 w-full ${mockSecondary}`}>
+      回顾上次模考 · {previous.correct}/{previous.total}
+    </button>
+  )
+}
+
 export function TheoryMock({ temporary = false }: { temporary?: boolean }) {
   // 首次渲染读一次草稿：交卷前刷新/锁屏回来还能接着答。
   const [draft] = useState(() => loadMockDraft())
   const [orders, setOrders] = useState(draft?.orders)
-  const [previous] = useState(lastMockReview)
+  const [replaced, setReplaced] = useState<MockDraft | null>(null)
   const [paper, setPaper] = useState<MockQuestion[]>(draft?.paper ?? [])
   const [index, setIndex] = useState(draft?.index ?? 0)
   const [answers, setAnswers] = useState<(number | null)[]>(draft?.answers ?? [])
@@ -57,6 +70,24 @@ export function TheoryMock({ temporary = false }: { temporary?: boolean }) {
     setDraftFailed(!saveMockDraft({ orders: nextOrders, paper: nextPaper, answers: blank, index: 0 }))
   }
 
+  function restart() {
+    if (answers.some(answer => answer !== null)) setReplaced({ paper, answers, index, orders })
+    start()
+    window.setTimeout(() => headingRef.current?.focus(), 0)
+  }
+
+  function undo() {
+    if (!replaced) return
+    setPaper(replaced.paper)
+    setAnswers(replaced.answers)
+    setIndex(replaced.index)
+    setOrders(replaced.orders)
+    setDraftFailed(!saveMockDraft(replaced))
+    setReplaced(null)
+    setResumed(true)
+    window.setTimeout(() => headingRef.current?.focus(), 0)
+  }
+
   function goTo(next: number) {
     const target = Math.min(Math.max(next, 0), paper.length - 1)
     setIndex(target)
@@ -76,6 +107,7 @@ export function TheoryMock({ temporary = false }: { temporary?: boolean }) {
 
   function pick(optionIndex: number) {
     if (!notation.ready) return
+    setReplaced(null)
     const next = answers.map((answer, i) => (i === index ? optionIndex : answer))
     setAnswers(next)
     setDraftFailed(!saveMockDraft({ orders, paper, answers: next, index }))
@@ -110,7 +142,7 @@ export function TheoryMock({ temporary = false }: { temporary?: boolean }) {
     }
   }, index + 1 < paper.length ? () => goTo(index + 1) : undefined)
 
-  if (result) return <MockReview saved={saved} result={result} paper={paper} answers={answers} onRetry={start}
+  if (result) return <MockReview saved={saved} result={result} onRetry={start}
     canResume={!draftFailed && !temporary} onSave={() => persist(result)} />
 
   if (paper.length === 0) {
@@ -140,11 +172,7 @@ export function TheoryMock({ temporary = false }: { temporary?: boolean }) {
             </li>
           ))}
         </ul>
-        {previous && (
-          <button type="button" onClick={() => setResult(previous)} className={`mt-4 w-full ${mockSecondary}`}>
-            回顾上次模考 · {previous.correct}/{previous.total}
-          </button>
-        )}
+        <LastExam review={setResult} />
         <Link to="/" className={mockGhost + ' mt-4'}>回首页</Link>
       </section>
     )
@@ -184,9 +212,14 @@ export function TheoryMock({ temporary = false }: { temporary?: boolean }) {
       {resumed ? (
         <div className="flex items-center justify-between gap-2 rounded-control border border-blue/40 bg-primary/10 px-3 py-2">
           <span className="text-caption text-blue">已恢复上次未交卷的作答</span>
-          <button type="button" onClick={start} className="min-h-11 text-caption font-semibold text-blue underline">
+          <button type="button" onClick={restart} className="min-h-11 text-caption font-semibold text-blue underline">
             重新开始
           </button>
+        </div>
+      ) : replaced ? (
+        <div className="exam-undo">
+          <p role="status">已换新卷。作答或离开前可撤销。</p>
+          <button type="button" onClick={undo}>撤销换卷</button>
         </div>
       ) : null}
 

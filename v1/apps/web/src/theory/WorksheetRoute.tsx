@@ -1,5 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { lastMockReview } from './backup'
+import { mockMistakes, mockPaperItems, type StudyItem } from './mockStudy'
 import { CHAPTERS, CUSTOM_CHAPTER } from './chapters'
 import { allLevels } from './levels'
 import { MissingFigure, prepareFigures } from './paperFigures'
@@ -12,7 +14,7 @@ import paperStyle from './work-paper.css?inline'
 import './worksheet.css'
 
 const chapters = [...CHAPTERS, CUSTOM_CHAPTER]
-const sourceLabels = { due: '到期回顾', wrong: '待订正' }
+const sourceLabels = { due: '到期回顾', wrong: '待订正', mock: '模考错题' }
 const allSelected = new Set<string>()
 const currentItems = () => worksheetItems(loadProgress(), new Date(), allLevels())
 
@@ -91,7 +93,9 @@ function PickList({ items, excluded, setExcluded }: {
   )
 }
 
-function Worksheet({ items, refresh }: { items: SheetItem[]; refresh: () => void }) {
+function Worksheet({ items, refresh, read = currentItems }: {
+  items: SheetItem[]; refresh: () => void; read?: () => SheetItem[]
+}) {
   const [chapter, setChapter] = useState('')
   const [kind, setKind] = useState<SheetItem['kind'] | ''>('')
   const [excluded, setExcluded] = useState<ReadonlySet<string>>(allSelected)
@@ -108,7 +112,7 @@ function Worksheet({ items, refresh }: { items: SheetItem[]; refresh: () => void
   const due = byChapter.filter(i => i.kind === 'due').length
 
   function output(action: 'print' | 'save') {
-    if (JSON.stringify(items) !== JSON.stringify(currentItems())) { refresh(); return }
+    if (JSON.stringify(items) !== JSON.stringify(read())) { refresh(); return }
     const paper = preview.current?.querySelector<HTMLElement>('.work-paper')
     if (!canOutput || !paper) return
     if (Array.from(paper.querySelectorAll('img')).some(img => !img.complete || !img.naturalWidth)) {
@@ -179,6 +183,37 @@ function Worksheet({ items, refresh }: { items: SheetItem[]; refresh: () => void
           : figures ? <WorksheetPaper questions={chosen.map(i => i.question)} figures={figures} solutions={solutions} />
           : <p className="sheet-notice" role="status">正在准备谱例…</p>}
       </div>
+    </div>
+  )
+}
+
+/** 与错题本共用选题、打印和下载。模考未经保存时，纸面只取本次交卷的题。 */
+export function MockWorksheet({ questions, chapter, saved, onBack }: {
+  questions: StudyItem[]; chapter?: string; saved: boolean; onBack: () => void
+}) {
+  const refresh = useStudyRefresh()
+  const heading = useRef<HTMLHeadingElement>(null)
+  const items = mockPaperItems(questions)
+  const read = () => {
+    if (!saved) return items
+    const latest = lastMockReview()
+    return latest ? mockPaperItems(mockMistakes(latest, chapter)) : []
+  }
+  useLayoutEffect(() => {
+    heading.current?.focus({ preventScroll: true })
+    window.scrollTo(0, 0)
+  }, [])
+  return (
+    <div className="worksheet-page exam-sheet">
+      <style>{paperStyle}</style>
+      <div className="sheet-heading">
+        <button type="button" onClick={onBack}><Glyph name="next" size={15} />返回模考成绩</button>
+        <h1 ref={heading} tabIndex={-1}>模考错题练习单</h1>
+        <p>只选本卷错题，不带原卷成绩和你的选择。{!saved && '成绩尚未保存，完成后请返回重试。'}</p>
+      </div>
+      {JSON.stringify(items) === JSON.stringify(read())
+        ? <Worksheet items={items} read={read} refresh={refresh} />
+        : <div className="sheet-notice" role="alert">本机模考记录已更改，请从模拟卷重新进入。</div>}
     </div>
   )
 }

@@ -199,8 +199,8 @@
   .lesson-quiz figure { margin-top: 12px; }
 }
 @media (max-width: 767px) {
-  .atlas:has(.lesson-quiz, #mock-question-title, .drill) .sea-header { display: none; }
-  .atlas main:has(.lesson-quiz, #mock-question-title, .drill) { padding: 10px; }
+  .atlas:has(.lesson-quiz, #mock-question-title, .drill, .retake) .sea-header { display: none; }
+  .atlas main:has(.lesson-quiz, #mock-question-title, .drill, .retake) { padding: 10px; }
   .lesson-quiz, .drill { padding: 12px 13px 16px; }
   .lesson-quiz > div:first-child, .drill > div:first-child { font-size: 12px; }
   .quiz-count { --art-size: 28px; gap: 6px; }

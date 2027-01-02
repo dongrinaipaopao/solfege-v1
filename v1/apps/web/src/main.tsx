@@ -6,7 +6,7 @@ import { AppErrorBoundary } from './AppErrorBoundary'
 import { prepareOffline } from './offline'
 import './styles.css'
 
-if (import.meta.env.PROD && 'serviceWorker' in navigator) prepareOffline()
+if (import.meta.env.PROD) prepareOffline()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

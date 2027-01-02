@@ -2,8 +2,10 @@
 @import "@solfege/ui/theme.css";
 @import "./theory/sea.css";
 @import "./theory/home.css";
+@import "./theory/offline-pack.css";
 @import "./theory/lesson.css";
 @import "./theory/study-tools.css";
+@import "./theory/mock-study.css";
 @import "./theory/ferry-letter.css";
 @import "./theory/report.css";
 @import "./practice/ear.css";

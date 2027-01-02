@@ -39,7 +39,7 @@ async function check(engine, width, height) {
     assert.deepEqual(a.violations.map(v => [v.id, v.nodes.map(n => n.target)]), [])
     await page.getByRole('link', { name: '翻阅画册' }).click()
     const count = await jump.locator('option').count()
-    assert.equal(count, 20)
+    assert.equal(count, 23)
     assert.equal((await page.locator('.count').innerText()).trim(), '01 / ' + count)
     const sources = new Set()
     for (let i = 0; i < count; i++) {
@@ -50,7 +50,7 @@ async function check(engine, width, height) {
         const trigger = page.locator('.screens ' + ctl)
         const src = await trigger.locator('img').getAttribute('src')
         sources.add(src)
-        if (i !== 0 && i !== count - 1 && !/(after-class|reader|rehearsal)-/.test(src)) continue
+        if (i !== 0 && i !== count - 1 && !/(after-class|reader|rehearsal|mock-study|offline-pack)-/.test(src)) continue
         await trigger.click()
         const dialog = page.getByRole('dialog')
         await dialog.waitFor()

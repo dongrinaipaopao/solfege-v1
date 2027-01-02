@@ -74,7 +74,13 @@ export function lastMockReview(): MockResult | null {
       const level = THEORY_LEVELS.find(l => l.id === levelId)!
       return { levelId, question: level.questions.find(q => q.id === question.id)! }
     })
-    return { ...result, wrong }
+    // 题目可能已修订。只在题面、图、选项和判分均一致时恢复原卷的选择。
+    const unchanged = wrong.every(({ question }, index) => {
+      const old = result.wrong[index].question
+      return question.prompt === old.prompt && question.image === old.image && question.answer === old.answer &&
+        question.options.length === old.options.length && question.options.every((option, i) => option === old.options[i])
+    })
+    return { ...result, wrong, wrongMarks: unchanged ? result.wrongMarks : undefined }
   } catch {
     return null
   }

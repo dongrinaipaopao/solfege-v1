@@ -15,6 +15,27 @@ if (github && (!gallery || process.argv[3].startsWith('--'))) throw new Error('�
 const featured = new Set(['listen', 'ledger', 'revisit', 'demo'])
 await mkdir(output, { recursive: true })
 
+// 仅从本地题库准备一份示例草稿。两套截图使用相同试题，成绩由页面正常交卷生成。
+async function samplePaper() {
+  const { createServer } = await import('vite')
+  const local = await createServer({
+    root: resolve(import.meta.dirname, '..'), configFile: false, appType: 'custom',
+    server: { middlewareMode: true, watch: null, hmr: false }, optimizeDeps: { noDiscovery: true },
+  })
+  try {
+    const { THEORY_LEVELS: levels } = await local.ssrLoadModule('/apps/web/src/theory/levels.ts')
+    const missed = new Set(['B-01', 'C-01', 'D-01', 'D-02', 'D-03', 'E-01', 'E-02'])
+    return {
+      paper: levels.map(l => ({ levelId: l.id, question: { id: l.questions[0].id } })),
+      answers: levels.map(l => {
+        const q = l.questions[0]
+        return missed.has(l.knowledgePoint.slice(0, 4)) ? (q.answer + 1) % q.options.length : q.answer
+      }),
+      index: levels.length - 1,
+    }
+  } finally { await local.close() }
+}
+const exam = gallery ? await samplePaper() : null
 const browser = await chromium.launch()
 async function capture(width, height) {
   const mobile = width < 700
@@ -62,6 +83,13 @@ async function capture(width, height) {
   await page.waitForFunction(() => navigator.serviceWorker?.controller && !document.querySelector('.offline-notice'))
   await context.setOffline(true)
   await shot('home')
+  if (gallery) {
+    await button('离线练习包，可离线').click()
+    await button('重新检查').click()
+    await button('重新检查').waitFor()
+    await shot('offline-pack')
+    await button('关闭离线练习包').click()
+  }
   await button('查找知识点').click()
   const finder = page.getByRole('dialog', { name: '查找知识点' })
   await finder.getByRole('searchbox').fill('三和弦')
@@ -167,6 +195,17 @@ async function capture(width, height) {
   await button('校验并预览').click()
   await page.locator('.import-item summary').click()
   await shot('import')
+  if (exam) {
+    await page.evaluate(draft => sessionStorage.setItem('solfege.theory.mock.draft.v1', JSON.stringify(draft)), exam)
+    await page.goto('/theory/mock')
+    await button('交卷').click()
+    await button(/^和弦/).click()
+    await shot('mock-study')
+    await button('错题再练').click()
+    await page.getByText('大三和弦', { exact: true }).click()
+    await page.locator('.retake-feedback').waitFor()
+    await shot('mock-retry')
+  }
   assert.deepEqual(errors, [])
   console.log(width, 'px · 断网 · ' + shots.join(' / '))
   await context.close()

@@ -195,8 +195,37 @@ async function checkStudio(page, button, link) {
   await home()
   await link(/模拟卷/).click()
   await check('乐理模拟卷')
+  // 固定示例卷的随机源，按真实按钮提交，确保第一道和弦题为带谱的 D-01。
+  await page.evaluate(() => { window.examRandom = Math.random; Math.random = () => 0.99999 })
   await button('开始模拟考').click()
+  await page.evaluate(() => { Math.random = window.examRandom; delete window.examRandom })
   await fits(page)
+  if (allLevels) {
+    for (let i = 0; i < 40; i++) {
+      await page.locator('.answer-option').nth(1).click()
+      if (i < 39) await button('下一题').click()
+    }
+    await button('交卷').click()
+    await check('模拟考成绩')
+    const original = await page.locator('.exam-score').textContent()
+    await button(/^和弦/).click()
+    await button('错题再练').click()
+    await page.getByText('大三和弦', { exact: true }).click()
+    await page.getByText(/原卷选择了「小三和弦」/).waitFor()
+    await fits(page)
+    await button('返回成绩').click()
+    await button('制作练习单').click()
+    await check('模考错题练习单')
+    const ready = page.waitForEvent('download')
+    await button('下载练习单').click()
+    const file = await ready
+    const contents = await readFile(await file.path(), 'utf8')
+    assert.match(contents, /谱例中的三和弦是什么/)
+    assert.match(contents, /data:image\/svg\+xml;base64,/)
+    assert.doesNotMatch(contents, /原卷选择|答案与解析|<script|wrongMarks/)
+    await button('返回模考成绩').click()
+    assert.equal(await page.locator('.exam-score').textContent(), original)
+  }
   assert.deepEqual(await page.evaluate(() => window.storageTouches), [])
   await button('重置试玩').click()
   await button('取消').click()

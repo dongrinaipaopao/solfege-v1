@@ -4,11 +4,11 @@
   color: #f4faff; --sheet-quiet: #bdd3df; --sheet-border: #335264;
 }
 .sheet-heading { margin-bottom: 22px; }
-.sheet-heading a, .sheet-notice a {
+.sheet-heading :is(a, button), .sheet-notice a {
   display: inline-flex; align-items: center; min-height: 44px; gap: 4px;
   color: #92ebdf; font-size: 14px; border-radius: 8px;
 }
-.sheet-heading a svg { transform: rotate(180deg); }
+.sheet-heading :is(a, button) svg { transform: rotate(180deg); }
 .sheet-heading h1 { font: 750 clamp(26px, 3vw, 35px)/1.5 var(--display); color: #fff7df; letter-spacing: .06em; }
 .sheet-heading p { font-size: 14px; color: var(--sheet-quiet); margin-top: 4px; }
 .sheet-desk { display: grid; grid-template-columns: minmax(270px, .45fr) minmax(0, 1fr); gap: 26px; align-items: start; }
@@ -86,7 +86,9 @@
   .sheet-tools h2 { font-size: 16px; }
   .sheet-actions { margin-top: 0; }
 }
+.mock-page .exam-sheet { padding: 0 0 50px; }
 @media print {
+  body:has(.worksheet-page) .mock-page { max-width: none; margin: 0; padding: 0; }
   body:has(.worksheet-page) :is(.sea-header, .sample-bar, .sheet-heading, .sheet-tools, .sheet-notice, dialog) { display: none; }
   body:has(.worksheet-page) :is(#root, .sea, .worksheet-page, .sheet-desk, .sheet-preview) {
     display: block; padding: 0; margin: 0; background: white; max-width: none; min-height: 0; overflow: visible;

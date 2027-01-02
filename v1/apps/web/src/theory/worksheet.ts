@@ -7,7 +7,7 @@ export interface SheetItem {
   key: string
   chapter: string
   reference: string
-  kind: 'wrong' | 'due'
+  kind: 'wrong' | 'due' | 'mock'
   question: TheoryQuestion
 }
 

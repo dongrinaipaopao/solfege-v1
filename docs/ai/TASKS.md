@@ -12,6 +12,9 @@
 
 | ID | 任务 | 优先级 | 量级 | 依赖 | 状态 | Owner |
 |---|---|---|---|---|---|---|
+| R19 | 模考续答入口与撤销换卷，找回原题、顺序和已选答案 | P1 | S | ADR-059 | 待验收 | Codex |
+| R18 | 模考按章复盘、再练与换题，同卷错题制作练习单 | P1 | M | ADR-058 | 待验收 | Codex + DeepSeek 验收场景 |
+| P10 | 新旧服务交接，首页和报告查看离线包、按需核对补齐 | P1 | M | ADR-057 | 待验收 | Codex + DeepSeek 提示初稿 |
 | P9 | 补全 GitHub 项目介绍、双端画册、更新日志、可下载试玩与本地版 | P0 | M | P8、R17 | 已完成 | Codex |
 | R17 | 设备校时后重新检查本地日期，琴房和回顾跨日刷新 | P0 | S | ADR-056 | 待验收 | Codex |
 | P8 | 单文件共用插图，40 张手机与电脑截图，离线包带上许可和校验信息 | P1 | S | S12 | 待验收 | Codex |
@@ -102,8 +105,8 @@ M1 合并 → T5 导出/导入 → T2 谱例 → T1b 内容 20→40 → C5 全�
 
 ## 通用验收（每个任务都要满足）
 
-- `cd v1 && npm test`：当前 387 项全过（新增测试要说明新增数量）
-- 动过页面：`npx playwright test` 178 项通过（新增流程要加 spec）
+- `cd v1 && npm test`：当前 397 项全过（新增测试要说明新增数量）
+- 动过页面：`npx playwright test` 187 项通过（新增流程要加 spec）
 - `npm run build` 通过；动过 PWA 跑 `node scripts/check-offline.mjs`
 - 文档数字同步：`README.md`、`v1/docs/competition/one-pager.md`、`docs/ai/STATUS.md`
 - 提交信息 `type(scope): summary`，一个提交只做一件事
